@@ -6,6 +6,7 @@ import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
 import { Matadero } from './pantallas/Matadero';
 import { Nacimiento } from './pantallas/Nacimiento';
+import { PreguntaVenta } from './pantallas/PreguntaVenta';
 import { Resumen } from './pantallas/Resumen';
 import { Sincronizar } from './pantallas/Sincronizar';
 import type { NuevoRegistro } from './pantallas/tipos';
@@ -27,7 +28,7 @@ type Vista =
   | { tipo: 'AJUSTES' }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number }
-  | { tipo: 'RESUMEN'; id: string; recien: boolean };
+  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean };
 
 export default function App() {
   const [vista, setVista] = useState<Vista>({ tipo: 'INICIO' });
@@ -61,7 +62,7 @@ export default function App() {
       ultimaRaza: nuevo.datos.Raza ?? a.ultimaRaza,
       concejo: a.concejo || nuevo.datos.Concejo || '',
     }));
-    setVista({ tipo: 'RESUMEN', id: registro.id, recien: true });
+    setVista({ tipo: 'RESUMEN', id: registro.id, recien: true, preguntarVenta: nuevo.tipo === 'NACIMIENTO' });
   };
 
   const actuarSegunVoz = (r: Interpretacion) => {
@@ -138,6 +139,25 @@ export default function App() {
   return (
     <CensoContext.Provider value={crotalesCenso}>
       {pantalla}
+      {vista.tipo === 'RESUMEN' && vista.preguntarVenta && (
+        <PreguntaVenta
+          crotal={registros.find((x) => x.id === vista.id)?.crotales[0] ?? ''}
+          onAhoraNo={() => setVista({ ...vista, preguntarVenta: false })}
+          onElegir={(modo) =>
+            setVista({
+              tipo: 'FLUJO',
+              flujo: 'VENTA',
+              clave: Date.now(),
+              inicial: {
+                texto: '',
+                tipo: 'VENTA',
+                modo,
+                crotales: registros.find((x) => x.id === vista.id)?.crotales ?? [],
+              },
+            })
+          }
+        />
+      )}
       {dictando && <Dictado onCerrar={() => setDictando(false)} onContinuar={actuarSegunVoz} />}
     </CensoContext.Provider>
   );
