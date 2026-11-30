@@ -59,6 +59,8 @@ móvil (`src/voz.ts`). El reconocimiento de voz es el del navegador: funciona en
 disponible, se puede escribir la frase.
 
 ### Sincronizar con RemoWeb
+Se abre desde el menú ☰ (botón rojo al final). Abajo en la pantalla de inicio queda solo el micrófono.
+
 RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o certificado), así que:
 
 - **Enviar a RemoWeb**: genera un paquete con los trámites pendientes (formato `ganaderia-remoweb-v2`, el mismo de la

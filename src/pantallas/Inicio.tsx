@@ -190,15 +190,8 @@ export function Inicio({
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-linea bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        <div className="mx-auto flex max-w-xl items-center gap-3">
-          <button
-            type="button"
-            onClick={onSincronizar}
-            className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-marca px-3 text-base leading-tight font-bold text-white active:bg-marca-oscuro"
-          >
-            <Icono nombre="sincronizar" className="h-6 w-6 shrink-0 text-amarillo" />
-            Sincronizar con RemoWeb
-          </button>
+        {/* Sincronizar con RemoWeb está en el menú ☰; abajo queda solo el micrófono. */}
+        <div className="mx-auto flex max-w-xl items-center justify-center">
           <button
             type="button"
             onClick={onDictar}
