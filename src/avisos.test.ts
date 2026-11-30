@@ -21,8 +21,8 @@ describe('avisos de cosas pendientes', () => {
     gestion.perdidos.push({ id: 'p1', crotal: 'ES030041201539', oreja: 'DERECHA', fecha: hoyIso(), estado: 'PENDIENTE' });
     const avisos = calcularAvisos([...ventasEjemplo(), nacimiento(hoyIso()), nacimiento(hoyIso(-1), true)], gestion, 5);
     // 3 ventas + 1 nacimiento pendiente + 1 perdido + pocos crotales (el nacimiento comunicado no cuenta).
-    // 8 ventas de ejemplo sin archivar (las de baja tramitada avisan de que falta archivarlas).
-    expect(avisos).toHaveLength(11);
+    // 9 ventas de ejemplo sin archivar (las de baja tramitada avisan de que falta archivarlas).
+    expect(avisos).toHaveLength(12);
   });
 
   it('lo urgente (fuera de plazo) va primero', () => {

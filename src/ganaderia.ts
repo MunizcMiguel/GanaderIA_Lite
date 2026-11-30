@@ -234,7 +234,7 @@ function ejemploTramite(
   id: string,
   tipo: 'VENTA' | 'MATADERO',
   modo: string,
-  crotal: string,
+  crotal: string | string[],
   datos: Record<string, string>,
   estado: EstadoVenta,
 ): Registro {
@@ -245,7 +245,7 @@ function ejemploTramite(
     modo,
     // Los más avanzados salieron hace unos días.
     fecha: hoyIso(-(n - 1) * 2),
-    crotales: [crotal],
+    crotales: Array.isArray(crotal) ? crotal : [crotal],
     datos,
     creado: new Date().toISOString(),
     hechoEnRemoWeb: estado === 'BAJA_CONFIRMADA',
@@ -257,7 +257,7 @@ function ejemploTramite(
 
 const vacasEjemplo = () => ganaderiaEjemplo().animales.filter((a) => a.sexo === 'Hembra' && a.nombre);
 
-/** 8 ventas de ejemplo, 2 en cada estado del trámite, con vacas del registro de ejemplo. */
+/** Ventas de ejemplo: 2 en cada estado del trámite y una guía con 3 vacas. */
 export function ventasEjemplo(): Registro[] {
   const vacas = vacasEjemplo();
   const POLA = { Mercado: 'Pola de Siero', 'CEA mercado': 'ES330660000001' };
@@ -276,12 +276,16 @@ export function ventasEjemplo(): Registro[] {
     ['MERCADO', POLA, 'BAJA_CONFIRMADA'],
     ['PARTICULAR', PEPIN, 'BAJA_CONFIRMADA'],
   ];
-  return lista.map(([modo, datos, estado], i) =>
-    ejemploTramite(`ejemplo-venta-${i + 1}`, 'VENTA', modo, vacas[3 + i].crotal, datos, estado),
-  );
+  return [
+    ...lista.map(([modo, datos, estado], i) =>
+      ejemploTramite(`ejemplo-venta-${i + 1}`, 'VENTA', modo, vacas[3 + i].crotal, datos, estado),
+    ),
+    // Una guía con 3 vacas a la vez.
+    ejemploTramite('ejemplo-venta-9', 'VENTA', 'MERCADO', vacas.slice(20, 23).map((v) => v.crotal), POLA, 'GUIA_APROBADA'),
+  ];
 }
 
-/** 8 bajas a matadero de ejemplo, 2 en cada estado del trámite. */
+/** Bajas a matadero de ejemplo: 2 en cada estado del trámite y una guía con 4 vacas. */
 export function mataderoEjemplo(): Registro[] {
   const vacas = vacasEjemplo();
   const m = (nombre: string, localidad: string, mv: number) => ({
@@ -299,7 +303,11 @@ export function mataderoEjemplo(): Registro[] {
     ['ASTURIAS', m('Serincar 92 SL', 'Noreña', 54327), 'BAJA_CONFIRMADA'],
     ['ASTURIAS', m('Berdasco e Hijos S.L.', 'Tineo', 54328), 'BAJA_CONFIRMADA'],
   ];
-  return lista.map(([modo, datos, estado], i) =>
-    ejemploTramite(`ejemplo-matadero-${i + 1}`, 'MATADERO', modo, vacas[12 + i].crotal, datos, estado),
-  );
+  return [
+    ...lista.map(([modo, datos, estado], i) =>
+      ejemploTramite(`ejemplo-matadero-${i + 1}`, 'MATADERO', modo, vacas[12 + i].crotal, datos, estado),
+    ),
+    // Una guía con 4 vacas a la vez.
+    ejemploTramite('ejemplo-matadero-9', 'MATADERO', 'ASTURIAS', vacas.slice(23, 27).map((v) => v.crotal), m('Serincar 92 SL', 'Noreña', 54329), 'GUIA_TRAMITE'),
+  ];
 }

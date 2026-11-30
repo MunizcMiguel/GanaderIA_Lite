@@ -104,7 +104,11 @@ archiva de una vez todas las ventas con la baja tramitada. La app trae 8 ventas 
 
 Las **bajas a matadero** siguen el mismo trámite (guía enviada → guía aprobada → animal ya salió → baja tramitada),
 con sus vacas en curso bajo Asturias / Fuera de Asturias, «Confirmar salida», «Archivar trámite» y «Archivar todos los
-casos cerrados». La vaca sigue en la ganadería hasta que se tramita la baja. Hay 8 bajas a matadero de ejemplo, 2 en cada estado (también se añaden una vez a quien ya usaba la app).
+casos cerrados». La vaca sigue en la ganadería hasta que se tramita la baja.
+
+En la **pantalla de inicio**, «En curso» da la visión general: los 4 bloques de las **bajas a matadero** y los de las
+**ventas**. Una guía con varias vacas a la vez se ve como **2 círculos superpuestos** con «N vacas»; al tocarla se
+abre su estado y la lista de vacas. Hay 8 bajas a matadero de ejemplo, 2 en cada estado (también se añaden una vez a quien ya usaba la app).
 
 ## Mataderos
 

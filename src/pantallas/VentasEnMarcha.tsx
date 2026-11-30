@@ -22,34 +22,41 @@ export interface AccionesVenta {
   onArchivar: (ids: string[]) => void;
 }
 
-/** Una vaca: icono sobre un círculo del color de su estado, con las 4 cifras y las siglas del destino debajo. */
+/**
+ * Una guía: icono de vaca sobre un círculo del color de su estado, con las 4 cifras del crotal y las siglas del
+ * destino debajo. Si la guía lleva varias vacas, 2 círculos superpuestos y «N vacas».
+ */
 function VacaVenta({ r, onClick }: { r: Registro; onClick: () => void }) {
   const info = infoEstado(estadoDe(r));
-  const crotal = r.crotales[0] ?? "";
+  const crotal = r.crotales[0] ?? '';
+  const varias = r.crotales.length > 1;
+  const circulo = `flex h-16 w-16 items-center justify-center rounded-full border-2 border-white text-white shadow-md ${info.punto}`;
   return (
     <li>
       <button
         type="button"
         onClick={onClick}
-        aria-label={`Crotal ${crotal.slice(-4)}, ${siglasDestino(r)}: ${info.etiqueta}`}
+        aria-label={`${varias ? r.crotales.length + ' vacas' : 'Crotal ' + crotal.slice(-4)}, ${siglasDestino(r)}: ${info.etiqueta}`}
         className="flex w-full flex-col items-center gap-1 rounded-xl py-2 active:bg-fondo"
       >
-        <span
-          className={`relative flex h-16 w-16 items-center justify-center rounded-full text-white shadow-md ${info.punto}`}
-        >
-          <Icono nombre="vaca" className="h-10 w-10" />
-          {r.crotales.length > 1 && (
-            <span className="absolute -top-1 -right-1 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-tinta px-1 text-xs font-bold text-white">
-              {r.crotales.length}
+        {varias ? (
+          <span className="relative h-16 w-[5.25rem]" aria-hidden>
+            <span className={`absolute top-0 left-0 brightness-90 ${circulo}`}>
+              <Icono nombre="vaca" className="h-10 w-10" />
             </span>
-          )}
+            <span className={`absolute top-0 right-0 ${circulo}`}>
+              <Icono nombre="vaca" className="h-10 w-10" />
+            </span>
+          </span>
+        ) : (
+          <span className={circulo} aria-hidden>
+            <Icono nombre="vaca" className="h-10 w-10" />
+          </span>
+        )}
+        <span className={`leading-none font-bold ${varias ? 'text-base' : 'font-mono text-lg'}`}>
+          {varias ? `${r.crotales.length} vacas` : crotal.slice(-4)}
         </span>
-        <span className="font-mono text-lg leading-none font-bold">
-          {crotal.slice(-4)}
-        </span>
-        <span className="text-xs leading-none font-semibold tracking-widest text-gris">
-          {siglasDestino(r)}
-        </span>
+        <span className="text-xs leading-none font-semibold tracking-widest text-gris">{siglasDestino(r)}</span>
       </button>
     </li>
   );
@@ -74,6 +81,7 @@ function MenuVenta({
     r.datos.Mercado ??
     r.datos.Comprador ??
     r.datos["Explotación destino"] ??
+    [r.datos.Matadero, r.datos["Localidad matadero"]].filter(Boolean).join(", ") ??
     "";
   const hacer = (f: (id: string) => void) => () => {
     f(r.id);
@@ -96,10 +104,10 @@ function MenuVenta({
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="font-mono text-2xl leading-tight font-bold">
-              {r.crotales.map((c) => c.slice(-4)).join(" · ")}
+              {r.crotales.length > 1 ? `${r.crotales.length} vacas` : r.crotales[0]?.slice(-4)}
             </span>
             <span className="truncate text-base text-gris">
-              {[animal?.nombre, r.modo ? NOMBRE_MODO[r.modo] : "", destino]
+              {[r.crotales.length > 1 ? "" : animal?.nombre, r.modo ? NOMBRE_MODO[r.modo] : "", destino]
                 .filter(Boolean)
                 .join(" · ")}
             </span>
@@ -121,7 +129,19 @@ function MenuVenta({
           className={`rounded-xl px-4 py-2 text-base font-semibold ${info.pastilla}`}
         >
           Ahora: {info.etiqueta}
+          {r.crotales.length > 1 && <span className="block text-sm font-medium opacity-90">Una sola guía para las {r.crotales.length} vacas</span>}
         </p>
+
+        {r.crotales.length > 1 && (
+          <ul className="grid grid-cols-2 gap-2">
+            {r.crotales.map((c) => (
+              <li key={c} className="flex flex-col rounded-xl border border-linea px-3 py-2">
+                <span className="font-mono text-lg leading-tight font-bold">{c.slice(-4)}</span>
+                <span className="truncate text-sm text-gris">{animales.find((a) => a.crotal === c)?.nombre ?? c}</span>
+              </li>
+            ))}
+          </ul>
+        )}
 
         {confirmarBorrar ? (
           <div className="flex flex-col gap-3 rounded-xl border border-alerta/40 p-4">
@@ -204,16 +224,22 @@ export function VentasEnMarcha({
   registros,
   acciones,
   tipo = "VENTA",
+  titulo: tituloPropio,
+  resumen = false,
 }: {
   registros: Registro[];
   acciones: AccionesVenta;
   tipo?: "VENTA" | "MATADERO";
+  /** Título del apartado (por defecto «Ventas en curso» / «Bajas a matadero en curso»). */
+  titulo?: string;
+  /** En la pantalla de inicio: sin Históricos ni textos de ayuda. */
+  resumen?: boolean;
 }) {
   const [verHistorico, setVerHistorico] = useState(false);
   const [abierta, setAbierta] = useState<string | null>(null);
   const ventas = registros.filter((r) => r.tipo === tipo);
   const titulo =
-    tipo === "MATADERO" ? "Bajas a matadero en curso" : "Ventas en curso";
+    tituloPropio ?? (tipo === "MATADERO" ? "Bajas a matadero en curso" : "Ventas en curso");
   const enMarcha = ventas.filter((r) => !ventaArchivada(r));
   const historico = ventas.filter(ventaArchivada);
   const cerradas = ventas.filter(ventaCerrada);
@@ -262,14 +288,14 @@ export function VentasEnMarcha({
             </div>
           );
         })}
-        {enMarcha.length > 0 && (
+        {!resumen && enMarcha.length > 0 && (
           <p className="text-sm text-gris">
             Toca una vaca para ver en qué punto está y qué puedes hacer.
           </p>
         )}
       </section>
 
-      {historico.length > 0 && (
+      {!resumen && historico.length > 0 && (
         <section className="flex flex-col gap-3">
           <button
             type="button"

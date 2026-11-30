@@ -1,11 +1,8 @@
 import { useState } from 'react';
-import { PLAZO_NOTIFICAR_DIAS } from '../datos';
+import { VentasEnMarcha, type AccionesVenta } from './VentasEnMarcha';
 import { Icono, Logo, Marca } from '../iconos';
 import type { NombreIcono } from '../iconos';
 import type { Registro } from '../storage';
-import { diasEntre, fechaBonita, hoyIso } from '../util';
-import { conTramite, estadoDe, infoEstado } from '../ventas';
-import { CON_PLAZO, ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
 export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS';
@@ -28,27 +25,24 @@ export function Inicio({
   registros,
   onAbrir,
   onMenu,
-  onVerRegistro,
   onAjustes,
   pendientes: totalPendientes,
   onAvisos,
   onDictar,
   onSincronizar,
+  accionesTramite,
 }: {
   registros: Registro[];
   onAbrir: (b: BotonInicio) => void;
   onMenu: (m: MenuSuperior) => void;
-  onVerRegistro: (id: string) => void;
   onAjustes: () => void;
   pendientes: number;
   onAvisos: () => void;
   onDictar: () => void;
   onSincronizar: () => void;
+  accionesTramite: AccionesVenta;
 }) {
-  const [verHechos, setVerHechos] = useState(false);
   const [menuAbierto, setMenuAbierto] = useState(false);
-  const pendientes = registros.filter((r) => !r.hechoEnRemoWeb);
-  const hechos = registros.filter((r) => r.hechoEnRemoWeb);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-fondo">
@@ -151,42 +145,12 @@ export function Inicio({
           ))}
         </section>
 
-        <section className="flex flex-col gap-3">
-          <h2 className="flex items-center justify-between text-base font-semibold tracking-wide text-gris uppercase">
-            Pendiente en RemoWeb
-            {pendientes.length > 0 && (
-              <span className="rounded-full bg-tinta px-2.5 py-0.5 text-sm text-white">{pendientes.length}</span>
-            )}
-          </h2>
-          {pendientes.length === 0 ? (
-            <p className="rounded-xl border border-linea bg-white p-4 text-base text-gris">No hay nada pendiente.</p>
-          ) : (
-            <ul className="divide-y divide-linea overflow-hidden rounded-xl border border-linea bg-white">
-              {pendientes.map((r) => (
-                <Fila key={r.id} r={r} onClick={() => onVerRegistro(r.id)} />
-              ))}
-            </ul>
-          )}
+        {/* Visión general de los trámites en curso: bajas a matadero y ventas, por estado. */}
+        <section className="flex flex-col gap-4">
+          <h2 className="text-lg font-bold tracking-wide text-tinta uppercase">En curso</h2>
+          <VentasEnMarcha tipo="MATADERO" titulo="Bajas a matadero" registros={registros} acciones={accionesTramite} resumen />
+          <VentasEnMarcha tipo="VENTA" titulo="Ventas" registros={registros} acciones={accionesTramite} resumen />
         </section>
-
-        {hechos.length > 0 && (
-          <section className="flex flex-col gap-3">
-            <button
-              type="button"
-              onClick={() => setVerHechos((v) => !v)}
-              className="text-left text-base font-medium text-marca"
-            >
-              {verHechos ? 'Ocultar' : 'Ver'} ya comunicados ({hechos.length})
-            </button>
-            {verHechos && (
-              <ul className="divide-y divide-linea overflow-hidden rounded-xl border border-linea bg-white">
-                {hechos.map((r) => (
-                  <Fila key={r.id} r={r} onClick={() => onVerRegistro(r.id)} />
-                ))}
-              </ul>
-            )}
-          </section>
-        )}
       </main>
 
       <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-linea bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
@@ -203,44 +167,5 @@ export function Inicio({
         </div>
       </nav>
     </div>
-  );
-}
-
-function Fila({ r, onClick }: { r: Registro; onClick: () => void }) {
-  const conPlazo = !r.hechoEnRemoWeb && CON_PLAZO.includes(r.tipo);
-  const quedan = PLAZO_NOTIFICAR_DIAS - diasEntre(r.fecha, hoyIso());
-  const urgente = quedan <= 2;
-  return (
-    <li>
-      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-fondo">
-        <Icono nombre={ICONO_TIPO[r.tipo]} className="h-6 w-6 shrink-0 text-marca" />
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-lg font-medium">
-            {NOMBRE_TIPO[r.tipo]}
-            {r.modo ? <span className="text-gris"> · {NOMBRE_MODO[r.modo]}</span> : null}
-          </span>
-          <span className="truncate text-sm text-gris">
-            {r.crotales.length > 1 ? `${r.crotales.length} animales` : `Crotal …${r.crotales[0]?.slice(-4)}`}
-            {' · '}
-            {fechaBonita(r.fecha)}
-          </span>
-        </span>
-        {conTramite(r) && !r.hechoEnRemoWeb && (
-          <span
-            className={`h-3.5 w-3.5 shrink-0 rounded-full ${infoEstado(estadoDe(r)).punto}`}
-            title={infoEstado(estadoDe(r)).etiqueta}
-            aria-label={infoEstado(estadoDe(r)).etiqueta}
-          />
-        )}
-        {conPlazo && (
-          <span
-            className={`shrink-0 text-right text-sm font-semibold ${urgente ? 'text-alerta' : 'text-gris'}`}
-          >
-            {quedan >= 0 ? `${quedan} días` : 'Fuera de plazo'}
-          </span>
-        )}
-        <Icono nombre="derecha" className="h-5 w-5 shrink-0 text-gris" />
-      </button>
-    </li>
   );
 }

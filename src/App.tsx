@@ -379,13 +379,19 @@ export default function App() {
                   ? setVista({ tipo: 'LIBRO' })
                   : setVista({ tipo: 'MENU', grupo: b })
             }
-            onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
             onAjustes={() => setVista({ tipo: 'AJUSTES' })}
             onMenu={(m) => setVista({ tipo: m })}
             pendientes={avisos.length}
             onAvisos={() => setVista({ tipo: 'AVISOS' })}
             onDictar={() => setDictando(true)}
             onSincronizar={() => setVista({ tipo: 'SINCRONIZAR' })}
+            accionesTramite={{
+              onVer: (id) => setVista({ tipo: 'RESUMEN', id, recien: false }),
+              onAvanzar: avanzarVentaId,
+              onRetroceder: retrocederVentaId,
+              onBorrar: borrarRegistro,
+              onArchivar: archivarVentas,
+            }}
           />
         );
     }

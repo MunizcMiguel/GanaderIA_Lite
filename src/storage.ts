@@ -58,7 +58,7 @@ function escribir(clave: string, valor: unknown) {
 export const cargarRegistros = (): Registro[] => {
   const ejemplos = () => [...ventasEjemplo(), ...mataderoEjemplo()];
   const registros = leer<Registro[]>(CLAVE_REGISTROS, ejemplos());
-  const BANDERA = 'ganaderia-lite:ejemplos-tramite-v2';
+  const BANDERA = 'ganaderia-lite:ejemplos-tramite-v3';
   try {
     if (localStorage.getItem(BANDERA)) return registros;
     localStorage.setItem(BANDERA, '1');
