@@ -64,6 +64,7 @@ const TRAZOS = {
   subir: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
   bajar: <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />,
   externo: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  agenda: <path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6M9 11h4" />,
   cerrar: <path d="M6 6l12 12M18 6L6 18" />,
   copiar: (
     <>

@@ -47,6 +47,12 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 - **Traer de RemoWeb**: se carga el Excel de *Consultas → Censo → Buscar → Exportar*. Con el censo cargado basta con
   las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
 
+## Agenda de compradores y mercados
+
+Al vender a un particular (nombre + CEA) o en un mercado (con su CEA), la casilla **«Guardar en la agenda»**
+lo recuerda. La próxima vez basta con **«Buscar en la agenda»**; el CEA de un mercado guardado se rellena solo al
+elegirlo, y por voz se reconoce el nombre («vendo la 3901 a Casa Pepín»). La agenda se revisa y se borra en ⚙️ Ajustes.
+
 ## Para escribir menos
 
 - **Crotal**: tras guardar el primer crotal completo (12 cifras), la app recuerda el inicio y

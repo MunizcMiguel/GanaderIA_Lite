@@ -7,7 +7,7 @@ import { NOMBRE_MODO } from './textos';
 
 function FilaVenta({ r, onClick }: { r: Registro; onClick: () => void }) {
   const info = infoEstado(estadoDe(r));
-  const destino = r.datos.Mercado ?? r.datos['Explotación destino'] ?? '';
+  const destino = r.datos.Mercado ?? r.datos.Comprador ?? r.datos['Explotación destino'] ?? '';
   return (
     <li>
       <button type="button" onClick={onClick} className="flex w-full items-stretch text-left active:bg-fondo">

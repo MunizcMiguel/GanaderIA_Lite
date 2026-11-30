@@ -1,14 +1,79 @@
 import { useState } from 'react';
+import type { Contacto } from '../agenda';
 import { CONCEJOS_ASTURIAS } from '../datos';
+import { Icono } from '../iconos';
 import type { Ajustes as TAjustes } from '../storage';
 import { Cabecera, Campo, Cuerpo, Pantalla, Selector, Texto } from '../ui';
 
+function ListaAgenda({
+  titulo,
+  contactos,
+  onBorrar,
+}: {
+  titulo: string;
+  contactos: Contacto[];
+  onBorrar: (id: string) => void;
+}) {
+  const [aBorrar, setABorrar] = useState<string | null>(null);
+  return (
+    <Campo titulo={titulo}>
+      {contactos.length === 0 ? (
+        <p className="rounded-lg border border-linea p-4 text-base text-gris">
+          Vacía. Se rellena al guardar una venta con la casilla «Guardar en la agenda».
+        </p>
+      ) : (
+        <ul className="divide-y divide-linea rounded-lg border border-linea">
+          {contactos.map((c) => (
+            <li key={c.id} className="flex items-center gap-3 px-4 py-3">
+              <span className="flex min-w-0 flex-1 flex-col">
+                <span className="truncate text-lg font-semibold">{c.nombre}</span>
+                <span className="font-mono text-sm text-gris">{c.cea || 'Sin CEA'}</span>
+              </span>
+              {aBorrar === c.id ? (
+                <span className="flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onBorrar(c.id)}
+                    className="h-11 rounded-lg bg-alerta px-3 text-base font-semibold text-white"
+                  >
+                    Borrar
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setABorrar(null)}
+                    className="h-11 rounded-lg border border-linea px-3 text-base"
+                  >
+                    No
+                  </button>
+                </span>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setABorrar(c.id)}
+                  aria-label={`Borrar ${c.nombre} de la agenda`}
+                  className="flex h-11 w-11 items-center justify-center rounded-lg text-gris active:bg-fondo"
+                >
+                  <Icono nombre="cerrar" />
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </Campo>
+  );
+}
+
 export function Ajustes({
   ajustes,
+  agenda,
+  onBorrarContacto,
   onGuardar,
   onVolver,
 }: {
   ajustes: TAjustes;
+  agenda: Contacto[];
+  onBorrarContacto: (id: string) => void;
   onGuardar: (a: TAjustes) => void;
   onVolver: () => void;
 }) {
@@ -33,10 +98,24 @@ export function Ajustes({
         <button
           type="button"
           onClick={() => onGuardar({ ...ajustes, concejo, prefijoCrotal: prefijo })}
-          className="h-14 rounded-lg bg-marca text-lg font-semibold text-white active:bg-marca-oscuro"
+          className="h-14 rounded-2xl bg-marca text-lg font-bold text-amarillo shadow-md active:bg-marca-oscuro"
         >
           Guardar
         </button>
+
+        <h2 className="flex items-center gap-2 border-t border-linea pt-6 text-xl font-extrabold">
+          <Icono nombre="agenda" className="h-6 w-6 text-marca" /> Agenda
+        </h2>
+        <ListaAgenda
+          titulo="Compradores"
+          contactos={agenda.filter((c) => c.tipo === 'PARTICULAR')}
+          onBorrar={onBorrarContacto}
+        />
+        <ListaAgenda
+          titulo="Mercados"
+          contactos={agenda.filter((c) => c.tipo === 'MERCADO')}
+          onBorrar={onBorrarContacto}
+        />
       </Cuerpo>
     </Pantalla>
   );

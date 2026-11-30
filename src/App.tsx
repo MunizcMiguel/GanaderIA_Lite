@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
 import { CensoContext, cargarCenso, guardarCenso, type Censo } from './censo';
 import { Ajustes } from './pantallas/Ajustes';
 import { Desaparicion } from './pantallas/Desaparicion';
@@ -37,6 +38,7 @@ export default function App() {
   const [registros, setRegistros] = useState<Registro[]>(cargarRegistros);
   const [ajustes, setAjustes] = useState<TAjustes>(cargarAjustes);
   const [censo, setCenso] = useState<Censo | null>(cargarCenso);
+  const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const crotalesCenso = useMemo(() => censo?.animales.map((a) => a.crotal) ?? [], [censo]);
 
   useEffect(() => {
@@ -48,6 +50,9 @@ export default function App() {
   useEffect(() => {
     guardarCenso(censo);
   }, [censo]);
+  useEffect(() => {
+    guardarAgenda(agenda);
+  }, [agenda]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [vista]);
@@ -88,6 +93,8 @@ export default function App() {
         return (
           <Ajustes
             ajustes={ajustes}
+            agenda={agenda}
+            onBorrarContacto={(id) => setAgenda((a) => a.filter((c) => c.id !== id))}
             onVolver={irInicio}
             onGuardar={(a) => {
               setAjustes(a);
@@ -117,6 +124,8 @@ export default function App() {
           onVolver: irInicio,
           inicial: vista.inicial,
           registros,
+          agenda,
+          onGuardarContacto: (c: Omit<Contacto, 'id' | 'usado'>) => setAgenda((a) => guardarContacto(a, c)),
           onVerRegistro: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
         };
         const k = vista.clave;
