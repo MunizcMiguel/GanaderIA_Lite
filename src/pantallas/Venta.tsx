@@ -34,8 +34,8 @@ export function Venta(props: PropsFlujo) {
   if (!modo) {
     return (
       <ElegirModo<Modo>
-        titulo="Venta"
-        pregunta="¿A dónde va?"
+        titulo="Movimientos"
+        pregunta="¿A dónde va la venta?"
         onVolver={props.onVolver}
         onElegir={setModo}
         opciones={[

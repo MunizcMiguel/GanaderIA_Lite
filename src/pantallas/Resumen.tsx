@@ -5,7 +5,7 @@ import type { Registro } from '../storage';
 import { Aviso, Cabecera, Cuerpo, Pantalla } from '../ui';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
 import { SeguimientoVenta } from './SeguimientoVenta';
-import { NOMBRE_MODO, NOMBRE_TIPO } from './textos';
+import { CON_PLAZO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 /** Qué hay que hacer después en RemoWeb / Agroficina. */
 function siguientePaso(r: Registro): string {
@@ -16,6 +16,10 @@ function siguientePaso(r: Registro): string {
       return 'Solicita la guía de origen y sanidad pecuaria en RemoWeb antes de la salida.';
     case 'MATADERO':
       return 'Solicita la guía a matadero en RemoWeb antes de cargar.';
+    case 'COMPRA':
+      return 'Confirma la entrada en RemoWeb: Trámites de movimientos → Alta con DM o con guía.';
+    case 'SACRIFICIO':
+      return `Comunica la baja en RemoWeb: Confirmación de baja por muerte → Sacrificio de urgencia, antes de ${PLAZO_NOTIFICAR_DIAS} días.`;
     case 'DESAPARICION':
       return 'En RemoWeb: Trámites de movimientos → Comunicación de animales desaparecidos.';
   }
@@ -55,7 +59,7 @@ export function Resumen({
   const [copiado, setCopiado] = useState(false);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
   const plazo =
-    registro.tipo === 'NACIMIENTO' || registro.tipo === 'DESAPARICION'
+    CON_PLAZO.includes(registro.tipo)
       ? PLAZO_NOTIFICAR_DIAS - diasEntre(registro.fecha, hoyIso())
       : null;
 

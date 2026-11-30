@@ -6,6 +6,8 @@ export const URL_AGROFICINA = 'https://www.asturias.es/agroficina-virtual';
 function tipoExtension(r: Registro): string {
   if (r.tipo === 'NACIMIENTO') return 'NACIMIENTO';
   if (r.tipo === 'DESAPARICION') return 'DESAPARICION';
+  if (r.tipo === 'COMPRA') return 'COMPRA';
+  if (r.tipo === 'SACRIFICIO') return 'BAJA_MUERTE';
   if (r.tipo === 'MATADERO') return 'SALIDA_MATADERO';
   return r.modo === 'MERCADO' ? 'SALIDA_MERCADO' : 'VENTA';
 }
@@ -28,6 +30,10 @@ export function paqueteRemoWeb(registros: Registro[], concejo: string): string {
       destino: r.datos.Mercado ?? r.datos.Matadero ?? null,
       codigoRegaDestino: r.datos['Explotación destino'] ?? r.datos['CEA mercado'] ?? null,
       comprador: r.datos.Comprador ?? null,
+      codigoRegaOrigen: r.datos['Explotación origen'] ?? null,
+      modalidadMuerte: r.tipo === 'SACRIFICIO' ? 'SACRIFICIO_URGENCIA' : null,
+      ceaMatadero: r.datos['CEA matadero'] ?? null,
+      motivo: r.datos.Motivo ?? null,
       medioTransporte: r.datos.SIRENTRA || r.datos['Matrícula'] ? 'CAMION' : null,
       codigoSirentra: r.datos.SIRENTRA ?? null,
       matriculaVehiculo: r.datos['Matrícula'] ?? r.datos.Bastidor ?? null,

@@ -140,7 +140,12 @@ export interface EstadoGanaderia {
 
 export const censoVacio = (): Censo => ({ actualizado: new Date().toISOString(), archivo: 'Registro', animales: [] });
 
-const MOTIVO: Record<string, string> = { MATADERO: 'Matadero', DESAPARICION: 'Desaparecido', VENTA: 'Vendido' };
+const MOTIVO: Record<string, string> = {
+  MATADERO: 'Matadero',
+  DESAPARICION: 'Desaparecido',
+  SACRIFICIO: 'Sacrificio de urgencia',
+  VENTA: 'Vendido',
+};
 
 /**
  * Efecto de un registro guardado sobre la ganadería:
@@ -167,7 +172,20 @@ export function efectoAlGuardar(
       libres: g.libres.filter((c) => c !== crotal),
     };
   }
-  if (r.tipo === 'MATADERO' || r.tipo === 'DESAPARICION') {
+  if (r.tipo === 'COMPRA') {
+    // Los animales comprados entran en la ganadería.
+    const nuevos: AnimalCenso[] = r.crotales.map((crotal) => ({
+      crotal,
+      sexo: r.datos.Sexo,
+      raza: r.datos.Raza,
+      estado: 'ACTIVO',
+    }));
+    return {
+      ...g,
+      censo: { ...g.censo, animales: [...nuevos, ...g.censo.animales.filter((a) => !r.crotales.includes(a.crotal))] },
+    };
+  }
+  if (r.tipo === 'MATADERO' || r.tipo === 'DESAPARICION' || r.tipo === 'SACRIFICIO') {
     return { ...g, censo: marcarEstado(g.censo, r.crotales, 'BAJA', MOTIVO[r.tipo]) };
   }
   return g;
@@ -185,7 +203,15 @@ export function efectoAlBorrar(
       libres: g.libres.includes(crotal) ? g.libres : [...g.libres, crotal].sort(),
     };
   }
-  if (r.tipo === 'MATADERO' || r.tipo === 'DESAPARICION' || (r.tipo === 'VENTA' && r.hechoEnRemoWeb)) {
+  if (r.tipo === 'COMPRA') {
+    return { ...g, censo: { ...g.censo, animales: g.censo.animales.filter((a) => !r.crotales.includes(a.crotal)) } };
+  }
+  if (
+    r.tipo === 'MATADERO' ||
+    r.tipo === 'DESAPARICION' ||
+    r.tipo === 'SACRIFICIO' ||
+    (r.tipo === 'VENTA' && r.hechoEnRemoWeb)
+  ) {
     return { ...g, censo: marcarEstado(g.censo, r.crotales, 'ACTIVO') };
   }
   return g;

@@ -1,6 +1,6 @@
 import { ventasEjemplo } from './ganaderia';
 
-export type TipoRegistro = 'NACIMIENTO' | 'VENTA' | 'MATADERO' | 'DESAPARICION';
+export type TipoRegistro = 'NACIMIENTO' | 'COMPRA' | 'VENTA' | 'MATADERO' | 'DESAPARICION' | 'SACRIFICIO';
 
 export interface Registro {
   id: string;

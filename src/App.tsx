@@ -6,7 +6,11 @@ import { Ajustes } from './pantallas/Ajustes';
 import { Desaparicion } from './pantallas/Desaparicion';
 import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
+import { Compra } from './pantallas/Compra';
+import { ElegirModo } from './pantallas/ElegirModo';
+import { LibroCampo } from './pantallas/LibroCampo';
 import { Matadero } from './pantallas/Matadero';
+import { Sacrificio } from './pantallas/Sacrificio';
 import { MiGanaderia } from './pantallas/MiGanaderia';
 import { Nacimiento } from './pantallas/Nacimiento';
 import { PreguntaVenta } from './pantallas/PreguntaVenta';
@@ -40,9 +44,11 @@ type Vista =
   | { tipo: 'INICIO' }
   | { tipo: 'AJUSTES' }
   | { tipo: 'GANADERIA' }
+  | { tipo: 'MENU'; grupo: 'ALTAS' | 'BAJAS' }
+  | { tipo: 'LIBRO' }
   | { tipo: 'SINCRONIZAR' }
-  | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number }
-  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean };
+  | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number; desde?: 'ALTAS' | 'BAJAS' }
+  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean; desdeLibro?: boolean };
 
 export default function App() {
   const [vista, setVista] = useState<Vista>({ tipo: 'INICIO' });
@@ -139,6 +145,39 @@ export default function App() {
 
   const pantalla = (() => {
     switch (vista.tipo) {
+      case 'MENU': {
+        // Submenús de inicio: Altas (nacimiento, compra) y Bajas (matadero, desaparición, sacrificio de urgencia).
+        const altas = vista.grupo === 'ALTAS';
+        const grupo = vista.grupo;
+        return (
+          <ElegirModo<TipoRegistro>
+            titulo={altas ? 'Altas' : 'Bajas'}
+            pregunta={altas ? '¿Qué alta quieres registrar?' : '¿Qué baja quieres registrar?'}
+            onVolver={irInicio}
+            onElegir={(flujo) => setVista({ tipo: 'FLUJO', flujo, clave: Date.now(), desde: grupo })}
+            opciones={
+              altas
+                ? [
+                    { valor: 'NACIMIENTO', texto: 'Nacimiento', detalle: 'Ternero nacido en la ganadería', icono: 'nacimiento' },
+                    { valor: 'COMPRA', texto: 'Compra', detalle: 'Animales que llegan de fuera', icono: 'compra' },
+                  ]
+                : [
+                    { valor: 'MATADERO', texto: 'Matadero', detalle: 'En Asturias o fuera', icono: 'matadero' },
+                    { valor: 'DESAPARICION', texto: 'Desaparición', detalle: 'Animal perdido o robado', icono: 'desaparicion' },
+                    { valor: 'SACRIFICIO', texto: 'Sacrificio de urgencia', detalle: 'Accidente o enfermedad', icono: 'urgencia' },
+                  ]
+            }
+          />
+        );
+      }
+      case 'LIBRO':
+        return (
+          <LibroCampo
+            registros={registros}
+            onVer={(id) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeLibro: true })}
+            onVolver={irInicio}
+          />
+        );
       case 'GANADERIA':
         return <MiGanaderia onVolver={() => setVista({ tipo: 'AJUSTES' })} />;
       case 'AJUSTES':
@@ -191,7 +230,8 @@ export default function App() {
         const props = {
           ajustes,
           onGuardar: guardar,
-          onVolver: irInicio,
+          // Se vuelve al submenú del que se vino (Altas o Bajas) o al inicio.
+          onVolver: vista.desde ? () => setVista({ tipo: 'MENU', grupo: vista.desde! }) : irInicio,
           inicial: vista.inicial,
           registros,
           agenda,
@@ -210,6 +250,8 @@ export default function App() {
         if (vista.flujo === 'NACIMIENTO') return <Nacimiento key={k} {...props} />;
         if (vista.flujo === 'VENTA') return <Venta key={k} {...props} />;
         if (vista.flujo === 'MATADERO') return <Matadero key={k} {...props} />;
+        if (vista.flujo === 'COMPRA') return <Compra key={k} {...props} />;
+        if (vista.flujo === 'SACRIFICIO') return <Sacrificio key={k} {...props} />;
         return <Desaparicion key={k} {...props} />;
       }
       case 'RESUMEN': {
@@ -220,7 +262,11 @@ export default function App() {
             registro={r}
             recienGuardado={vista.recien}
             onVolver={
-              vista.desdeVentas ? () => setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() }) : irInicio
+              vista.desdeVentas
+                ? () => setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() })
+                : vista.desdeLibro
+                  ? () => setVista({ tipo: 'LIBRO' })
+                  : irInicio
             }
             onAvanzarVenta={() => avanzarVentaId(r.id)}
             onRetrocederVenta={() => retrocederVentaId(r.id)}
@@ -239,7 +285,13 @@ export default function App() {
         return (
           <Inicio
             registros={registros}
-            onAbrir={(flujo) => setVista({ tipo: 'FLUJO', flujo, clave: Date.now() })}
+            onAbrir={(b) =>
+              b === 'MOVIMIENTOS'
+                ? setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() })
+                : b === 'LIBRO'
+                  ? setVista({ tipo: 'LIBRO' })
+                  : setVista({ tipo: 'MENU', grupo: b })
+            }
             onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
             onAjustes={() => setVista({ tipo: 'AJUSTES' })}
             onDictar={() => setDictando(true)}

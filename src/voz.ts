@@ -79,8 +79,11 @@ const hay = (t: string, re: RegExp) => re.test(t);
 
 function detectarTipo(t: string): TipoRegistro | null {
   if (hay(t, /desaparec|perdid|extravi|no aparece|no la encuentro|robad|me falta/)) return 'DESAPARICION';
+  if (hay(t, /urgencia|sacrificio urgente|accidentad|se ha roto|fractura/)) return 'SACRIFICIO';
   if (hay(t, /matadero|sacrifici|a matar|carnicer/)) return 'MATADERO';
-  if (hay(t, /vend|venta|mercado|feria|subasta|compra(do|dor)/)) return 'VENTA';
+  if (hay(t, /vend|venta/)) return 'VENTA';
+  if (hay(t, /\bcompr(e|o|amos|ado|ada|aron)\b|ha llegado|han llegado|entrada de|alta por compra/)) return 'COMPRA';
+  if (hay(t, /mercado|feria|subasta|comprador/)) return 'VENTA';
   if (hay(t, /pari|nacio|naci|parto|nacimiento|ternero|ternera|becerr|xat|cria\b/)) return 'NACIMIENTO';
   return null;
 }

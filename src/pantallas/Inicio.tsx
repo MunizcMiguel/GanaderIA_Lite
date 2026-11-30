@@ -1,12 +1,20 @@
 import { useState } from 'react';
 import { PLAZO_NOTIFICAR_DIAS } from '../datos';
 import { Icono, Logo, Marca } from '../iconos';
-import type { Registro, TipoRegistro } from '../storage';
+import type { NombreIcono } from '../iconos';
+import type { Registro } from '../storage';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
 import { estadoDe, infoEstado } from '../ventas';
-import { ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
+import { CON_PLAZO, ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
-const BOTONES: TipoRegistro[] = ['NACIMIENTO', 'VENTA', 'MATADERO', 'DESAPARICION'];
+export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
+
+const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [
+  { id: 'ALTAS', texto: 'Altas', icono: 'altas' },
+  { id: 'BAJAS', texto: 'Bajas', icono: 'bajas' },
+  { id: 'MOVIMIENTOS', texto: 'Movimientos', icono: 'venta' },
+  { id: 'LIBRO', texto: 'Libro de campo', icono: 'libro' },
+];
 
 export function Inicio({
   registros,
@@ -17,7 +25,7 @@ export function Inicio({
   onSincronizar,
 }: {
   registros: Registro[];
-  onAbrir: (t: TipoRegistro) => void;
+  onAbrir: (b: BotonInicio) => void;
   onVerRegistro: (id: string) => void;
   onAjustes: () => void;
   onDictar: () => void;
@@ -49,16 +57,16 @@ export function Inicio({
 
       <main className="flex flex-col gap-8 px-4 pt-6 pb-32">
         <section className="grid grid-cols-2 gap-3">
-          {BOTONES.map((t) => (
+          {BOTONES.map((b) => (
             <button
-              key={t}
+              key={b.id}
               type="button"
-              onClick={() => onAbrir(t)}
+              onClick={() => onAbrir(b.id)}
               className="flex aspect-square min-w-0 flex-col items-center justify-center gap-3 rounded-2xl bg-marca px-2 text-amarillo shadow-md active:bg-marca-oscuro"
             >
-              <Icono nombre={ICONO_TIPO[t]} className="h-14 w-14" />
+              <Icono nombre={b.icono} className="h-14 w-14" />
               <span className="w-full text-center text-[clamp(1rem,4.6vw,1.35rem)] leading-tight font-bold">
-                {NOMBRE_TIPO[t]}
+                {b.texto}
               </span>
             </button>
           ))}
@@ -127,7 +135,7 @@ export function Inicio({
 }
 
 function Fila({ r, onClick }: { r: Registro; onClick: () => void }) {
-  const conPlazo = !r.hechoEnRemoWeb && (r.tipo === 'NACIMIENTO' || r.tipo === 'DESAPARICION');
+  const conPlazo = !r.hechoEnRemoWeb && CON_PLAZO.includes(r.tipo);
   const quedan = PLAZO_NOTIFICAR_DIAS - diasEntre(r.fecha, hoyIso());
   const urgente = quedan <= 2;
   return (

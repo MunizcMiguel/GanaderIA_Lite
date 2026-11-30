@@ -56,4 +56,25 @@ describe('registro de la ganadería', () => {
     expect(vendida.censo.animales.find((a) => a.crotal === otra.crotal)).toMatchObject({ estado: 'BAJA', motivoBaja: 'Vendido' });
     expect(efectoVentaConfirmada(vendida, [otra.crotal], false).censo.animales.find((a) => a.crotal === otra.crotal)?.estado).toBe('ACTIVO');
   });
+
+  it('compra: los animales entran; sacrificio de urgencia: baja', () => {
+    const g0 = { censo, libres };
+    const compra = {
+      tipo: 'COMPRA',
+      fecha: '2026-11-30',
+      crotales: ['ES030077770001', 'ES030077770002'],
+      datos: { Sexo: 'Hembra', Raza: 'Frisona' },
+    };
+    const tras = efectoAlGuardar(g0, compra);
+    expect(buscarPorCifras(tras.censo.animales, '0001').map((a) => a.crotal)).toContain('ES030077770001');
+    const deshecho = efectoAlBorrar(tras, { ...compra, hechoEnRemoWeb: false });
+    expect(deshecho.censo.animales.some((a) => a.crotal === 'ES030077770002')).toBe(false);
+
+    const vaca = censo.animales[20];
+    const sac = efectoAlGuardar(g0, { tipo: 'SACRIFICIO', fecha: '2026-11-30', crotales: [vaca.crotal], datos: {} });
+    expect(sac.censo.animales.find((a) => a.crotal === vaca.crotal)).toMatchObject({
+      estado: 'BAJA',
+      motivoBaja: 'Sacrificio de urgencia',
+    });
+  });
 });

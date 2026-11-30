@@ -74,6 +74,14 @@ describe('interpretar dictado', () => {
     expect(r.crotales).toEqual(['7788']);
   });
 
+  it('compra y sacrificio de urgencia', () => {
+    expect(interpretar('Compré dos terneras en Pola de Siero').tipo).toBe('COMPRA');
+    expect(interpretar('Han llegado los terneros de Casa Pepín').tipo).toBe('COMPRA');
+    expect(interpretar('Sacrificio de urgencia de la 4521, se ha roto una pata').tipo).toBe('SACRIFICIO');
+    expect(interpretar('Llevo la 4521 al matadero').tipo).toBe('MATADERO');
+    expect(interpretar('Vendo la 3901 al comprador de siempre').tipo).toBe('VENTA');
+  });
+
   it('órdenes de la app', () => {
     expect(interpretar('sincroniza con RemoWeb').comando).toBe('SINCRONIZAR');
     expect(interpretar('hola qué tal').tipo).toBeNull();

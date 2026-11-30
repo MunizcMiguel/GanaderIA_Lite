@@ -58,6 +58,21 @@ const TRAZOS = {
     </>
   ),
   derecha: <path d="M9 6l6 6-6 6" />,
+  altas: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 8v8M8 12h8" />
+    </>
+  ),
+  bajas: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M8 12h8" />
+    </>
+  ),
+  compra: <path d="M10 17l5-5-5-5M15 12H3M15 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4" />,
+  urgencia: <path d="M12 3l9.5 16.5h-19zM12 10v4.5M12 17.5h.01" />,
+  libro: <path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" />,
   atras: <path d="M19 12H5M12 19l-7-7 7-7" />,
   ajustes: (
     <>

@@ -10,12 +10,15 @@ También: `npm install` y luego `npm run dev` dentro de esta carpeta (puerto 518
 
 ## Qué hace cada botón
 
-| Botón | Opciones | Campos que hay que cubrir |
+| Botón | Dentro | Campos principales |
 | --- | --- | --- |
-| **Nacimiento** | — | Macho/Hembra · crotal ternero · crotal madre · raza · fecha (Hoy/Ayer) |
-| **Venta** | Mercado / Particular | Crotal(es) · mercado (Pola de Siero) o código REGA del comprador · día de salida |
-| **Matadero** | Asturias / Fuera de Asturias | Crotal(es) · matadero · día de salida |
-| **Desaparición** | — | Crotal · fecha · concejo · lugar · ¿denuncia? (y nº si la hay) |
+| **Altas** | Nacimiento | Macho/Hembra · crotal libre · madre · raza · fecha (calendario) |
+|  | Compra | Crotales (12 cifras) · de mercado o de otra ganadería (CEA) · fecha de llegada · guía, sexo y raza opcionales |
+| **Bajas** | Matadero (Asturias / fuera) | Animal(es) · matadero · código de movimiento · transporte opcional · día de salida |
+|  | Desaparición | Animal · fecha · concejo · lugar · ¿denuncia? |
+|  | Sacrificio de urgencia | Animal · fecha · C.E.A. del matadero · motivo opcional |
+| **Movimientos** | Venta a mercado / particular | Animal(es) · mercado o comprador · (código de movimiento a particular) · transporte · día de salida |
+| **Libro de campo** | — | Todo lo anotado por fecha, con filtro Altas/Bajas/Movimientos y descarga para Excel |
 
 Los campos de **Desaparición** son los del trámite oficial de RemoWeb
 *"Comunicación de animales desaparecidos"* (manual RemoWeb Asturias, apdo. 5.2.1.4.7):
