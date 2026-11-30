@@ -153,19 +153,15 @@ export function Inicio({
         </section>
       </main>
 
-      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-linea bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-        {/* Sincronizar con RemoWeb está en el menú ☰; abajo queda solo el micrófono. */}
-        <div className="mx-auto flex max-w-xl items-center justify-center">
-          <button
-            type="button"
-            onClick={onDictar}
-            aria-label="Dictar por voz"
-            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alerta text-white shadow-md active:opacity-85"
-          >
-            <Icono nombre="microfono" className="h-8 w-8" />
-          </button>
-        </div>
-      </nav>
+      {/* Micrófono flotante abajo a la derecha (Sincronizar con RemoWeb está en el menú ☰). */}
+      <button
+        type="button"
+        onClick={onDictar}
+        aria-label="Dictar por voz"
+        className="fixed right-[max(1rem,calc((100vw-36rem)/2+1rem))] bottom-[max(1.25rem,calc(env(safe-area-inset-bottom)+0.75rem))] z-10 flex h-16 w-16 items-center justify-center rounded-full bg-alerta text-white shadow-lg ring-4 ring-white active:opacity-85"
+      >
+        <Icono nombre="microfono" className="h-8 w-8" />
+      </button>
     </div>
   );
 }

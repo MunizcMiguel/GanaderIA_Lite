@@ -59,7 +59,7 @@ móvil (`src/voz.ts`). El reconocimiento de voz es el del navegador: funciona en
 disponible, se puede escribir la frase.
 
 ### Sincronizar con RemoWeb
-Se abre desde el menú ☰ (botón rojo al final). Abajo en la pantalla de inicio queda solo el micrófono.
+Se abre desde el menú ☰ (botón rojo al final). El micrófono de dictado flota abajo a la derecha de la pantalla de inicio.
 
 RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o certificado), así que:
 
