@@ -246,34 +246,53 @@ export function CampoCrotalLibre({
 }
 
 /**
- * Madre del ternero: hueco con la vaca elegida y «Buscar» para elegirla entre las hembras activas
- * de la ganadería (matriz de crotales con su nombre, buscador por cifras o por nombre).
+ * Elegir una vaca de la ganadería: hueco con la vaca elegida y «Buscar» para elegirla en la matriz
+ * de crotales de los animales activos (con su nombre), con buscador por cifras o por nombre.
+ * Se usa en todas las pantallas donde hay que indicar una vaca (madre, ventas, bajas, crotales perdidos).
  */
-export function CampoMadre({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
+export function CampoAnimal({
+  titulo,
+  valor,
+  onCambio,
+  soloHembras = false,
+  excluir = [],
+}: {
+  titulo: string;
+  valor: string;
+  onCambio: (v: string) => void;
+  soloHembras?: boolean;
+  /** Animales ya elegidos en otras filas (ventas de varios animales). */
+  excluir?: string[];
+}) {
   const { animales } = useCenso();
   const [buscando, setBuscando] = useState(false);
+  const esMadre = titulo === 'Madre';
   const hembras = activos(animales)
-    .filter((a) => a.sexo !== 'Macho')
+    .filter((a) => (!soloHembras || a.sexo !== 'Macho') && !excluir.includes(a.crotal))
     .sort((a, b) => a.crotal.slice(-4).localeCompare(b.crotal.slice(-4)));
   const elegida = crotalValido(valor) ? animales.find((a) => a.crotal === valor) : undefined;
   const elementos: ElementoCrotal[] = hembras.map((a) => ({
     crotal: a.crotal,
-    nombre: a.nombre ?? 'Ternera',
+    nombre: a.nombre ?? (a.sexo === 'Macho' ? 'Ternero' : 'Ternera'),
     detalle: [a.raza, edadTexto(a.nacimiento)].filter(Boolean).join(' · '),
   }));
   // Cifras dictadas sin resolver (p. ej. dos vacas acaban igual): se abre la búsqueda con ellas.
   const cifrasPendientes = !crotalValido(valor) ? soloCifras(valor) : '';
 
   return (
-    <Campo titulo="Madre">
+    <Campo titulo={titulo}>
       {crotalValido(valor) ? (
         <div className="flex items-center gap-3 rounded-2xl border-2 border-marca bg-marca-claro p-3">
           <CrotalDibujo crotal={valor} className="h-24 w-24 shrink-0" />
           <div className="flex min-w-0 flex-1 flex-col gap-2">
             <span className="flex flex-col leading-tight">
-              <span className="truncate text-lg font-bold">{elegida?.nombre ?? 'Madre'}</span>
+              <span className="truncate text-lg font-bold">{elegida?.nombre ?? (elegida ? 'Ternero/a' : 'Fuera de la ganadería')}</span>
               <span className="truncate text-sm text-gris">
-                {elegida ? [elegida.raza, edadTexto(elegida.nacimiento)].filter(Boolean).join(' · ') : 'No está en tu ganadería'}
+                {elegida
+                  ? [elegida.raza, edadTexto(elegida.nacimiento), elegida.estado === 'BAJA' ? 'dada de baja' : '']
+                      .filter(Boolean)
+                      .join(' · ')
+                  : 'No está en tu ganadería'}
               </span>
               <span className="truncate font-mono text-xs text-gris">{valor}</span>
             </span>
@@ -282,7 +301,7 @@ export function CampoMadre({ valor, onCambio }: { valor: string; onCambio: (v: s
               onClick={() => setBuscando(true)}
               className="flex h-11 items-center justify-center gap-2 rounded-xl border border-marca text-base font-semibold text-marca active:bg-marca-claro"
             >
-              <Icono nombre="desaparicion" className="h-5 w-5" /> Buscar otra
+              <Icono nombre="desaparicion" className="h-5 w-5" /> Cambiar
             </button>
           </div>
         </div>
@@ -298,7 +317,7 @@ export function CampoMadre({ valor, onCambio }: { valor: string; onCambio: (v: s
           <span className="flex min-w-0 flex-1 flex-col gap-2">
             <span className="text-base text-gris">{cifrasPendientes ? `Varias vacas acaban en ${cifrasPendientes}` : 'Sin elegir'}</span>
             <span className="flex h-12 items-center justify-center gap-2 rounded-xl bg-marca text-base font-bold text-amarillo shadow-sm">
-              <Icono nombre="desaparicion" className="h-5 w-5" /> Buscar la madre
+              <Icono nombre="desaparicion" className="h-5 w-5" /> {esMadre ? 'Buscar la madre' : 'Buscar la vaca'}
             </span>
           </span>
         </button>
@@ -306,10 +325,10 @@ export function CampoMadre({ valor, onCambio }: { valor: string; onCambio: (v: s
 
       {buscando && (
         <ElegirCrotal
-          titulo="Vacas de tu ganadería"
-          subtitulo={`${hembras.length} hembras · toca la madre`}
+          titulo={esMadre ? 'Vacas de tu ganadería' : 'Animales de tu ganadería'}
+          subtitulo={`${hembras.length} ${soloHembras ? 'hembras' : 'animales'} · toca ${esMadre ? 'la madre' : 'uno para elegirlo'}`}
           elementos={elementos}
-          vacio="No hay hembras en tu ganadería."
+          vacio={soloHembras ? 'No hay hembras en tu ganadería.' : 'No hay animales activos en tu ganadería.'}
           seleccionado={valor}
           busquedaInicial={cifrasPendientes}
           onCerrar={() => setBuscando(false)}
@@ -322,3 +341,8 @@ export function CampoMadre({ valor, onCambio }: { valor: string; onCambio: (v: s
     </Campo>
   );
 }
+
+/** Madre del ternero: el campo de vaca, solo con hembras. */
+export const CampoMadre = ({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) => (
+  <CampoAnimal titulo="Madre" valor={valor} onCambio={onCambio} soloHembras />
+);

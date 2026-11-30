@@ -97,9 +97,9 @@ La app lleva un **registro de todos los animales** (⚙️ Ajustes → Mi ganade
 ejemplo** y **30 crotales sin asignar** (ES030041205401 … 5430) para probarla; se sustituyen cargando el censo de
 RemoWeb en «Sincronizar».
 
-- **Salidas (venta, matadero, desaparición):** se escriben solo las **4 últimas cifras** y se busca la vaca en el
-  registro. Si hay una sola, se elige sola; si hay varias que acaban igual, se elige de la lista. La madre de un
-  nacimiento se busca igual (solo hembras).
+- **Elegir una vaca** (venta, matadero, desaparición, sacrificio de urgencia, crotal perdido y madre de un nacimiento):
+  siempre igual, con **«Buscar la vaca»**, que abre la vista de crotales de los animales activos (matriz de 3 columnas
+  con su nombre) y un buscador por **las 4 últimas cifras o el nombre**. En la madre solo salen hembras.
 - **Nacimiento:** en el hueco del crotal se propone el **siguiente crotal del cajón** (sin asignar), dibujado como un
   crotal amarillo con sus 4 últimas cifras; se pulsa **Validar** o **Buscar otro**, que abre todos los crotales sin
   asignar en una matriz de 3 columnas para elegir uno de un toque.
