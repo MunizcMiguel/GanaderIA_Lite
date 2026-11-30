@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { hoyIso } from './util';
+import { MATADEROS_BASE } from './mataderos';
 import { interpretar } from './voz';
 
 describe('interpretar dictado', () => {
@@ -50,7 +51,7 @@ describe('interpretar dictado', () => {
     const a = interpretar('Llevo la 4521 al matadero de Noreña');
     expect(a.tipo).toBe('MATADERO');
     expect(a.modo).toBe('ASTURIAS');
-    expect(a.matadero).toBe('Matadero Central de Asturias');
+    expect(a.matadero).toBe(MATADEROS_BASE.find((m) => m.localidad === 'Noreña')?.nombre);
     const f = interpretar('mando la 4521 a un matadero de León pasado mañana');
     expect(f.modo).toBe('FUERA');
     expect(f.fecha).toBe(hoyIso(2));

@@ -187,11 +187,14 @@ export function interpretar(textoOriginal: string): Interpretacion {
     case 'MATADERO':
       if (hay(t, /fuera|otra comunidad|leon|galicia|lugo|cantabria|castilla|pais vasco|madrid|burgos|zamora/)) {
         r.modo = 'FUERA';
-      } else if (hay(t, /asturias|norena|central|gijon|laviana|aqui/)) {
-        r.modo = 'ASTURIAS';
-        const m = MATADEROS_BASE.find((x) => t.includes(normalizar(x.localidad)) || t.includes(normalizar(x.nombre)));
+      } else {
+        // Un matadero de Asturias nombrado por su localidad o su nombre («al matadero de Tineo»).
+        const asturianos = MATADEROS_BASE.filter((x) => x.provincia === 'Asturias');
+        const nombrado = (x: (typeof asturianos)[number]) =>
+          [x.localidad, x.nombre].some((n) => normalizar(n).length >= 4 && new RegExp(`\\b${normalizar(n)}\\b`).test(t));
+        const m = asturianos.find(nombrado) ?? (hay(t, /central/) ? asturianos.find((x) => normalizar(x.localidad) === 'norena') : undefined);
+        if (m || hay(t, /asturias|aqui/)) r.modo = 'ASTURIAS';
         if (m) r.matadero = m.nombre;
-        else if (hay(t, /central/)) r.matadero = MATADEROS_BASE[0].nombre;
       }
       break;
     case 'DESAPARICION': {

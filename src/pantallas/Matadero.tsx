@@ -107,6 +107,8 @@ function FormularioMatadero({
           onGuardar({ tipo: 'MATADERO', modo, fecha, crotales: completos, datos: {
               Matadero: nombre,
               ...(matadero?.cea ? { 'CEA matadero': matadero.cea } : {}),
+              ...(matadero?.rgseaa ? { 'Nº RGSEAA matadero': matadero.rgseaa } : {}),
+              ...(matadero ? { 'Localidad matadero': `${matadero.localidad} (${matadero.provincia})` } : {}),
               ...salida.confirmar(),
             },
           })

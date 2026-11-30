@@ -1,8 +1,8 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { buscarContactos, ceaValido, contactoEnFrase, normalizarCea, type Contacto } from '../agenda';
 import { useCenso } from '../censo';
 import { MAX_DIAS_GUIA_ASTURIAS, MAX_DIAS_GUIA_FUERA, MERCADOS } from '../datos';
-import { Icono } from '../iconos';
+import { cargarUsosDe } from '../mataderos';
 import {
   Aviso,
   BotonGuardar,
@@ -16,10 +16,10 @@ import {
 import { activos, resolverCrotal } from '../ganaderia';
 import { crotalValido, diasEntre, hoyIso } from '../util';
 import { CampoVariosAnimales } from './CamposCrotal';
-import { BuscarAgenda } from './BuscarAgenda';
 import { CasillaGuardar, useTransporte } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
-import { SelectorMercado } from './SelectorMercado';
+import { SelectorLugar, type ConfigLugar, type LugarInfo } from './SelectorLugar';
+import { SelectorMercado, todosLosMercados } from './SelectorMercado';
 import { VentasEnMarcha } from './VentasEnMarcha';
 import type { PropsFlujo } from './tipos';
 
@@ -67,18 +67,30 @@ export function Venta(props: PropsFlujo) {
   );
 }
 
-function BotonAgenda({ total, onClick }: { total: number; onClick: () => void }) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-marca text-lg font-bold text-amarillo shadow-md active:bg-marca-oscuro"
-    >
-      <Icono nombre="agenda" className="h-6 w-6" />
-      Buscar en la agenda ({total})
-    </button>
-  );
-}
+/** Ganaderías compradoras de la agenda en el formato del selector común. */
+const comoLugar = (c: Contacto): LugarInfo => ({
+  id: c.id,
+  nombre: c.nombre,
+  localidad: c.localidad ?? '',
+  provincia: c.provincia ?? '',
+  cea: c.cea,
+  lat: c.lat,
+  lon: c.lon,
+  logo: c.logo,
+});
+
+const CONFIG_COMPRADOR: ConfigLugar = {
+  campo: 'Ganadería que compra',
+  tituloVentana: 'Compradores de tu agenda',
+  textoElegir: 'Elegir ganadería',
+  nombre: 'ganadería',
+  iconoVacio: 'particular',
+  placeholderNombre: 'Nombre (ej. Casa Pepín)',
+  pedirProvincia: false,
+  provinciaPorDefecto: 'Asturias',
+  localidadObligatoria: false,
+  ceaObligatorio: true,
+};
 
 function FormularioVenta({
   onGuardar,
@@ -92,7 +104,9 @@ function FormularioVenta({
   contactoVoz,
 }: PropsFlujo & { modo: Modo; contactoVoz?: Contacto }) {
   const ceaGuardadoDe = (nombre: string) =>
-    agenda.find((c) => c.tipo === 'MERCADO' && c.nombre === nombre)?.cea ?? '';
+    todosLosMercados().find((m) => m.nombre === nombre)?.cea ??
+    agenda.find((c) => c.tipo === 'MERCADO' && c.nombre === nombre)?.cea ??
+    '';
 
   const { animales } = useCenso();
   // Las cifras dictadas se buscan entre los animales activos de la ganadería.
@@ -103,43 +117,41 @@ function FormularioVenta({
   );
   const [mercado, setMercadoEstado] = useState<string>(inicial?.mercado ?? MERCADOS[0].nombre);
   const [ceaMercado, setCeaMercado] = useState(() => ceaGuardadoDe(inicial?.mercado ?? MERCADOS[0].nombre));
-  const [nombreComprador, setNombreComprador] = useState(contactoVoz?.nombre ?? '');
-  const [destino, setDestino] = useState(inicial?.destino ?? contactoVoz?.cea ?? '');
+  const compradores = buscarContactos(agenda, 'PARTICULAR').map(comoLugar);
+  const usosCompradores = useMemo(() => cargarUsosDe('compradores'), []);
+  // Comprador: el dictado («a Casa Pepín») o el CEA dictado, si están en la agenda.
+  const [comprador, setComprador] = useState<LugarInfo | null>(() => {
+    if (contactoVoz) return comoLugar(contactoVoz);
+    const cea = normalizarCea(inicial?.destino ?? '');
+    if (!cea) return null;
+    return compradores.find((c) => c.cea === cea) ?? { id: 'dictado', nombre: `Ganadería ${cea}`, localidad: '', provincia: '', cea };
+  });
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
-  const [guardarEnAgenda, setGuardarEnAgenda] = useState(true);
-  const [verAgenda, setVerAgenda] = useState(false);
+  const [guardarCeaMercado, setGuardarCeaMercado] = useState(true);
 
-  // Al cambiar de mercado, se rellena su CEA si ya está en la agenda.
+  // Al cambiar de mercado, se rellena su CEA si ya se conoce.
   const setMercado = (nombre: string) => {
     setMercadoEstado(nombre);
     setCeaMercado(ceaGuardadoDe(nombre));
   };
 
-  const enAgenda = buscarContactos(agenda, modo);
   const completos = crotales;
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
-  const destinoNorm = normalizarCea(destino);
+  const destinoNorm = normalizarCea(comprador?.cea ?? '');
   const destinoValido = ceaValido(destinoNorm);
   const ceaMercadoNorm = normalizarCea(ceaMercado);
   const ceaMercadoMal = ceaMercadoNorm !== '' && !ceaValido(ceaMercadoNorm);
   // Un mercado que no está en la lista se trata como de fuera (plazo más corto, por prudencia).
   const enAsturias =
     modo === 'MERCADO'
-      ? MERCADOS.find((m) => m.nombre === mercado)?.provincia === 'Asturias' || ceaMercadoNorm.startsWith('ES33')
+      ? todosLosMercados().find((m) => m.nombre === mercado)?.provincia === 'Asturias' || ceaMercadoNorm.startsWith('ES33')
       : destinoNorm.startsWith('ES33');
   const maxDias = enAsturias ? MAX_DIAS_GUIA_ASTURIAS : MAX_DIAS_GUIA_FUERA;
   const dias = diasEntre(hoyIso(), fecha);
   const fechaOk = dias >= 0 && dias <= maxDias;
   const nombreMercado = mercado.trim();
-
-  // ¿Hay algo nuevo que guardar en la agenda?
-  const yaGuardado =
-    modo === 'PARTICULAR'
-      ? agenda.some(
-          (c) => c.tipo === 'PARTICULAR' && c.cea === destinoNorm && c.nombre === (nombreComprador.trim() || c.nombre),
-        )
-      : !ceaMercadoNorm || agenda.some((c) => c.tipo === 'MERCADO' && c.nombre === nombreMercado && c.cea === ceaMercadoNorm);
-  const puedeGuardarContacto = !yaGuardado && (modo === 'PARTICULAR' ? destinoValido : ceaValido(ceaMercadoNorm));
+  // ¿El CEA del mercado es nuevo? Entonces se ofrece guardarlo para la próxima vez.
+  const ceaMercadoNuevo = modo === 'MERCADO' && ceaValido(ceaMercadoNorm) && ceaMercadoNorm !== ceaGuardadoDe(nombreMercado);
 
   // A mercado el transporte es opcional; a particular se pide además el código de movimiento (obligatorio).
   const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: modo === 'PARTICULAR' });
@@ -147,28 +159,27 @@ function FormularioVenta({
   const falta = !todosValidos
     ? 'crotal'
     : modo === 'MERCADO' && !nombreMercado
-      ? 'nombre del mercado'
+      ? 'mercado'
       : modo === 'MERCADO' && ceaMercadoMal
         ? 'CEA del mercado correcto (o déjalo vacío)'
-        : modo === 'PARTICULAR' && !destinoValido
-          ? 'CEA de la ganadería que compra'
-          : salida.falta
-            ? salida.falta
-            : !fechaOk
-              ? 'fecha válida'
-              : '';
+        : modo === 'PARTICULAR' && !comprador
+          ? 'ganadería que compra'
+          : modo === 'PARTICULAR' && !destinoValido
+            ? 'CEA de la ganadería que compra'
+            : salida.falta
+              ? salida.falta
+              : !fechaOk
+                ? 'fecha válida'
+                : '';
 
   const guardar = () => {
     const datosTransporte = salida.confirmar();
-    if (puedeGuardarContacto && guardarEnAgenda) {
-      onGuardarContacto?.(
-        modo === 'PARTICULAR'
-          ? { tipo: 'PARTICULAR', nombre: nombreComprador, cea: destinoNorm }
-          : { tipo: 'MERCADO', nombre: nombreMercado, cea: ceaMercadoNorm },
-      );
-    } else if (modo === 'PARTICULAR' && yaGuardado) {
-      // Ya estaba: solo se sube arriba en la agenda (último usado).
-      onGuardarContacto?.({ tipo: 'PARTICULAR', nombre: nombreComprador, cea: destinoNorm });
+    if (ceaMercadoNuevo && guardarCeaMercado) {
+      onGuardarContacto?.({ tipo: 'MERCADO', nombre: nombreMercado, cea: ceaMercadoNorm });
+    }
+    if (modo === 'PARTICULAR' && comprador) {
+      // El comprador sube arriba en la agenda (último usado).
+      onGuardarContacto?.({ tipo: 'PARTICULAR', nombre: comprador.nombre, cea: destinoNorm });
     }
     onGuardar({
       tipo: 'VENTA',
@@ -179,7 +190,7 @@ function FormularioVenta({
         modo === 'MERCADO'
           ? { Mercado: nombreMercado, ...(ceaMercadoNorm ? { 'CEA mercado': ceaMercadoNorm } : {}), ...datosTransporte }
           : {
-              ...(nombreComprador.trim() ? { Comprador: nombreComprador.trim() } : {}),
+              Comprador: comprador?.nombre ?? '',
               'Explotación destino': destinoNorm,
               ...datosTransporte,
             },
@@ -194,23 +205,34 @@ function FormularioVenta({
 
         {modo === 'MERCADO' ? (
           <>
-            {enAgenda.length > 0 && <BotonAgenda total={enAgenda.length} onClick={() => setVerAgenda(true)} />}
             <SelectorMercado valor={mercado} onCambio={setMercado} />
-            <Campo titulo="CEA del mercado (opcional)" ayuda="Si lo guardas en la agenda, ya no tendrás que escribirlo.">
+            <Campo titulo="CEA del mercado (opcional)">
               <Texto valor={ceaMercado} onCambio={(v) => setCeaMercado(v.toUpperCase())} placeholder="ES33..." />
             </Campo>
+            {ceaMercadoNuevo && (
+              <CasillaGuardar marcada={guardarCeaMercado} onCambio={setGuardarCeaMercado} texto="Recordar este CEA para la próxima vez" />
+            )}
           </>
         ) : (
-          <Campo titulo="Ganadería que compra">
-            {enAgenda.length > 0 && <BotonAgenda total={enAgenda.length} onClick={() => setVerAgenda(true)} />}
-            <Texto valor={nombreComprador} onCambio={setNombreComprador} placeholder="Nombre (ej. Casa Pepín)" />
-            <Texto valor={destino} onCambio={(v) => setDestino(v.toUpperCase())} placeholder="CEA: ES33..." />
-            <p className="text-sm text-gris">Código de explotación (CEA/REGA), p. ej. ES330440000123. Te lo da el comprador.</p>
-          </Campo>
-        )}
-
-        {puedeGuardarContacto && (
-          <CasillaGuardar marcada={guardarEnAgenda} onCambio={setGuardarEnAgenda} texto="Guardar en la agenda para la próxima vez" />
+          <SelectorLugar
+            config={CONFIG_COMPRADOR}
+            elementos={compradores}
+            usos={usosCompradores}
+            valor={comprador}
+            onCambio={setComprador}
+            onAnadir={(l) =>
+              onGuardarContacto?.({
+                tipo: 'PARTICULAR',
+                nombre: l.nombre,
+                cea: l.cea ?? '',
+                localidad: l.localidad || undefined,
+                provincia: l.provincia || undefined,
+                lat: l.lat,
+                lon: l.lon,
+                logo: l.logo,
+              })
+            }
+          />
         )}
 
         {salida.vista}
@@ -224,24 +246,6 @@ function FormularioVenta({
         )}
       </Cuerpo>
       <BotonGuardar habilitado={!falta} falta={falta} onGuardar={guardar} />
-
-      {verAgenda && (
-        <BuscarAgenda
-          agenda={agenda}
-          tipo={modo}
-          onCerrar={() => setVerAgenda(false)}
-          onElegir={(c) => {
-            if (modo === 'PARTICULAR') {
-              setNombreComprador(c.nombre);
-              setDestino(c.cea);
-            } else {
-              setMercadoEstado(c.nombre);
-              setCeaMercado(c.cea);
-            }
-            setVerAgenda(false);
-          }}
-        />
-      )}
     </Pantalla>
   );
 }

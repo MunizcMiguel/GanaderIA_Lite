@@ -67,11 +67,13 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 - **Traer de RemoWeb**: se carga el Excel de *Consultas → Censo → Buscar → Exportar*. Con el censo cargado basta con
   las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
 
-## Agenda de compradores y mercados
+## Mercados y compradores
 
-Al vender a un particular (nombre + CEA) o en un mercado (con su CEA), la casilla **«Guardar en la agenda»**
-lo recuerda. La próxima vez basta con **«Buscar en la agenda»**; el CEA de un mercado guardado se rellena solo al
-elegirlo, y por voz se reconoce el nombre («vendo la 3901 a Casa Pepín»). La agenda se revisa y se borra en ⚙️ Ajustes.
+**Elegir mercado** y **Ganadería que compra** funcionan igual que la ventana de mataderos: matriz de 3 columnas con
+los más usados arriba y luego los más cercanos, buscador (nombre, localidad o CEA), **Mapa** y **+ Añadir**. Los
+compradores salen de la agenda de compradores; la app trae 3 de ejemplo (Casa Pepín, Ganadería La Braña y SAT Valle
+del Nalón, datos inventados). El CEA de un mercado se puede recordar para la próxima vez, y por voz se reconoce el
+nombre del comprador («vendo la 3901 a Casa Pepín»). La agenda se revisa y se borra en ☰ → Agendas.
 
 ## Transportistas (agenda aparte)
 
@@ -100,8 +102,9 @@ En **Bajas → Matadero**, «Elegir matadero» abre una ventana con los matadero
 **más usados** y, después, los **más cercanos** a la ganadería (ubicación guardada en ⚙️ Ajustes o con el botón de la
 ventana). Cada uno se muestra con el **nombre de su ciudad** o con su **logo** si se le puso. Hay **buscador** por nombre
 o ciudad, botón **Mapa** y **+ Añadir** (nombre, localidad, provincia, CEA, ubicación y logo), que se guarda en el móvil.
-De base vienen los mataderos de vacuno localizados en Asturias: Matadero Central de Asturias (Noreña), Matadero de
-Gijón y Cárnicas José Tomás (Pola de Laviana); el resto se añaden con «+ Añadir».
+De base viene la **lista oficial de mataderos autorizados para vacuno en España** (182, de ellos 8 en Asturias),
+sacada del buscador de establecimientos UE de la AESAN (sección I, categoría «Matadero - SH», especie B). Bajo cada uno
+se ve su número sanitario (RGSEAA), que no es el CEA. Su posición en el mapa es la del municipio (OpenStreetMap), aproximada.
 
 ## Mi ganadería y crotales
 

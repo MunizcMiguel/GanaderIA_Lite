@@ -1,5 +1,7 @@
+import { MATADEROS_ESPANA } from './mataderosEspana';
+
 /**
- * Mataderos: los conocidos de Asturias, los que añade el ganadero (con logo opcional),
+ * Mataderos: los del registro oficial, los que añade el ganadero (con logo opcional),
  * cuántas veces se ha usado cada uno y la ubicación de la ganadería para ordenarlos por cercanía.
  */
 
@@ -14,6 +16,12 @@ export interface MataderoInfo {
   /** Logo como imagen (data URL), solo en los añadidos por el ganadero. */
   logo?: string;
   propio?: boolean;
+  /** Nº de autorización sanitaria (RGSEAA) del registro de la AESAN. */
+  rgseaa?: string;
+  /** Especies que sacrifica (B bovino, P porcino, O ovino, C caprino, S solípedos…). */
+  especies?: string;
+  /** La ubicación es la de la provincia, no la del municipio. */
+  ubicacionAproximada?: boolean;
 }
 
 export interface Ubicacion {
@@ -21,12 +29,11 @@ export interface Ubicacion {
   lon: number;
 }
 
-/** Mataderos de vacuno de Asturias localizados (ubicación aproximada, la de la localidad). */
-export const MATADEROS_BASE: MataderoInfo[] = [
-  { id: 'mca', nombre: 'Matadero Central de Asturias', localidad: 'Noreña', provincia: 'Asturias', lat: 43.393, lon: -5.708 },
-  { id: 'gijon', nombre: 'Matadero de Gijón', localidad: 'Gijón', provincia: 'Asturias', lat: 43.517, lon: -5.661 },
-  { id: 'laviana', nombre: 'Cárnicas José Tomás', localidad: 'Pola de Laviana', provincia: 'Asturias', lat: 43.247, lon: -5.565 },
-];
+/**
+ * Mataderos autorizados para bovino en toda España (registro oficial de la AESAN), con la ubicación
+ * aproximada de su municipio. Ver `mataderosEspana.ts`.
+ */
+export const MATADEROS_BASE: MataderoInfo[] = MATADEROS_ESPANA;
 
 const CLAVE_PROPIOS = 'ganaderia-lite:mataderos';
 const CLAVE_USOS = 'ganaderia-lite:mataderos-usos';
@@ -56,11 +63,23 @@ export const guardarUbicacion = (u: Ubicacion | null) => escribir(CLAVE_UBICACIO
 
 /** Se llama al guardar una salida a matadero: así los más usados suben arriba. */
 export function registrarUsoMatadero(nombre: string) {
-  if (!nombre) return;
-  const usos = cargarUsos();
-  usos[nombre] = (usos[nombre] ?? 0) + 1;
-  escribir(CLAVE_USOS, usos);
+  registrarUso('mataderos', nombre);
 }
+
+/** Usos de otras agendas con el mismo orden (mercados, compradores). */
+export const cargarUsosDe = (agenda: 'mataderos' | 'mercados' | 'compradores') =>
+  leer<Record<string, number>>(agenda === 'mataderos' ? CLAVE_USOS : `ganaderia-lite:${agenda}-usos`, {});
+
+export function registrarUso(agenda: 'mataderos' | 'mercados' | 'compradores', nombre: string) {
+  if (!nombre) return;
+  const usos = cargarUsosDe(agenda);
+  usos[nombre] = (usos[nombre] ?? 0) + 1;
+  escribir(agenda === 'mataderos' ? CLAVE_USOS : `ganaderia-lite:${agenda}-usos`, usos);
+}
+
+/** Mercados añadidos por el ganadero (con + Añadir). */
+export const cargarMercadosPropios = () => leer<MataderoInfo[]>('ganaderia-lite:mercados-propios', []);
+export const guardarMercadosPropios = (l: MataderoInfo[]) => escribir('ganaderia-lite:mercados-propios', l);
 
 /** Distancia en línea recta (km). */
 export function distanciaKm(a: Ubicacion, b: Ubicacion): number {
