@@ -13,12 +13,11 @@ import {
   Pantalla,
   Texto,
 } from '../ui';
-import { limpiarTransporte, transporteGuardado, transporteVacio, type DatosTransporte } from '../transportes';
 import { activos, resolverCrotal } from '../ganaderia';
 import { crotalValido, diasEntre, hoyIso } from '../util';
 import { CampoVariosAnimales } from './CamposCrotal';
 import { BuscarAgenda } from './BuscarAgenda';
-import { CampoTransporte, sirentraMal, TRANSPORTE_VACIO } from './CampoTransporte';
+import { CasillaGuardar, useTransporte } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
 import { SelectorMercado } from './SelectorMercado';
 import { VentasEnMarcha } from './VentasEnMarcha';
@@ -71,28 +70,6 @@ function BotonAgenda({ total, onClick }: { total: number; onClick: () => void })
   );
 }
 
-function CasillaAgenda({
-  marcada,
-  onCambio,
-  texto = 'Guardar en la agenda para la próxima vez',
-}: {
-  marcada: boolean;
-  onCambio: (v: boolean) => void;
-  texto?: string;
-}) {
-  return (
-    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-linea px-4 py-2 text-lg">
-      <input
-        type="checkbox"
-        checked={marcada}
-        onChange={(e) => onCambio(e.target.checked)}
-        className="h-6 w-6 shrink-0 accent-[#0f3d2e]"
-      />
-      {texto}
-    </label>
-  );
-}
-
 function FormularioVenta({
   onGuardar,
   onGuardarContacto,
@@ -120,8 +97,6 @@ function FormularioVenta({
   const [destino, setDestino] = useState(inicial?.destino ?? contactoVoz?.cea ?? '');
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
   const [guardarEnAgenda, setGuardarEnAgenda] = useState(true);
-  const [transporte, setTransporte] = useState<DatosTransporte>(TRANSPORTE_VACIO);
-  const [guardarTransporte, setGuardarTransporte] = useState(true);
   const [verAgenda, setVerAgenda] = useState(false);
 
   // Al cambiar de mercado, se rellena su CEA si ya está en la agenda.
@@ -156,8 +131,8 @@ function FormularioVenta({
       : !ceaMercadoNorm || agenda.some((c) => c.tipo === 'MERCADO' && c.nombre === nombreMercado && c.cea === ceaMercadoNorm);
   const puedeGuardarContacto = !yaGuardado && (modo === 'PARTICULAR' ? destinoValido : ceaValido(ceaMercadoNorm));
 
-  const hayTransporte = !transporteVacio(transporte);
-  const puedeGuardarTransporte = hayTransporte && !sirentraMal(transporte) && !transporteGuardado(transportes, transporte);
+  // A mercado el transporte es opcional; a particular se pide además el código de movimiento (obligatorio).
+  const salida = useTransporte({ guardados: transportes, onGuardarTransporte, pedirMovimiento: modo === 'PARTICULAR' });
 
   const falta = !todosValidos
     ? 'crotal'
@@ -167,24 +142,14 @@ function FormularioVenta({
         ? 'CEA del mercado correcto (o déjalo vacío)'
         : modo === 'PARTICULAR' && !destinoValido
           ? 'CEA de la ganadería que compra'
-          : sirentraMal(transporte)
-            ? 'SIRENTRA correcto (o déjalo vacío)'
+          : salida.falta
+            ? salida.falta
             : !fechaOk
               ? 'fecha válida'
               : '';
 
   const guardar = () => {
-    if (hayTransporte && (guardarTransporte || !puedeGuardarTransporte)) {
-      // Nuevo y con la casilla marcada, o ya guardado (sube arriba como último usado).
-      onGuardarTransporte?.(transporte);
-    }
-    const t = limpiarTransporte(transporte);
-    const datosTransporte: Record<string, string> = {
-      ...(t.nombre ? { Transporte: t.nombre } : {}),
-      ...(t.sirentra ? { SIRENTRA: t.sirentra } : {}),
-      ...(t.matricula ? { Matrícula: t.matricula } : {}),
-      ...(t.bastidor ? { Bastidor: t.bastidor } : {}),
-    };
+    const datosTransporte = salida.confirmar();
     if (puedeGuardarContacto && guardarEnAgenda) {
       onGuardarContacto?.(
         modo === 'PARTICULAR'
@@ -234,16 +199,11 @@ function FormularioVenta({
           </Campo>
         )}
 
-        {puedeGuardarContacto && <CasillaAgenda marcada={guardarEnAgenda} onCambio={setGuardarEnAgenda} />}
-
-        <CampoTransporte valor={transporte} onCambio={setTransporte} guardados={transportes} />
-        {puedeGuardarTransporte && (
-          <CasillaAgenda
-            marcada={guardarTransporte}
-            onCambio={setGuardarTransporte}
-            texto="Guardar este transporte para la próxima vez"
-          />
+        {puedeGuardarContacto && (
+          <CasillaGuardar marcada={guardarEnAgenda} onCambio={setGuardarEnAgenda} texto="Guardar en la agenda para la próxima vez" />
         )}
+
+        {salida.vista}
 
         <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} futuro />
         {!fechaOk && (

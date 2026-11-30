@@ -55,10 +55,13 @@ elegirlo, y por voz se reconoce el nombre («vendo la 3901 a Casa Pepín»). La 
 
 ## Transportes (agenda aparte)
 
-En las ventas (mercado o particular) hay una sección **Transporte**: nombre, **código SIRENTRA** (ATES + 11 cifras,
+En las ventas y el matadero hay una sección **Transporte (opcional)**: nombre, **código SIRENTRA** (ATES + 11 cifras,
 formato del manual de RemoWeb), **matrícula** y **nº de bastidor**. Con «Guardar este transporte» queda en su propia
 agenda; los 3 últimos usados aparecen como botones para elegirlos de un toque y el resto en «Ver todos». Se gestionan en
 ⚙️ Ajustes → Transportes. Van en el paquete para RemoWeb (SIRENTRA y matrícula).
+
+En la **venta a particular** y en el **matadero** se pide además el **código de movimiento**, que es obligatorio.
+En la venta a mercado no se pide.
 
 ## Mi ganadería y crotales
 

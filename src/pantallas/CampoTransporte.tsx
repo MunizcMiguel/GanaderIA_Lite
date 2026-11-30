@@ -3,8 +3,11 @@ import { Icono } from '../iconos';
 import {
   buscarTransportes,
   detalleTransporte,
+  limpiarTransporte,
   normalizarSirentra,
   sirentraValido,
+  transporteGuardado,
+  transporteVacio,
   type DatosTransporte,
   type Transporte,
 } from '../transportes';
@@ -86,10 +89,12 @@ function BuscarTransporte({
  * Los últimos transportes usados salen como botones para elegirlos de un toque.
  */
 export function CampoTransporte({
+  titulo = 'Transporte',
   valor,
   onCambio,
   guardados,
 }: {
+  titulo?: string;
   valor: DatosTransporte;
   onCambio: (t: DatosTransporte) => void;
   guardados: Transporte[];
@@ -101,7 +106,7 @@ export function CampoTransporte({
     onCambio({ nombre: t.nombre, sirentra: t.sirentra, matricula: t.matricula, bastidor: t.bastidor });
 
   return (
-    <Campo titulo="Transporte">
+    <Campo titulo={titulo}>
       {recientes.length > 0 && (
         <div className="flex flex-col gap-2">
           {recientes.map((t) => {
@@ -174,4 +179,79 @@ export function CampoTransporte({
       )}
     </Campo>
   );
+}
+
+/** Casilla «Guardar … para la próxima vez». */
+export function CasillaGuardar({ marcada, onCambio, texto }: { marcada: boolean; onCambio: (v: boolean) => void; texto: string }) {
+  return (
+    <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-linea px-4 py-2 text-lg">
+      <input
+        type="checkbox"
+        checked={marcada}
+        onChange={(e) => onCambio(e.target.checked)}
+        className="h-6 w-6 shrink-0 accent-[#0f3d2e]"
+      />
+      {texto}
+    </label>
+  );
+}
+
+/**
+ * Sección de transporte de una salida: código de movimiento (si se pide, obligatorio)
+ * + datos del transporte (opcionales) + casilla para guardarlo en la agenda de transportes.
+ * Devuelve lo que falta, los datos para el registro y la vista lista para pintar.
+ */
+export function useTransporte({
+  guardados,
+  onGuardarTransporte,
+  pedirMovimiento,
+}: {
+  guardados: Transporte[];
+  onGuardarTransporte?: (t: DatosTransporte) => void;
+  pedirMovimiento: boolean;
+}) {
+  const [transporte, setTransporte] = useState<DatosTransporte>(TRANSPORTE_VACIO);
+  const [guardar, setGuardar] = useState(true);
+  const [movimiento, setMovimiento] = useState('');
+
+  const hay = !transporteVacio(transporte);
+  const puedeGuardar = hay && !sirentraMal(transporte) && !transporteGuardado(guardados, transporte);
+  const codigoMovimiento = movimiento.trim().toUpperCase().replace(/\s+/g, '');
+
+  const falta =
+    pedirMovimiento && !codigoMovimiento
+      ? 'código de movimiento'
+      : sirentraMal(transporte)
+        ? 'SIRENTRA correcto (o déjalo vacío)'
+        : '';
+
+  /** Al guardar la salida: guarda el transporte en la agenda si toca y devuelve los datos para el registro. */
+  const confirmar = (): Record<string, string> => {
+    // Nuevo y con la casilla marcada, o ya guardado (sube arriba como último usado).
+    if (hay && (guardar || !puedeGuardar)) onGuardarTransporte?.(transporte);
+    const t = limpiarTransporte(transporte);
+    return {
+      ...(pedirMovimiento ? { 'Código de movimiento': codigoMovimiento } : {}),
+      ...(t.nombre ? { Transporte: t.nombre } : {}),
+      ...(t.sirentra ? { SIRENTRA: t.sirentra } : {}),
+      ...(t.matricula ? { Matrícula: t.matricula } : {}),
+      ...(t.bastidor ? { Bastidor: t.bastidor } : {}),
+    };
+  };
+
+  const vista = (
+    <>
+      {pedirMovimiento && (
+        <Campo titulo="Código de movimiento (obligatorio)" ayuda="El código del movimiento / guía en RemoWeb.">
+          <Texto valor={movimiento} onCambio={(v) => setMovimiento(v.toUpperCase())} placeholder="Código de movimiento" />
+        </Campo>
+      )}
+      <CampoTransporte titulo="Transporte (opcional)" valor={transporte} onCambio={setTransporte} guardados={guardados} />
+      {puedeGuardar && (
+        <CasillaGuardar marcada={guardar} onCambio={setGuardar} texto="Guardar este transporte para la próxima vez" />
+      )}
+    </>
+  );
+
+  return { falta, confirmar, vista };
 }

@@ -15,6 +15,7 @@ import { useCenso } from '../censo';
 import { activos, resolverCrotal } from '../ganaderia';
 import { crotalValido, diasEntre, hoyIso } from '../util';
 import { CampoVariosAnimales } from './CamposCrotal';
+import { useTransporte } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
 import type { PropsFlujo } from './tipos';
 
@@ -40,7 +41,14 @@ export function Matadero(props: PropsFlujo) {
   return <FormularioMatadero {...props} modo={modo} onVolver={() => setModo(null)} />;
 }
 
-function FormularioMatadero({ onGuardar, onVolver, modo, inicial }: PropsFlujo & { modo: Modo }) {
+function FormularioMatadero({
+  onGuardar,
+  onVolver,
+  modo,
+  inicial,
+  transportes = [],
+  onGuardarTransporte,
+}: PropsFlujo & { modo: Modo }) {
   const { animales } = useCenso();
   // Las cifras dictadas se buscan entre los animales activos de la ganadería.
   const [crotales, setCrotales] = useState<string[]>(() =>
@@ -59,7 +67,18 @@ function FormularioMatadero({ onGuardar, onVolver, modo, inicial }: PropsFlujo &
   const dias = diasEntre(hoyIso(), fecha);
   const fechaOk = dias >= 0 && dias <= maxDias;
 
-  const falta = !todosValidos ? 'crotal' : !nombre ? 'matadero' : !fechaOk ? 'fecha válida' : '';
+  // Al matadero se pide el código de movimiento (obligatorio); el transporte es opcional.
+  const salida = useTransporte({ guardados: transportes, onGuardarTransporte, pedirMovimiento: true });
+
+  const falta = !todosValidos
+    ? 'crotal'
+    : !nombre
+      ? 'matadero'
+      : salida.falta
+        ? salida.falta
+        : !fechaOk
+          ? 'fecha válida'
+          : '';
 
   return (
     <Pantalla>
@@ -87,6 +106,8 @@ function FormularioMatadero({ onGuardar, onVolver, modo, inicial }: PropsFlujo &
           )}
         </Campo>
 
+        {salida.vista}
+
         <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} futuro />
         {!fechaOk && (
           <Aviso tipo="error">La guía solo se puede pedir con {maxDias} días de antelación como máximo.</Aviso>
@@ -96,7 +117,9 @@ function FormularioMatadero({ onGuardar, onVolver, modo, inicial }: PropsFlujo &
       <BotonGuardar
         habilitado={!falta}
         falta={falta}
-        onGuardar={() => onGuardar({ tipo: 'MATADERO', modo, fecha, crotales: completos, datos: { Matadero: nombre } })}
+        onGuardar={() =>
+          onGuardar({ tipo: 'MATADERO', modo, fecha, crotales: completos, datos: { Matadero: nombre, ...salida.confirmar() } })
+        }
       />
     </Pantalla>
   );

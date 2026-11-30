@@ -32,6 +32,7 @@ export function paqueteRemoWeb(registros: Registro[], concejo: string): string {
       codigoSirentra: r.datos.SIRENTRA ?? null,
       matriculaVehiculo: r.datos['Matrícula'] ?? r.datos.Bastidor ?? null,
       transportista: r.datos.Transporte ?? null,
+      codigoMovimiento: r.datos['Código de movimiento'] ?? null,
       concejo: r.datos.Concejo ?? null,
       lugarMuerte: r.datos.Lugar ?? null,
       presentaDenuncia: r.tipo === 'DESAPARICION' ? r.datos.Denuncia?.startsWith('Sí') ?? false : null,
