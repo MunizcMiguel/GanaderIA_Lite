@@ -22,6 +22,8 @@ export interface MataderoInfo {
   especies?: string;
   /** La ubicación es la de la provincia, no la del municipio. */
   ubicacionAproximada?: boolean;
+  /** Aviso (por ejemplo, un mercado que puede no tener actividad). */
+  nota?: string;
 }
 
 export interface Ubicacion {

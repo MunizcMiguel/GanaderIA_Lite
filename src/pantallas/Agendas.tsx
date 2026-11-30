@@ -4,14 +4,26 @@ import { Icono, type NombreIcono } from '../iconos';
 import type { Transportista } from '../transportes';
 import { Cabecera, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
 import { normalizar } from '../voz';
+import {
+  cargarMataderosPropios,
+  cargarMercadosPropios,
+  cargarUsosDe,
+  guardarMataderosPropios,
+  guardarMercadosPropios,
+  MATADEROS_BASE,
+} from '../mataderos';
 import { PanelTransportistas } from './CampoTransporte';
+import { CONFIG_MERCADO, MERCADOS_LUGAR } from './SelectorMercado';
+import { VentanaLugares, type ConfigLugar, type LugarInfo } from './SelectorLugar';
 
-type Pestana = 'PARTICULAR' | 'MERCADO' | 'TRANSPORTES';
+type Pestana = 'PARTICULAR' | 'MERCADO' | 'MATADERO' | 'TRANSPORTES';
 
 interface Elemento {
   id: string;
   nombre: string;
   detalle: string;
+  /** Los de las listas oficiales no se borran; solo los añadidos por el ganadero. */
+  borrable?: boolean;
 }
 
 const BOTON =
@@ -54,9 +66,9 @@ function Lista({
             <Icono nombre={icono} className="h-6 w-6 shrink-0 text-marca" />
             <span className="flex min-w-0 flex-1 flex-col">
               <span className="truncate text-lg font-semibold">{e.nombre}</span>
-              <span className="truncate font-mono text-sm text-gris">{e.detalle}</span>
+              <span className={`truncate text-sm text-gris ${/^ESd/.test(e.detalle) ? 'font-mono' : ''}`}>{e.detalle}</span>
             </span>
-            {aBorrar === e.id ? (
+            {e.borrable === false ? null : aBorrar === e.id ? (
               <span className="flex gap-2">
                 <button
                   type="button"
@@ -119,7 +131,89 @@ function NuevoContacto({ tipo, onGuardar }: { tipo: Contacto['tipo']; onGuardar:
   );
 }
 
-/** Agendas: compradores, mercados y transportes guardados. */
+const CONFIG_MATADERO: ConfigLugar = {
+  campo: 'Matadero',
+  tituloVentana: 'Mataderos de España',
+  textoElegir: 'Elegir matadero',
+  nombre: 'matadero',
+  iconoVacio: 'matadero',
+  placeholderNombre: 'Nombre del matadero',
+  pedirProvincia: true,
+  provinciaPorDefecto: 'Asturias',
+  localidadObligatoria: true,
+  ceaObligatorio: false,
+};
+
+/** «Pola de Siero (Asturias) · CEA ES33…» / «Noreña (Asturias) · RGSEAA 10.…» y el aviso, si lo hay. */
+function detalleLugar(l: LugarInfo): string {
+  return [
+    [l.localidad, l.provincia && `(${l.provincia})`].filter(Boolean).join(' '),
+    l.cea ? `CEA ${l.cea}` : l.rgseaa ? `RGSEAA ${l.rgseaa}` : '',
+    l.nota ?? '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+}
+
+/**
+ * Agenda de mercados o de mataderos: la lista completa (oficial + añadidos), con buscador, y la ventana
+ * de siempre para verlos en el mapa, ordenarlos por cercanía y añadir uno nuevo.
+ */
+function AgendaLugares({
+  tipo,
+  agenda,
+  onBorrarContacto,
+}: {
+  tipo: 'MERCADO' | 'MATADERO';
+  agenda: Contacto[];
+  onBorrarContacto: (id: string) => void;
+}) {
+  const esMercado = tipo === 'MERCADO';
+  const [propios, setPropios] = useState<LugarInfo[]>(esMercado ? cargarMercadosPropios : cargarMataderosPropios);
+  const [ventana, setVentana] = useState(false);
+  const guardarPropios = (l: LugarInfo[]) => {
+    (esMercado ? guardarMercadosPropios : guardarMataderosPropios)(l);
+    setPropios(l);
+  };
+  const base: LugarInfo[] = esMercado ? MERCADOS_LUGAR : MATADEROS_BASE;
+  // Mercados: el CEA que el ganadero guardó en la agenda se muestra junto al mercado.
+  const guardados = esMercado ? buscarContactos(agenda, 'MERCADO') : [];
+  const ceaDe = (nombre: string) => guardados.find((c) => c.nombre === nombre)?.cea;
+  const lista = [...base, ...propios].map((l) => ({ ...l, cea: l.cea ?? ceaDe(l.nombre) }));
+  const sueltos = guardados.filter((c) => !lista.some((l) => l.nombre === c.nombre));
+  const idsPropios = new Set(propios.map((p) => p.id));
+  const elementos: Elemento[] = [
+    ...lista.map((l) => ({ id: l.id, nombre: l.nombre, detalle: detalleLugar(l), borrable: idsPropios.has(l.id) })),
+    ...sueltos.map((c) => ({ id: c.id, nombre: c.nombre, detalle: c.cea || 'Sin CEA' })),
+  ];
+
+  return (
+    <>
+      <button type="button" onClick={() => setVentana(true)} className={BOTON}>
+        <Icono nombre="asturias" className="h-6 w-6" /> Mapa y + Añadir
+      </button>
+      <Lista
+        elementos={elementos}
+        icono={esMercado ? 'mercado' : 'matadero'}
+        vacia=""
+        onBorrar={(id) => (idsPropios.has(id) ? guardarPropios(propios.filter((p) => p.id !== id)) : onBorrarContacto(id))}
+      />
+      {ventana && (
+        <VentanaLugares
+          config={esMercado ? CONFIG_MERCADO : CONFIG_MATADERO}
+          elementos={lista}
+          usos={cargarUsosDe(esMercado ? 'mercados' : 'mataderos')}
+          seleccionado=""
+          onAnadir={(l) => guardarPropios([...propios, l])}
+          onElegir={() => setVentana(false)}
+          onCerrar={() => setVentana(false)}
+        />
+      )}
+    </>
+  );
+}
+
+/** Agendas: compradores, mercados, mataderos y transportes. */
 export function Agendas({
   agenda,
   transportes,
@@ -137,7 +231,8 @@ export function Agendas({
 }) {
   const [pestana, setPestana] = useState<Pestana>('PARTICULAR');
   const compradores = buscarContactos(agenda, 'PARTICULAR');
-  const mercados = buscarContactos(agenda, 'MERCADO');
+  const mercados = MERCADOS_LUGAR.length + cargarMercadosPropios().length;
+  const mataderos = MATADEROS_BASE.length + cargarMataderosPropios().length;
   const comoLista = (cs: Contacto[]): Elemento[] => cs.map((c) => ({ id: c.id, nombre: c.nombre, detalle: c.cea || 'Sin CEA' }));
 
   return (
@@ -145,30 +240,29 @@ export function Agendas({
       <Cabecera titulo="Agendas" onVolver={onVolver} />
       <Cuerpo>
         <Opciones
-          columnas={3}
+          columnas={2}
           valor={pestana}
           onCambio={setPestana}
           opciones={[
             { valor: 'PARTICULAR', texto: `Compradores (${compradores.length})` },
-            { valor: 'MERCADO', texto: `Mercados (${mercados.length})` },
+            { valor: 'MERCADO', texto: `Mercados (${mercados})` },
+            { valor: 'MATADERO', texto: `Mataderos (${mataderos})` },
             { valor: 'TRANSPORTES', texto: `Transportes (${transportes.length})` },
           ]}
         />
 
-        {pestana === 'TRANSPORTES' ? (
+        {pestana === 'MERCADO' || pestana === 'MATADERO' ? (
+          <AgendaLugares key={pestana} tipo={pestana} agenda={agenda} onBorrarContacto={onBorrarContacto} />
+        ) : pestana === 'TRANSPORTES' ? (
           <div className="flex flex-col overflow-hidden rounded-xl border border-linea">
             <PanelTransportistas lista={transportes} onCambiarLista={onCambiarTransportistas} />
           </div>
         ) : (
           <>
             <Lista
-              elementos={comoLista(pestana === 'PARTICULAR' ? compradores : mercados)}
-              icono={pestana === 'PARTICULAR' ? 'particular' : 'mercado'}
-              vacia={
-                pestana === 'PARTICULAR'
-                  ? 'Aún no hay compradores. Se guardan al vender a un particular, o añádelos aquí.'
-                  : 'Aún no hay mercados guardados. Se guardan al vender en un mercado con su CEA, o añádelos aquí.'
-              }
+              elementos={comoLista(compradores)}
+              icono="particular"
+              vacia="Aún no hay compradores. Se guardan al vender a un particular, o añádelos aquí."
               onBorrar={onBorrarContacto}
             />
             <NuevoContacto key={pestana} tipo={pestana} onGuardar={onGuardarContacto} />

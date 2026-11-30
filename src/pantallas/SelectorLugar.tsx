@@ -168,7 +168,7 @@ function Formulario({ config, onGuardar, onCancelar }: { config: ConfigLugar; on
 }
 
 /** Ventana: matriz de 3 columnas (más usados y más cercanos arriba), búsqueda, Mapa y «+ Añadir». */
-function Ventana({
+export function VentanaLugares({
   config,
   elementos,
   usos,
@@ -407,7 +407,7 @@ export function SelectorLugar({
         </button>
       )}
       {abierto && (
-        <Ventana
+        <VentanaLugares
           config={config}
           elementos={elementos}
           usos={usos}

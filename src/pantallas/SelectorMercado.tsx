@@ -11,12 +11,13 @@ export const MERCADOS_LUGAR: LugarInfo[] = MERCADOS.map((m, i) => ({
   provincia: m.provincia,
   lat: m.lat,
   lon: m.lon,
+  ...(m.nota ? { nota: m.nota } : {}),
 }));
 
 /** Todos los mercados: los de la lista y los añadidos por el ganadero. */
 export const todosLosMercados = () => [...MERCADOS_LUGAR, ...cargarMercadosPropios()];
 
-const CONFIG: ConfigLugar = {
+export const CONFIG_MERCADO: ConfigLugar = {
   campo: 'Mercado',
   tituloVentana: 'Mercados de ganado',
   textoElegir: 'Elegir mercado',
@@ -40,7 +41,7 @@ export function SelectorMercado({ valor, onCambio }: { valor: string; onCambio: 
   const elegido = lista.find((m) => m.nombre === valor) ?? (valor ? { id: 'otro', nombre: valor, localidad: '', provincia: '' } : null);
   return (
     <SelectorLugar
-      config={CONFIG}
+      config={CONFIG_MERCADO}
       elementos={lista}
       usos={usos}
       valor={elegido}

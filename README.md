@@ -30,7 +30,7 @@ misma madre.
 | **Últimos movimientos** | Las 20 anotaciones más recientes |
 | **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
 | **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») |
-| **Agendas** | Compradores, mercados y transportes: ver, añadir a mano y borrar |
+| **Agendas** | Compradores, **mercados** (37: los 9 nacionales y ferias de vacuno), **mataderos** (182 oficiales) y transportes: buscar, ver en el mapa, añadir y borrar los añadidos |
 | **Contactar RemoWeb** | Llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
 | **Ajustes** | Concejo, inicio de crotales y ubicación de la ganadería |
 
@@ -71,6 +71,10 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
   las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
 
 ## Mercados y compradores
+
+La lista de mercados trae los **9 mercados nacionales** de ASEMGA, los **26 lugares de Asturias con ferias o subastas
+de vacuno** del calendario oficial «Certámenes ganaderos 2026» de la Consejería de Medio Rural, y las ferias de
+Ciudad Rodrigo y Cantavieja. Medina del Campo y Talavera llevan un aviso porque podrían no tener actividad.
 
 **Elegir mercado** y **Ganadería que compra** funcionan igual que la ventana de mataderos: matriz de 3 columnas con
 los más usados arriba y luego los más cercanos, buscador (nombre, localidad o CEA), **Mapa** y **+ Añadir**. Los
