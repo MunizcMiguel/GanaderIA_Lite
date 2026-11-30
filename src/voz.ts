@@ -167,14 +167,16 @@ export function interpretar(textoOriginal: string): Interpretacion {
       r.sexo = detectarSexo(t);
       r.raza = detectarRaza(t);
       break;
-    case 'VENTA':
-      if (hay(t, /mercado|feria|subasta|pola|siero/)) {
+    case 'VENTA': {
+      const m = MERCADOS.find((x) => x.claves.some((c) => new RegExp(`\\b${c}\\b`).test(t)));
+      if (m) r.mercado = m.nombre;
+      if (r.mercado || hay(t, /mercado|feria|subasta/)) {
         r.modo = 'MERCADO';
-        if (hay(t, /pola|siero/)) r.mercado = MERCADOS[0];
       } else if (r.destino || hay(t, /particular|vecino|ganadero|ganaderia|explotacion|a casa de/)) {
         r.modo = 'PARTICULAR';
       }
       break;
+    }
     case 'MATADERO':
       if (hay(t, /fuera|otra comunidad|leon|galicia|lugo|cantabria|castilla|pais vasco|madrid|burgos|zamora/)) {
         r.modo = 'FUERA';

@@ -8,13 +8,13 @@ import {
   CampoFecha,
   CampoVariosCrotales,
   Cuerpo,
-  Opciones,
   Pantalla,
   Texto,
 } from '../ui';
 import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
 import { ElegirModo } from './ElegirModo';
+import { SelectorMercado } from './SelectorMercado';
 import type { PropsFlujo } from './tipos';
 
 type Modo = 'MERCADO' | 'PARTICULAR';
@@ -41,8 +41,7 @@ export function Venta(props: PropsFlujo) {
 
 function FormularioVenta({ ajustes, onGuardar, onVolver, modo, inicial }: PropsFlujo & { modo: Modo }) {
   const [crotales, setCrotales] = useState<string[]>(inicial?.crotales.length ? inicial.crotales : ['']);
-  const [mercado, setMercado] = useState<string>(inicial?.mercado ?? MERCADOS[0]);
-  const [otroMercado, setOtroMercado] = useState('');
+  const [mercado, setMercado] = useState<string>(inicial?.mercado ?? MERCADOS[0].nombre);
   const [destino, setDestino] = useState(inicial?.destino ?? '');
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
   const censo = useCenso();
@@ -51,11 +50,15 @@ function FormularioVenta({ ajustes, onGuardar, onVolver, modo, inicial }: PropsF
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
   const destinoNorm = destino.toUpperCase().replace(/\s/g, '');
   const destinoValido = /^ES\d{12}$/.test(destinoNorm);
-  const enAsturias = modo === 'MERCADO' || destinoNorm.startsWith('ES33');
+  // Un mercado que no está en la lista se trata como de fuera (plazo más corto, por prudencia).
+  const enAsturias =
+    modo === 'MERCADO'
+      ? MERCADOS.find((m) => m.nombre === mercado)?.provincia === 'Asturias'
+      : destinoNorm.startsWith('ES33');
   const maxDias = enAsturias ? MAX_DIAS_GUIA_ASTURIAS : MAX_DIAS_GUIA_FUERA;
   const dias = diasEntre(hoyIso(), fecha);
   const fechaOk = dias >= 0 && dias <= maxDias;
-  const nombreMercado = mercado === 'OTRO' ? otroMercado.trim() : mercado;
+  const nombreMercado = mercado.trim();
 
   const falta = !todosValidos
     ? 'crotal'
@@ -74,14 +77,7 @@ function FormularioVenta({ ajustes, onGuardar, onVolver, modo, inicial }: PropsF
         <CampoVariosCrotales valores={crotales} onCambio={setCrotales} prefijo={ajustes.prefijoCrotal} />
 
         {modo === 'MERCADO' ? (
-          <Campo titulo="Mercado">
-            <Opciones
-              valor={mercado}
-              onCambio={setMercado}
-              opciones={[...MERCADOS.map((m) => ({ valor: m as string, texto: m })), { valor: 'OTRO', texto: 'Otro' }]}
-            />
-            {mercado === 'OTRO' && <Texto valor={otroMercado} onCambio={setOtroMercado} placeholder="Nombre del mercado" />}
-          </Campo>
+          <SelectorMercado valor={mercado} onCambio={setMercado} />
         ) : (
           <Campo
             titulo="Ganadería que compra"

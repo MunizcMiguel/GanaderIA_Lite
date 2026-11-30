@@ -34,6 +34,7 @@ describe('interpretar dictado', () => {
     expect(r.tipo).toBe('VENTA');
     expect(r.modo).toBe('MERCADO');
     expect(r.mercado).toBe('Pola de Siero');
+    expect(interpretar('vendo la 3901 en Torrelavega').mercado).toBe('Torrelavega');
     expect(r.crotales).toEqual(['3901', '3902']);
     expect(r.fecha).toBe(hoyIso(1));
   });

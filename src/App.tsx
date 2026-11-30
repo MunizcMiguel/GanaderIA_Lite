@@ -98,11 +98,12 @@ export default function App() {
         );
       case 'FLUJO': {
         // `key` fuerza un formulario nuevo cada vez que llega un dictado distinto.
-        const props = { ajustes, onGuardar: guardar, onVolver: irInicio, inicial: vista.inicial, key: vista.clave };
-        if (vista.flujo === 'NACIMIENTO') return <Nacimiento {...props} />;
-        if (vista.flujo === 'VENTA') return <Venta {...props} />;
-        if (vista.flujo === 'MATADERO') return <Matadero {...props} />;
-        return <Desaparicion {...props} />;
+        const props = { ajustes, onGuardar: guardar, onVolver: irInicio, inicial: vista.inicial };
+        const k = vista.clave;
+        if (vista.flujo === 'NACIMIENTO') return <Nacimiento key={k} {...props} />;
+        if (vista.flujo === 'VENTA') return <Venta key={k} {...props} />;
+        if (vista.flujo === 'MATADERO') return <Matadero key={k} {...props} />;
+        return <Desaparicion key={k} {...props} />;
       }
       case 'RESUMEN': {
         const r = registros.find((x) => x.id === vista.id);
