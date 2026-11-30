@@ -1,0 +1,47 @@
+export type TipoRegistro = 'NACIMIENTO' | 'VENTA' | 'MATADERO' | 'DESAPARICION';
+
+export interface Registro {
+  id: string;
+  tipo: TipoRegistro;
+  /** Subtipo: MERCADO / PARTICULAR / ASTURIAS / FUERA */
+  modo?: string;
+  fecha: string; // YYYY-MM-DD
+  crotales: string[];
+  datos: Record<string, string>;
+  creado: string; // ISO
+  hechoEnRemoWeb: boolean;
+}
+
+export interface Ajustes {
+  concejo: string;
+  /** Primeros dígitos del crotal (ES + 8 cifras) para escribir solo los últimos 4. */
+  prefijoCrotal: string;
+  ultimaRaza: string;
+}
+
+const CLAVE_REGISTROS = 'ganaderia-lite:registros';
+const CLAVE_AJUSTES = 'ganaderia-lite:ajustes';
+
+function leer<T>(clave: string, porDefecto: T): T {
+  try {
+    const crudo = localStorage.getItem(clave);
+    return crudo ? (JSON.parse(crudo) as T) : porDefecto;
+  } catch {
+    return porDefecto;
+  }
+}
+
+function escribir(clave: string, valor: unknown) {
+  try {
+    localStorage.setItem(clave, JSON.stringify(valor));
+  } catch {
+    // Sin almacenamiento disponible: la app sigue funcionando en memoria.
+  }
+}
+
+export const cargarRegistros = () => leer<Registro[]>(CLAVE_REGISTROS, []);
+export const guardarRegistros = (r: Registro[]) => escribir(CLAVE_REGISTROS, r);
+
+export const cargarAjustes = () =>
+  leer<Ajustes>(CLAVE_AJUSTES, { concejo: '', prefijoCrotal: '', ultimaRaza: '' });
+export const guardarAjustes = (a: Ajustes) => escribir(CLAVE_AJUSTES, a);

@@ -1,0 +1,10 @@
+{
+  "name": "GanaderIA Lite",
+  "short_name": "GanaderIA Lite",
+  "description": "Nacimientos, ventas, matadero y desapariciones en 4 botones.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f4f6f1",
+  "theme_color": "#0f3d2e",
+  "lang": "es-ES"
+}

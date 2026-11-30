@@ -1,0 +1,42 @@
+# GanaderIA Lite
+
+Versión mínima de GanaderIA: **4 botones grandes** y el menor número de campos posible.
+Es una app independiente; no toca nada de la app principal (carpeta superior).
+
+## Cómo abrirla
+
+Doble clic en **`Abrir GanaderIA Lite.bat`** (la primera vez instala lo necesario).
+También: `npm install` y luego `npm run dev` dentro de esta carpeta (puerto 5180).
+
+## Qué hace cada botón
+
+| Botón | Opciones | Campos que hay que cubrir |
+| --- | --- | --- |
+| **Nacimiento** | — | Macho/Hembra · crotal ternero · crotal madre · raza · fecha (Hoy/Ayer) |
+| **Venta** | Mercado / Particular | Crotal(es) · mercado (Pola de Siero) o código REGA del comprador · día de salida |
+| **Matadero** | Asturias / Fuera de Asturias | Crotal(es) · matadero · día de salida |
+| **Desaparición** | — | Crotal · fecha · concejo · lugar · ¿denuncia? (y nº si la hay) |
+
+Los campos de **Desaparición** son los del trámite oficial de RemoWeb
+*"Comunicación de animales desaparecidos"* (manual RemoWeb Asturias, apdo. 5.2.1.4.7):
+crotal, fecha de desaparición, concejo (desplegable con los 78 concejos), lugar (texto libre),
+presenta denuncia Sí/No y nº de denuncia solo si es Sí.
+
+## Para escribir menos
+
+- **Crotal**: tras guardar el primer crotal completo (12 cifras), la app recuerda el inicio y
+  después basta con las **4 últimas cifras**. Se puede cambiar en ⚙️ Ajustes.
+- **Fecha**: botones *Hoy / Ayer* (o *Hoy / Mañana* en salidas).
+- **Raza** y **concejo**: se recuerdan para la próxima vez.
+
+## Reglas que comprueba
+
+- Nacimiento y desaparición: aviso de los **7 días** para comunicarlo.
+- Guías (venta y matadero): como mucho **8 días** de antelación con destino en Asturias y
+  **5 días** fuera de Asturias (manual RemoWeb, solicitud de guía).
+
+## Después de guardar
+
+Cada registro queda en **"Por pasar a RemoWeb"** en la pantalla de inicio, con los días que quedan.
+Desde ahí se pueden copiar los datos y marcarlo como *"Ya lo he pasado a RemoWeb"*.
+Los datos se guardan solo en el navegador del dispositivo.
