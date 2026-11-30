@@ -7,8 +7,8 @@ export interface InfoEstado {
   etiqueta: string;
   /** Texto corto para la leyenda de colores. */
   corto: string;
-  /** Texto del botón que lleva a este estado. */
-  accion: string;
+  /** Qué pasa en este estado mientras el ganadero no puede hacer nada (lo hace RemoWeb o la Consejería). */
+  espera?: string;
   /** Clases para la etiqueta de color (fondo + texto). */
   pastilla: string;
   /** Clase de fondo para el punto / barra lateral. */
@@ -19,33 +19,31 @@ export interface InfoEstado {
 export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'GUIA_TRAMITE',
-    corto: 'Guía enviada',
-    etiqueta: 'Guía enviada (no aprobada por el Principado)',
-    accion: 'Guía enviada',
+    corto: 'En espera',
+    etiqueta: 'Guía enviada a RemoWeb (en espera)',
+    espera: 'Esperando a que RemoWeb apruebe la guía',
     pastilla: 'bg-estado-rojo text-white',
     punto: 'bg-estado-rojo',
   },
   {
     id: 'GUIA_APROBADA',
     corto: 'Guía aprobada',
-    etiqueta: 'Guía aprobada por el Principado (la vaca se puede enviar)',
-    accion: 'Guía aprobada por el Principado',
+    etiqueta: 'Guía aprobada en RemoWeb (puede moverse el animal)',
     pastilla: 'bg-estado-naranja text-white',
     punto: 'bg-estado-naranja',
   },
   {
     id: 'ENVIADA',
-    corto: 'Vaca enviada',
-    etiqueta: 'Vaca enviada (confirmado por el ganadero)',
-    accion: 'Confirmo que la vaca se ha enviado',
+    corto: 'Ya salió',
+    etiqueta: 'Animal ya salió de la ganadería',
+    espera: 'Esperando a que la Consejería tramite la baja',
     pastilla: 'bg-estado-verde text-white',
     punto: 'bg-estado-verde',
   },
   {
     id: 'BAJA_CONFIRMADA',
-    corto: 'Baja confirmada (histórico)',
-    etiqueta: 'Baja confirmada por el Principado',
-    accion: 'Baja confirmada por el Principado',
+    corto: 'Baja tramitada',
+    etiqueta: 'Baja tramitada en RemoWeb',
     pastilla: 'bg-marca text-amarillo',
     punto: 'bg-marca',
   },
@@ -58,14 +56,27 @@ export function estadoDe(r: Registro): EstadoVenta {
   return r.estadoVenta ?? (r.hechoEnRemoWeb ? 'BAJA_CONFIRMADA' : 'GUIA_TRAMITE');
 }
 
-export const ventaTerminada = (r: Registro) => r.tipo === 'VENTA' && estadoDe(r) === 'BAJA_CONFIRMADA';
+/** Venta archivada: está en «Históricos» y no en los movimientos en curso. */
+export const ventaArchivada = (r: Registro) => r.tipo === 'VENTA' && !!r.archivada;
+
+/** Caso cerrado: la Consejería ya tramitó la baja, solo falta archivarlo. */
+export const ventaCerrada = (r: Registro) => r.tipo === 'VENTA' && !r.archivada && estadoDe(r) === 'BAJA_CONFIRMADA';
+
+/** Lo único que hace el ganadero en la venta: confirmar la salida (guía aprobada) y archivar (baja tramitada). */
+export function accionGanadero(e: EstadoVenta): 'CONFIRMAR_SALIDA' | 'ARCHIVAR' | null {
+  if (e === 'GUIA_APROBADA') return 'CONFIRMAR_SALIDA';
+  if (e === 'BAJA_CONFIRMADA') return 'ARCHIVAR';
+  return null;
+}
+
+export const archivarVenta = (r: Registro): Registro => (ventaCerrada(r) ? { ...r, archivada: true } : r);
 
 export function siguienteEstado(e: EstadoVenta): EstadoVenta | null {
   const i = ESTADOS_VENTA.findIndex((x) => x.id === e);
   return ESTADOS_VENTA[i + 1]?.id ?? null;
 }
 
-/** Pasa la venta al siguiente estado. Al confirmar la baja, queda como terminada (va al histórico). */
+/** Pasa la venta al siguiente estado (el ganadero solo lo hace al confirmar la salida; el resto llega de RemoWeb). */
 export function avanzarVenta(r: Registro): Registro {
   const sig = siguienteEstado(estadoDe(r));
   if (!sig) return r;

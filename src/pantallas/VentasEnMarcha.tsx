@@ -3,7 +3,8 @@ import { useCenso } from '../censo';
 import { Icono } from '../iconos';
 import type { Registro } from '../storage';
 import { fechaBonita } from '../util';
-import { ESTADOS_VENTA, estadoDe, infoEstado, siglasDestino, siguienteEstado, ventaTerminada } from '../ventas';
+import { ESTADOS_VENTA, estadoDe, infoEstado, siglasDestino, ventaArchivada, ventaCerrada } from '../ventas';
+import { AccionesEstadoVenta } from './SeguimientoVenta';
 import { NOMBRE_MODO } from './textos';
 
 export interface AccionesVenta {
@@ -11,6 +12,7 @@ export interface AccionesVenta {
   onAvanzar: (id: string) => void;
   onRetroceder: (id: string) => void;
   onBorrar: (id: string) => void;
+  onArchivar: (ids: string[]) => void;
 }
 
 /** Una vaca: icono sobre un círculo del color de su estado, con las 4 cifras y las siglas del destino debajo. */
@@ -40,14 +42,12 @@ function VacaVenta({ r, onClick }: { r: Registro; onClick: () => void }) {
   );
 }
 
-/** Ventana de acciones al tocar una vaca: pasar al estado siguiente, deshacer, ver la ficha o borrar la guía. */
+/** Ventana de acciones al tocar una vaca: confirmar la salida o archivar (según el estado), ver la ficha o borrar la guía. */
 function MenuVenta({ r, acciones, onCerrar }: { r: Registro; acciones: AccionesVenta; onCerrar: () => void }) {
   const { animales } = useCenso();
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
   const actual = estadoDe(r);
   const info = infoEstado(actual);
-  const siguiente = siguienteEstado(actual);
-  const indice = ESTADOS_VENTA.findIndex((e) => e.id === actual);
   const animal = animales.find((a) => a.crotal === r.crotales[0]);
   const destino = r.datos.Mercado ?? r.datos.Comprador ?? r.datos['Explotación destino'] ?? '';
   const hacer = (f: (id: string) => void) => () => {
@@ -87,7 +87,7 @@ function MenuVenta({ r, acciones, onCerrar }: { r: Registro; acciones: AccionesV
           <div className="flex flex-col gap-3 rounded-xl border border-alerta/40 p-4">
             <p className="text-lg font-semibold">¿Borrar esta venta y su guía?</p>
             <p className="text-base text-gris">
-              Desaparece de las ventas{actual === 'BAJA_CONFIRMADA' ? ' y la vaca vuelve a estar activa en tu ganadería' : ''}. No se
+              Desaparece de las ventas. No se
               puede deshacer.
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -105,30 +105,13 @@ function MenuVenta({ r, acciones, onCerrar }: { r: Registro; acciones: AccionesV
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {siguiente ? (
-              <button
-                type="button"
-                onClick={hacer(acciones.onAvanzar)}
-                className={`flex min-h-16 flex-col items-center justify-center rounded-2xl px-3 py-2 text-lg leading-tight font-bold shadow-md active:opacity-85 ${infoEstado(siguiente).pastilla}`}
-              >
-                <span className="text-sm font-medium opacity-90">Pasar a</span>
-                {infoEstado(siguiente).etiqueta}
-              </button>
-            ) : (
-              <p className="flex items-center justify-center gap-2 rounded-2xl bg-marca py-3 text-lg font-bold text-amarillo">
-                <Icono nombre="ok" /> Venta terminada · en el histórico
-              </p>
-            )}
-            {indice > 0 && (
-              <button
-                type="button"
-                onClick={hacer(acciones.onRetroceder)}
-                className="flex h-14 items-center justify-center gap-2 rounded-xl border border-linea text-lg font-medium active:bg-fondo"
-              >
-                <Icono nombre="atras" className="h-5 w-5" />
-                Volver a: {ESTADOS_VENTA[indice - 1].corto}
-              </button>
-            )}
+            <AccionesEstadoVenta
+              estado={actual}
+              archivada={r.archivada}
+              onConfirmarSalida={hacer(acciones.onAvanzar)}
+              onDeshacerSalida={hacer(acciones.onRetroceder)}
+              onArchivar={hacer((id) => acciones.onArchivar([id]))}
+            />
             <button
               type="button"
               onClick={hacer(acciones.onVer)}
@@ -162,21 +145,22 @@ function Rejilla({ ventas, onElegir }: { ventas: Registro[]; onElegir: (r: Regis
   );
 }
 
-/** Ventas en marcha (vacas en círculos del color de su estado) y, plegado, el histórico de las ya terminadas. */
+/** Ventas en curso (vacas en círculos del color de su estado) y, plegado, «Históricos» con las archivadas. */
 export function VentasEnMarcha({ registros, acciones }: { registros: Registro[]; acciones: AccionesVenta }) {
   const [verHistorico, setVerHistorico] = useState(false);
   const [abierta, setAbierta] = useState<string | null>(null);
   const ventas = registros.filter((r) => r.tipo === 'VENTA');
-  const enMarcha = ventas.filter((r) => !ventaTerminada(r));
-  const historico = ventas.filter(ventaTerminada);
+  const enMarcha = ventas.filter((r) => !ventaArchivada(r));
+  const historico = ventas.filter(ventaArchivada);
+  const cerradas = ventas.filter(ventaCerrada);
   const ventaAbierta = ventas.find((r) => r.id === abierta);
 
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Ventas en marcha</h2>
+        <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Ventas en curso</h2>
         {enMarcha.length === 0 ? (
-          <p className="rounded-xl border border-linea p-4 text-base text-gris">No hay ventas en marcha.</p>
+          <p className="rounded-xl border border-linea p-4 text-base text-gris">No hay ventas en curso.</p>
         ) : (
           <Rejilla ventas={enMarcha} onElegir={(r) => setAbierta(r.id)} />
         )}
@@ -188,7 +172,16 @@ export function VentasEnMarcha({ registros, acciones }: { registros: Registro[];
             </li>
           ))}
         </ul>
-        {enMarcha.length > 0 && <p className="text-sm text-gris">Toca una vaca para pasarla al siguiente estado.</p>}
+        {enMarcha.length > 0 && <p className="text-sm text-gris">Toca una vaca para ver en qué punto está y qué puedes hacer.</p>}
+        {cerradas.length > 0 && (
+          <button
+            type="button"
+            onClick={() => acciones.onArchivar(cerradas.map((r) => r.id))}
+            className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-marca px-3 py-2 text-base leading-tight font-bold text-amarillo shadow-md active:opacity-85"
+          >
+            <Icono nombre="ok" /> Archivar todos los casos cerrados ({cerradas.length})
+          </button>
+        )}
       </section>
 
       {historico.length > 0 && (
@@ -199,7 +192,7 @@ export function VentasEnMarcha({ registros, acciones }: { registros: Registro[];
             className="flex items-center justify-between text-left text-base font-semibold tracking-wide text-gris uppercase"
             aria-expanded={verHistorico}
           >
-            Histórico de ventas ({historico.length})
+            Históricos ({historico.length})
             <Icono nombre="derecha" className={`h-5 w-5 transition-transform ${verHistorico ? 'rotate-90' : ''}`} />
           </button>
           {verHistorico && <Rejilla ventas={historico} onElegir={(r) => setAbierta(r.id)} />}

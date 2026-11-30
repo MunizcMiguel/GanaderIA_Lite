@@ -16,6 +16,8 @@ export interface Registro {
   estadoVenta?: EstadoVenta;
   /** Solo ventas: cuándo se pasó por cada estado. */
   pasos?: { estado: EstadoVenta; fecha: string }[];
+  /** Venta cerrada y archivada por el ganadero (pasa a «Históricos»). */
+  archivada?: boolean;
 }
 
 export type EstadoVenta = 'GUIA_TRAMITE' | 'GUIA_APROBADA' | 'ENVIADA' | 'BAJA_CONFIRMADA';

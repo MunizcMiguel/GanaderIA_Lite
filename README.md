@@ -88,13 +88,17 @@ a quien ya tuviera la app, y pasa la agenda antigua al nuevo formato.
 En la **venta a particular** y en el **matadero** se pide además el **código de movimiento**, que es obligatorio.
 En la venta a mercado no se pide.
 
-## Ventas en marcha
+## Ventas en curso
 
-Bajo Mercado / Particular, cada venta es una **vaca sobre un círculo** del color de su estado: 🔴 guía enviada
-(no aprobada), 🟠 guía aprobada (la vaca se puede enviar), 🟢 vaca enviada (confirma el ganadero) y, en el histórico,
-verde oscuro (baja confirmada). Debajo, las 4 últimas cifras del crotal y 5 letras del comprador o mercado
-(POLAS, PEPIN, TORRE…). Al tocarla: pasar al estado siguiente, volver al anterior, ver la ficha o **borrar la guía**.
-La app arranca con 3 ventas de ejemplo, una en cada estado.
+Bajo Mercado / Particular, cada venta es una **vaca sobre un círculo** del color de su estado:
+🔴 **Guía enviada a RemoWeb (en espera)** · 🟠 **Guía aprobada en RemoWeb (puede moverse el animal)** ·
+🟢 **Animal ya salió de la ganadería** · verde oscuro **Baja tramitada en RemoWeb**. Debajo, las 4 últimas cifras del
+crotal y 5 letras del comprador o mercado (POLAS, PEPIN, TORRE…).
+
+El ganadero solo hace dos cosas: con la guía aprobada, **«Confirmar salida»** (el animal fue recogido por el
+transporte), y con la baja tramitada, **«Archivar trámite»**, que la pasa a **Históricos**. Los otros dos pasos los da
+RemoWeb / la Consejería, así que ahí la app solo muestra que se está esperando. **«Archivar todos los casos cerrados»**
+archiva de una vez todas las ventas con la baja tramitada. La app arranca con 4 ventas de ejemplo, una en cada estado.
 
 ## Mataderos
 

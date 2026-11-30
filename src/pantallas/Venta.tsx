@@ -49,6 +49,7 @@ export function Venta(props: PropsFlujo) {
               onAvanzar: () => {},
               onRetroceder: () => {},
               onBorrar: () => {},
+              onArchivar: () => {},
             }
           }
         />

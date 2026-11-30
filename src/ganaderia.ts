@@ -222,11 +222,11 @@ export const efectoVentaConfirmada = (g: EstadoGanaderia, crotales: string[], co
   censo: marcarEstado(g.censo, crotales, confirmada ? 'BAJA' : 'ACTIVO', confirmada ? MOTIVO.VENTA : undefined),
 });
 
-/** 3 ventas de ejemplo, una en cada estado (rojo, naranja y verde), con vacas del registro de ejemplo. */
+/** 4 ventas de ejemplo, una en cada estado, con vacas del registro de ejemplo. */
 export function ventasEjemplo(): Registro[] {
   const vacas = ganaderiaEjemplo().animales.filter((a) => a.sexo === 'Hembra' && a.nombre);
   const hoy = hoyIso();
-  const estados: EstadoVenta[] = ['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA'];
+  const estados: EstadoVenta[] = ['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA', 'BAJA_CONFIRMADA'];
   const ejemplos: { modo: string; datos: Record<string, string> }[] = [
     { modo: 'MERCADO', datos: { Mercado: 'Pola de Siero' } },
     {
@@ -234,6 +234,7 @@ export function ventasEjemplo(): Registro[] {
       datos: { Comprador: 'Casa Pepín', 'Explotación destino': 'ES330440000123', 'Código de movimiento': 'MV0012345' },
     },
     { modo: 'MERCADO', datos: { Mercado: 'Torrelavega', Transporte: 'Transportes Ramón', SIRENTRA: 'ATES03330000026' } },
+    { modo: 'MERCADO', datos: { Mercado: 'Pola de Siero' } },
   ];
   return ejemplos.map((e, i) => ({
     id: `ejemplo-venta-${i + 1}`,
@@ -243,7 +244,7 @@ export function ventasEjemplo(): Registro[] {
     crotales: [vacas[3 + i].crotal],
     datos: e.datos,
     creado: new Date().toISOString(),
-    hechoEnRemoWeb: false,
+    hechoEnRemoWeb: estados[i] === 'BAJA_CONFIRMADA',
     estadoVenta: estados[i],
     pasos: estados.slice(0, i + 1).map((estado) => ({ estado, fecha: hoy })),
   }));

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { Registro } from './storage';
-import { avanzarVenta, estadoDe, retrocederVenta, ventaTerminada } from './ventas';
+import { accionGanadero, archivarVenta, avanzarVenta, estadoDe, retrocederVenta, ventaArchivada, ventaCerrada } from './ventas';
 
 const venta = (extra: Partial<Registro> = {}): Registro => ({
   id: 'v1',
@@ -17,9 +17,10 @@ const venta = (extra: Partial<Registro> = {}): Registro => ({
 });
 
 describe('trámite de una venta', () => {
-  it('recorre los 4 estados y al confirmar la baja pasa al histórico', () => {
+  it('recorre los 4 estados; con la baja tramitada queda cerrada y se archiva', () => {
     let v = venta();
-    expect(ventaTerminada(v)).toBe(false);
+    expect(ventaCerrada(v)).toBe(false);
+    expect(archivarVenta(v)).toBe(v);
     v = avanzarVenta(v);
     expect(estadoDe(v)).toBe('GUIA_APROBADA');
     v = avanzarVenta(v);
@@ -28,10 +29,21 @@ describe('trámite de una venta', () => {
     v = avanzarVenta(v);
     expect(estadoDe(v)).toBe('BAJA_CONFIRMADA');
     expect(v.hechoEnRemoWeb).toBe(true);
-    expect(ventaTerminada(v)).toBe(true);
+    expect(ventaCerrada(v)).toBe(true);
+    expect(ventaArchivada(v)).toBe(false);
+    const archivada = archivarVenta(v);
+    expect(ventaArchivada(archivada)).toBe(true);
+    expect(ventaCerrada(archivada)).toBe(false);
     expect(v.pasos?.map((p) => p.estado)).toEqual(['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA', 'BAJA_CONFIRMADA']);
     // No hay más pasos después de la baja.
     expect(avanzarVenta(v)).toBe(v);
+  });
+
+  it('el ganadero solo confirma la salida (guía aprobada) y archiva (baja tramitada)', () => {
+    expect(accionGanadero('GUIA_TRAMITE')).toBeNull();
+    expect(accionGanadero('GUIA_APROBADA')).toBe('CONFIRMAR_SALIDA');
+    expect(accionGanadero('ENVIADA')).toBeNull();
+    expect(accionGanadero('BAJA_CONFIRMADA')).toBe('ARCHIVAR');
   });
 
   it('deshacer vuelve al paso anterior y saca la venta del histórico', () => {

@@ -3,7 +3,7 @@ import { PLAZO_NOTIFICAR_DIAS } from './datos';
 import { CON_PLAZO, NOMBRE_MODO, NOMBRE_TIPO } from './pantallas/textos';
 import type { Registro } from './storage';
 import { diasEntre, hoyIso } from './util';
-import { estadoDe, infoEstado, ventaTerminada } from './ventas';
+import { estadoDe, infoEstado, ventaArchivada } from './ventas';
 
 /** Algo pendiente que el ganadero tiene que hacer. */
 export interface Aviso {
@@ -26,7 +26,7 @@ export function calcularAvisos(registros: Registro[], gestion: GestionCrotales, 
     const crotal = r.crotales.map((c) => '…' + c.slice(-4)).join(' ');
     const nombre = NOMBRE_TIPO[r.tipo] + (r.modo ? ` · ${NOMBRE_MODO[r.modo] ?? r.modo}` : '');
     if (r.tipo === 'VENTA') {
-      if (ventaTerminada(r)) continue;
+      if (ventaArchivada(r)) continue;
       avisos.push({
         id: r.id,
         prioridad: 1,

@@ -46,6 +46,7 @@ export function Resumen({
   onBorrar,
   onAvanzarVenta,
   onRetrocederVenta,
+  onArchivarVenta,
 }: {
   registro: Registro;
   recienGuardado: boolean;
@@ -54,6 +55,7 @@ export function Resumen({
   onBorrar: () => void;
   onAvanzarVenta: () => void;
   onRetrocederVenta: () => void;
+  onArchivarVenta: () => void;
 }) {
   const esVenta = registro.tipo === 'VENTA';
   const [copiado, setCopiado] = useState(false);
@@ -100,7 +102,7 @@ export function Resumen({
         </dl>
 
         {esVenta && (
-          <SeguimientoVenta registro={registro} onAvanzar={onAvanzarVenta} onRetroceder={onRetrocederVenta} />
+          <SeguimientoVenta registro={registro} onAvanzar={onAvanzarVenta} onRetroceder={onRetrocederVenta} onArchivar={onArchivarVenta} />
         )}
 
         {!registro.hechoEnRemoWeb && !esVenta && (

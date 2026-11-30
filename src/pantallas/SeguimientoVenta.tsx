@@ -1,21 +1,84 @@
 import { Icono } from '../iconos';
 import type { Registro } from '../storage';
 import { fechaBonita } from '../util';
-import { ESTADOS_VENTA, estadoDe, infoEstado, siguienteEstado } from '../ventas';
+import type { EstadoVenta } from '../storage';
+import { accionGanadero, ESTADOS_VENTA, estadoDe, infoEstado } from '../ventas';
+
+/**
+ * Lo que puede hacer el ganadero según el estado de la venta: confirmar la salida (guía aprobada),
+ * archivar el trámite (baja tramitada) o, en los demás, solo esperar a RemoWeb / la Consejería.
+ */
+export function AccionesEstadoVenta({
+  estado,
+  archivada,
+  onConfirmarSalida,
+  onDeshacerSalida,
+  onArchivar,
+}: {
+  estado: EstadoVenta;
+  archivada?: boolean;
+  onConfirmarSalida: () => void;
+  onDeshacerSalida: () => void;
+  onArchivar: () => void;
+}) {
+  if (archivada) {
+    return (
+      <p className="flex items-center justify-center gap-2 rounded-2xl bg-marca py-3 text-lg font-bold text-amarillo">
+        <Icono nombre="ok" /> Trámite archivado · en Históricos
+      </p>
+    );
+  }
+  const accion = accionGanadero(estado);
+  const espera = infoEstado(estado).espera;
+  return (
+    <div className="flex flex-col gap-3">
+      {accion === 'CONFIRMAR_SALIDA' && (
+        <button
+          type="button"
+          onClick={onConfirmarSalida}
+          className={`flex min-h-16 flex-col items-center justify-center rounded-2xl px-3 py-2 text-lg leading-tight font-bold shadow-md active:opacity-85 ${infoEstado('ENVIADA').pastilla}`}
+        >
+          Confirmar salida
+          <span className="text-sm font-medium opacity-90">El animal fue recogido por el transporte</span>
+        </button>
+      )}
+      {accion === 'ARCHIVAR' && (
+        <button
+          type="button"
+          onClick={onArchivar}
+          className={`flex min-h-16 items-center justify-center gap-2 rounded-2xl px-3 py-2 text-lg leading-tight font-bold shadow-md active:opacity-85 ${infoEstado('BAJA_CONFIRMADA').pastilla}`}
+        >
+          <Icono nombre="ok" /> Archivar trámite
+        </button>
+      )}
+      {espera && (
+        <p className="flex items-center justify-center gap-2 rounded-2xl border border-dashed border-linea px-3 py-3 text-center text-base text-gris">
+          <Icono nombre="reloj" className="h-5 w-5 shrink-0" /> {espera}
+        </p>
+      )}
+      {estado === 'ENVIADA' && (
+        <button type="button" onClick={onDeshacerSalida} className="self-center py-1 text-sm font-medium text-gris underline">
+          Deshacer «Confirmar salida»
+        </button>
+      )}
+    </div>
+  );
+}
 
 /** Pasos del trámite de una venta, con el actual resaltado y un botón para pasar al siguiente. */
 export function SeguimientoVenta({
   registro,
   onAvanzar,
   onRetroceder,
+  onArchivar,
 }: {
   registro: Registro;
   onAvanzar: () => void;
   onRetroceder: () => void;
+  onArchivar: () => void;
 }) {
   const actual = estadoDe(registro);
   const iActual = ESTADOS_VENTA.findIndex((e) => e.id === actual);
-  const siguiente = siguienteEstado(actual);
   const fechaDe = (id: string) => registro.pasos?.find((p) => p.estado === id)?.fecha;
 
   return (
@@ -52,26 +115,13 @@ export function SeguimientoVenta({
         })}
       </ol>
 
-      {siguiente ? (
-        <button
-          type="button"
-          onClick={onAvanzar}
-          className={`h-16 rounded-2xl px-3 text-lg leading-tight font-bold shadow-md active:opacity-85 ${infoEstado(siguiente).pastilla}`}
-        >
-          {infoEstado(siguiente).accion}
-          {siguiente === 'BAJA_CONFIRMADA' && <span className="block text-sm font-medium opacity-80">Pasa al histórico</span>}
-        </button>
-      ) : (
-        <p className="flex items-center justify-center gap-2 rounded-2xl bg-marca py-3 text-lg font-bold text-amarillo">
-          <Icono nombre="ok" /> Venta terminada · en el histórico
-        </p>
-      )}
-
-      {iActual > 0 && (
-        <button type="button" onClick={onRetroceder} className="self-center py-1 text-sm font-medium text-gris underline">
-          Deshacer último paso
-        </button>
-      )}
+      <AccionesEstadoVenta
+        estado={actual}
+        archivada={registro.archivada}
+        onConfirmarSalida={onAvanzar}
+        onDeshacerSalida={onRetroceder}
+        onArchivar={onArchivar}
+      />
     </section>
   );
 }

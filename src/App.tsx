@@ -44,7 +44,7 @@ import {
   type EstadoGanaderia,
 } from './ganaderia';
 import { hoyIso, nuevoId, prefijoDe } from './util';
-import { avanzarVenta, estadoDe, retrocederVenta } from './ventas';
+import { archivarVenta, avanzarVenta, estadoDe, retrocederVenta } from './ventas';
 import type { Interpretacion } from './voz';
 
 type Vista =
@@ -150,6 +150,9 @@ export default function App() {
     if (estadoDe(r) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, false));
     setRegistros((rs) => rs.map((x) => (x.id === id ? retrocederVenta(x) : x)));
   };
+  // Casos cerrados (baja tramitada) que el ganadero archiva: pasan a «Históricos».
+  const archivarVentas = (ids: string[]) =>
+    setRegistros((rs) => rs.map((x) => (ids.includes(x.id) ? archivarVenta(x) : x)));
   const borrarRegistro = (id: string) => {
     const r = registros.find((x) => x.id === id);
     if (!r) return;
@@ -324,6 +327,7 @@ export default function App() {
             onAvanzar: avanzarVentaId,
             onRetroceder: retrocederVentaId,
             onBorrar: borrarRegistro,
+            onArchivar: archivarVentas,
           },
         };
         const k = vista.clave;
@@ -350,6 +354,7 @@ export default function App() {
             }
             onAvanzarVenta={() => avanzarVentaId(r.id)}
             onRetrocederVenta={() => retrocederVentaId(r.id)}
+            onArchivarVenta={() => archivarVentas([r.id])}
             onMarcarHecho={() =>
               setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
             }
