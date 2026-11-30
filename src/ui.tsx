@@ -65,7 +65,7 @@ export function Opciones<T extends string>({
             type="button"
             aria-pressed={activo}
             onClick={() => onCambio(o.valor)}
-            className={`min-h-14 rounded-lg border px-2 py-2 text-[clamp(0.9rem,4.2vw,1.125rem)] leading-tight font-medium break-words ${
+            className={`min-h-14 rounded-lg border px-2 py-2 text-[clamp(0.8rem,3.8vw,1.125rem)] leading-tight font-medium ${
               activo
                 ? 'border-marca bg-marca font-bold text-amarillo'
                 : 'border-linea bg-white text-tinta active:bg-marca-claro'

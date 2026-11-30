@@ -80,7 +80,8 @@ una **matriz de 3 columnas**: cada uno con un **logo de tipo de camión de ganad
 todoterreno o tractor con remolque, cada uno de un color) y su nombre debajo. Al tocar uno salen **sus camiones**
 (matrícula, descripción, bastidor) para elegir el que va a venir. Con **+ Añadir** se dan de alta transportistas
 (nombre, SIRENTRA, teléfono, logo y primer camión) y, dentro de cada uno, **+ Añadir camión**. También se gestionan en
-el menú ☰ → Agendas → Transportes. La app trae 3 transportistas de ejemplo y pasa la agenda antigua al nuevo formato.
+el menú ☰ → Agendas → Transportes. La app trae 6 transportistas de ejemplo (uno por tipo de camión, datos inventados), que también se añaden una vez
+a quien ya tuviera la app, y pasa la agenda antigua al nuevo formato.
 
 En la **venta a particular** y en el **matadero** se pide además el **código de movimiento**, que es obligatorio.
 En la venta a mercado no se pide.

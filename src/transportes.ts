@@ -114,16 +114,62 @@ export const transportistasEjemplo = (): Transportista[] => [
     camiones: [{ id: 'ej-ganados-1', matricula: '9876KLM', bastidor: '', descripcion: '2 pisos' }],
     usado: '2026-11-01T00:00:00Z',
   },
+  {
+    id: 'ej-oriente',
+    nombre: 'Transportes del Oriente',
+    sirentra: 'ATES03330000112',
+    telefono: '',
+    tipo: 'rigido',
+    camiones: [
+      { id: 'ej-oriente-1', matricula: '2468BCD', bastidor: '', descripcion: 'Rígido mediano' },
+      { id: 'ej-oriente-2', matricula: '1357FGH', bastidor: '', descripcion: 'Rígido pequeño' },
+      { id: 'ej-oriente-3', matricula: '8642JKL', bastidor: '', descripcion: 'Tráiler para mercado' },
+    ],
+    usado: '2026-10-25T00:00:00Z',
+  },
+  {
+    id: 'ej-maria',
+    nombre: 'María de Cangas',
+    sirentra: '',
+    telefono: '',
+    tipo: 'furgoneta',
+    camiones: [{ id: 'ej-maria-1', matricula: '1122MNP', bastidor: '', descripcion: 'Furgoneta con remolque' }],
+    usado: '2026-10-15T00:00:00Z',
+  },
+  {
+    id: 'ej-vecino',
+    nombre: 'El vecino (tractor)',
+    sirentra: '',
+    telefono: '',
+    tipo: 'tractor',
+    camiones: [{ id: 'ej-vecino-1', matricula: 'E1234BCD', bastidor: '', descripcion: 'Tractor con remolque' }],
+    usado: '2026-10-01T00:00:00Z',
+  },
 ];
 
+/** Marca de que los ejemplos ya se pusieron una vez (si el usuario los borra, no vuelven). */
+const CLAVE_EJEMPLOS = 'ganaderia-lite:transportistas-ejemplo-v2';
+
+/** Añade a la agenda los transportistas de ejemplo que falten (sin duplicar los que ya estén). */
+export function conEjemplos(lista: Transportista[]): Transportista[] {
+  const ids = new Set(lista.map((t) => t.id));
+  return [...lista, ...transportistasEjemplo().filter((t) => !ids.has(t.id))];
+}
+
 export function cargarTransportistas(): Transportista[] {
+  let lista: Transportista[] = [];
   try {
     const crudo = localStorage.getItem(CLAVE);
-    if (crudo) return JSON.parse(crudo) as Transportista[];
     const antiguo = localStorage.getItem(CLAVE_ANTIGUA);
-    return antiguo ? migrarAntiguos(JSON.parse(antiguo)) : transportistasEjemplo();
+    lista = crudo ? (JSON.parse(crudo) as Transportista[]) : antiguo ? migrarAntiguos(JSON.parse(antiguo)) : [];
+    // Los ejemplos se añaden una sola vez, también a quien ya tenía la app abierta.
+    if (!localStorage.getItem(CLAVE_EJEMPLOS)) {
+      lista = conEjemplos(lista);
+      localStorage.setItem(CLAVE_EJEMPLOS, '1');
+    }
+    return lista;
   } catch {
-    return transportistasEjemplo();
+    return lista.length ? lista : transportistasEjemplo();
   }
 }
 

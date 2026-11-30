@@ -48,3 +48,14 @@ describe('agenda de transportistas', () => {
     expect(l[0].camiones.map((c) => c.matricula)).toEqual(['1234ABC', '5555ZZZ']);
   });
 });
+
+describe('transportistas de ejemplo', () => {
+  it('hay uno de cada tipo de camión y se añaden sin duplicar', async () => {
+    const { conEjemplos, transportistasEjemplo, TIPOS_CAMION } = await import('./transportes');
+    const ejemplos = transportistasEjemplo();
+    expect(new Set(ejemplos.map((t) => t.tipo))).toEqual(new Set(TIPOS_CAMION));
+    const conPropio = conEjemplos([ramon]);
+    expect(conPropio.length).toBe(ejemplos.length + 1);
+    expect(conEjemplos(conEjemplos([]))).toHaveLength(ejemplos.length);
+  });
+});
