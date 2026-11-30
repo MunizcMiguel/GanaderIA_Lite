@@ -25,12 +25,11 @@ export function Venta(props: PropsFlujo) {
       <ElegirModo<Modo>
         titulo="Venta"
         pregunta="¿A dónde va?"
-        color="azul"
         onVolver={props.onVolver}
         onElegir={setModo}
         opciones={[
-          { valor: 'MERCADO', texto: 'Mercado', detalle: 'Pola de Siero u otro mercado', icono: '🐂' },
-          { valor: 'PARTICULAR', texto: 'Particular', detalle: 'A otra ganadería', icono: '🤝' },
+          { valor: 'MERCADO', texto: 'Mercado', detalle: 'Pola de Siero u otro mercado', icono: 'mercado' },
+          { valor: 'PARTICULAR', texto: 'Particular', detalle: 'A otra ganadería', icono: 'particular' },
         ]}
       />
     );
@@ -67,14 +66,13 @@ function FormularioVenta({ ajustes, onGuardar, onVolver, modo }: PropsFlujo & { 
 
   return (
     <Pantalla>
-      <Cabecera titulo={modo === 'MERCADO' ? 'Venta · Mercado' : 'Venta · Particular'} color="azul" onVolver={onVolver} />
+      <Cabecera titulo={modo === 'MERCADO' ? 'Venta · Mercado' : 'Venta · Particular'} onVolver={onVolver} />
       <Cuerpo>
         <CampoVariosCrotales valores={crotales} onCambio={setCrotales} prefijo={ajustes.prefijoCrotal} />
 
         {modo === 'MERCADO' ? (
           <Campo titulo="Mercado">
             <Opciones
-              color="azul"
               valor={mercado}
               onCambio={setMercado}
               opciones={[...MERCADOS.map((m) => ({ valor: m as string, texto: m })), { valor: 'OTRO', texto: 'Otro' }]}
@@ -90,7 +88,7 @@ function FormularioVenta({ ajustes, onGuardar, onVolver, modo }: PropsFlujo & { 
           </Campo>
         )}
 
-        <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} color="azul" futuro />
+        <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} futuro />
         {!fechaOk && (
           <Aviso tipo="error">
             La guía solo se puede pedir con {maxDias} días de antelación como máximo
@@ -99,7 +97,6 @@ function FormularioVenta({ ajustes, onGuardar, onVolver, modo }: PropsFlujo & { 
         )}
       </Cuerpo>
       <BotonGuardar
-        color="azul"
         habilitado={!falta}
         falta={falta}
         onGuardar={() =>

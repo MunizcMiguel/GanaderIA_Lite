@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { CONCEJOS_ASTURIAS } from '../datos';
 import type { Ajustes as TAjustes } from '../storage';
-import { Cabecera, Campo, Cuerpo, Pantalla, Texto } from '../ui';
+import { Cabecera, Campo, Cuerpo, Pantalla, Selector, Texto } from '../ui';
 
 export function Ajustes({
   ajustes,
@@ -17,21 +17,10 @@ export function Ajustes({
 
   return (
     <Pantalla>
-      <Cabecera titulo="Ajustes" color="verde" onVolver={onVolver} />
+      <Cabecera titulo="Ajustes" onVolver={onVolver} />
       <Cuerpo>
         <Campo titulo="Concejo de la ganadería" ayuda="Se pone solo en las desapariciones.">
-          <select
-            value={concejo}
-            onChange={(e) => setConcejo(e.target.value)}
-            className="h-16 w-full rounded-2xl border-[3px] border-slate-300 bg-white px-4 text-2xl font-semibold"
-          >
-            <option value="">Sin elegir</option>
-            {CONCEJOS_ASTURIAS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <Selector valor={concejo} onCambio={setConcejo} opciones={CONCEJOS_ASTURIAS} vacio="Sin elegir" />
         </Campo>
 
         <Campo
@@ -44,9 +33,9 @@ export function Ajustes({
         <button
           type="button"
           onClick={() => onGuardar({ ...ajustes, concejo, prefijoCrotal: prefijo })}
-          className="h-18 rounded-2xl bg-emerald-700 text-2xl font-extrabold text-white active:opacity-80"
+          className="h-14 rounded-lg bg-marca text-lg font-semibold text-white active:bg-marca-oscuro"
         >
-          GUARDAR
+          Guardar
         </button>
       </Cuerpo>
     </Pantalla>

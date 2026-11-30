@@ -4,7 +4,7 @@
   "description": "Nacimientos, ventas, matadero y desapariciones en 4 botones.",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f4f6f1",
-  "theme_color": "#0f3d2e",
+  "background_color": "#f5f6f6",
+  "theme_color": "#007a5e",
   "lang": "es-ES"
 }

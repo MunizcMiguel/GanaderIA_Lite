@@ -1,5 +1,5 @@
+import type { NombreIcono } from '../iconos';
 import type { TipoRegistro } from '../storage';
-import type { Color } from '../ui';
 
 export const NOMBRE_TIPO: Record<TipoRegistro, string> = {
   NACIMIENTO: 'Nacimiento',
@@ -15,16 +15,9 @@ export const NOMBRE_MODO: Record<string, string> = {
   FUERA: 'Fuera de Asturias',
 };
 
-export const COLOR_TIPO: Record<TipoRegistro, Color> = {
-  NACIMIENTO: 'verde',
-  VENTA: 'azul',
-  MATADERO: 'rojo',
-  DESAPARICION: 'ambar',
-};
-
-export const ICONO_TIPO: Record<TipoRegistro, string> = {
-  NACIMIENTO: '🐮',
-  VENTA: '🤝',
-  MATADERO: '🚚',
-  DESAPARICION: '🔍',
+export const ICONO_TIPO: Record<TipoRegistro, NombreIcono> = {
+  NACIMIENTO: 'nacimiento',
+  VENTA: 'venta',
+  MATADERO: 'matadero',
+  DESAPARICION: 'desaparicion',
 };

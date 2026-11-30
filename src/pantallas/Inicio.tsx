@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { PLAZO_NOTIFICAR_DIAS } from '../datos';
+import { Icono } from '../iconos';
 import type { Registro, TipoRegistro } from '../storage';
-import { TEMA } from '../ui';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
-import { COLOR_TIPO, ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
+import { ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 const BOTONES: TipoRegistro[] = ['NACIMIENTO', 'VENTA', 'MATADERO', 'DESAPARICION'];
 
@@ -23,46 +23,56 @@ export function Inicio({
   const hechos = registros.filter((r) => r.hechoEnRemoWeb);
 
   return (
-    <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-[#f4f6f1]">
-      <header className="flex items-center justify-between bg-[#0f3d2e] px-4 py-3 text-white">
-        <h1 className="text-2xl font-extrabold">
-          GanaderIA <span className="text-yellow-300">Lite</span>
+    <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-fondo">
+      <header className="flex items-center justify-between bg-marca py-3 pr-2 pl-4 text-white">
+        <h1 className="text-xl font-semibold tracking-tight">
+          GanaderIA <span className="font-normal text-white/75">Lite</span>
         </h1>
         <button
           type="button"
           onClick={onAjustes}
           aria-label="Ajustes"
-          className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-3xl active:bg-white/30"
+          className="flex h-12 w-12 items-center justify-center rounded-lg active:bg-white/15"
         >
-          ⚙️
+          <Icono nombre="ajustes" />
         </button>
       </header>
 
-      <main className="flex flex-col gap-6 px-4 py-5">
-        <div className="grid grid-cols-2 gap-4">
-          {BOTONES.map((t) => (
-            <button
-              key={t}
-              type="button"
-              onClick={() => onAbrir(t)}
-              className={`${TEMA[COLOR_TIPO[t]].fondo} flex aspect-square flex-col items-center justify-center gap-2 rounded-3xl p-3 text-white shadow-lg active:scale-95`}
-            >
-              <span className="text-6xl" aria-hidden>
-                {ICONO_TIPO[t]}
-              </span>
-              <span className="text-xl font-extrabold leading-tight sm:text-2xl">{NOMBRE_TIPO[t]}</span>
-            </button>
-          ))}
-        </div>
+      <main className="flex flex-col gap-8 px-4 py-6">
+        <section className="flex flex-col gap-3">
+          <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Registrar</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {BOTONES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => onAbrir(t)}
+                className="flex aspect-[5/4] flex-col items-start justify-between rounded-xl border border-linea bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:bg-marca-claro"
+              >
+                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-marca-claro text-marca">
+                  <Icono nombre={ICONO_TIPO[t]} className="h-7 w-7" />
+                </span>
+                <span className="text-lg font-semibold sm:text-xl">{NOMBRE_TIPO[t]}</span>
+              </button>
+            ))}
+          </div>
+        </section>
 
         <section className="flex flex-col gap-3">
-          <h2 className="text-xl font-bold">
-            Por pasar a RemoWeb {pendientes.length > 0 && <span className="text-rose-700">({pendientes.length})</span>}
+          <h2 className="flex items-center justify-between text-base font-semibold tracking-wide text-gris uppercase">
+            Pendiente en RemoWeb
+            {pendientes.length > 0 && (
+              <span className="rounded-full bg-tinta px-2.5 py-0.5 text-sm text-white">{pendientes.length}</span>
+            )}
           </h2>
           {pendientes.length === 0 ? (
-            <p className="rounded-2xl bg-white p-4 text-lg text-slate-600">✓ No tienes nada pendiente.</p>
+            <p className="rounded-xl border border-linea bg-white p-4 text-base text-gris">No hay nada pendiente.</p>
           ) : (
-            pendientes.map((r) => <Tarjeta key={r.id} r={r} onClick={() => onVerRegistro(r.id)} />)
+            <ul className="divide-y divide-linea overflow-hidden rounded-xl border border-linea bg-white">
+              {pendientes.map((r) => (
+                <Fila key={r.id} r={r} onClick={() => onVerRegistro(r.id)} />
+              ))}
+            </ul>
           )}
         </section>
 
@@ -71,11 +81,17 @@ export function Inicio({
             <button
               type="button"
               onClick={() => setVerHechos((v) => !v)}
-              className="text-left text-lg font-semibold text-slate-600 underline"
+              className="text-left text-base font-medium text-marca"
             >
-              {verHechos ? 'Ocultar' : 'Ver'} ya pasados ({hechos.length})
+              {verHechos ? 'Ocultar' : 'Ver'} ya comunicados ({hechos.length})
             </button>
-            {verHechos && hechos.map((r) => <Tarjeta key={r.id} r={r} onClick={() => onVerRegistro(r.id)} />)}
+            {verHechos && (
+              <ul className="divide-y divide-linea overflow-hidden rounded-xl border border-linea bg-white">
+                {hechos.map((r) => (
+                  <Fila key={r.id} r={r} onClick={() => onVerRegistro(r.id)} />
+                ))}
+              </ul>
+            )}
           </section>
         )}
       </main>
@@ -83,39 +99,34 @@ export function Inicio({
   );
 }
 
-function Tarjeta({ r, onClick }: { r: Registro; onClick: () => void }) {
-  const color = COLOR_TIPO[r.tipo];
+function Fila({ r, onClick }: { r: Registro; onClick: () => void }) {
   const conPlazo = !r.hechoEnRemoWeb && (r.tipo === 'NACIMIENTO' || r.tipo === 'DESAPARICION');
   const quedan = PLAZO_NOTIFICAR_DIAS - diasEntre(r.fecha, hoyIso());
+  const urgente = quedan <= 2;
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`flex items-center gap-3 rounded-2xl border-l-8 ${TEMA[color].borde} bg-white p-4 text-left shadow-sm active:bg-slate-50`}
-    >
-      <span className="text-4xl" aria-hidden>
-        {ICONO_TIPO[r.tipo]}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="text-lg font-bold">
-          {NOMBRE_TIPO[r.tipo]}
-          {r.modo ? ` · ${NOMBRE_MODO[r.modo]}` : ''}
+    <li>
+      <button type="button" onClick={onClick} className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-fondo">
+        <Icono nombre={ICONO_TIPO[r.tipo]} className="h-6 w-6 shrink-0 text-marca" />
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className="text-lg font-medium">
+            {NOMBRE_TIPO[r.tipo]}
+            {r.modo ? <span className="text-gris"> · {NOMBRE_MODO[r.modo]}</span> : null}
+          </span>
+          <span className="truncate text-sm text-gris">
+            {r.crotales.length > 1 ? `${r.crotales.length} animales` : `Crotal …${r.crotales[0]?.slice(-4)}`}
+            {' · '}
+            {fechaBonita(r.fecha)}
+          </span>
         </span>
-        <span className="truncate font-mono text-base text-slate-700">
-          {r.crotales.length > 1 ? `${r.crotales.length} animales` : r.crotales[0]?.slice(-4)}
-          {' · '}
-          {fechaBonita(r.fecha)}
-        </span>
-      </span>
-      {conPlazo && (
-        <span
-          className={`shrink-0 rounded-xl px-3 py-1 text-center text-base font-extrabold ${
-            quedan <= 2 ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800'
-          }`}
-        >
-          {quedan >= 0 ? `${quedan} d` : 'Tarde'}
-        </span>
-      )}
-    </button>
+        {conPlazo && (
+          <span
+            className={`shrink-0 text-right text-sm font-semibold ${urgente ? 'text-alerta' : 'text-gris'}`}
+          >
+            {quedan >= 0 ? `${quedan} días` : 'Fuera de plazo'}
+          </span>
+        )}
+        <Icono nombre="derecha" className="h-5 w-5 shrink-0 text-gris" />
+      </button>
+    </li>
   );
 }

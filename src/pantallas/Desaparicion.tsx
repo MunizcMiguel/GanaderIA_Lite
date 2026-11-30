@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { CONCEJOS_ASTURIAS } from '../datos';
-import { BotonGuardar, Cabecera, Campo, CampoCrotal, CampoFecha, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
+import { BotonGuardar, Cabecera, Campo, CampoCrotal, CampoFecha, Cuerpo, Opciones, Pantalla, Selector, Texto } from '../ui';
 import { completarCrotal, crotalValido, hoyIso } from '../util';
 import type { PropsFlujo } from './tipos';
 
@@ -42,29 +42,17 @@ export function Desaparicion({ ajustes, onGuardar, onVolver }: PropsFlujo) {
 
   return (
     <Pantalla>
-      <Cabecera titulo="Desaparición" color="ambar" onVolver={onVolver} />
+      <Cabecera titulo="Desaparición" onVolver={onVolver} />
       <Cuerpo>
         <CampoCrotal titulo="Crotal" valor={crotal} onCambio={setCrotal} prefijo={ajustes.prefijoCrotal} />
-        <CampoFecha titulo="¿Cuándo desapareció?" valor={fecha} onCambio={setFecha} color="ambar" />
+        <CampoFecha titulo="¿Cuándo desapareció?" valor={fecha} onCambio={setFecha} />
 
         <Campo titulo="Concejo">
-          <select
-            value={concejo}
-            onChange={(e) => setConcejo(e.target.value)}
-            className="h-16 w-full rounded-2xl border-[3px] border-slate-300 bg-white px-4 text-2xl font-semibold"
-          >
-            <option value="">Elige concejo…</option>
-            {CONCEJOS_ASTURIAS.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
+          <Selector valor={concejo} onCambio={setConcejo} opciones={CONCEJOS_ASTURIAS} vacio="Elige concejo…" />
         </Campo>
 
         <Campo titulo="¿Dónde?" ayuda={lugarTipo && lugarTipo !== 'Otro sitio' ? 'Nombre del sitio: opcional.' : undefined}>
           <Opciones
-            color="ambar"
             columnas={1}
             valor={lugarTipo}
             onCambio={setLugarTipo}
@@ -81,7 +69,6 @@ export function Desaparicion({ ajustes, onGuardar, onVolver }: PropsFlujo) {
 
         <Campo titulo="¿Has puesto denuncia?">
           <Opciones
-            color="ambar"
             valor={denuncia}
             onCambio={setDenuncia}
             opciones={[
@@ -93,7 +80,6 @@ export function Desaparicion({ ajustes, onGuardar, onVolver }: PropsFlujo) {
         </Campo>
       </Cuerpo>
       <BotonGuardar
-        color="ambar"
         habilitado={!falta}
         falta={falta}
         onGuardar={() =>

@@ -25,12 +25,11 @@ export function Matadero(props: PropsFlujo) {
       <ElegirModo<Modo>
         titulo="Matadero"
         pregunta="¿Dónde está el matadero?"
-        color="rojo"
         onVolver={props.onVolver}
         onElegir={setModo}
         opciones={[
-          { valor: 'ASTURIAS', texto: 'Asturias', detalle: 'Matadero dentro del Principado', icono: '🏔️' },
-          { valor: 'FUERA', texto: 'Fuera de Asturias', detalle: 'Otra comunidad autónoma', icono: '🚚' },
+          { valor: 'ASTURIAS', texto: 'Asturias', detalle: 'Matadero dentro del Principado', icono: 'asturias' },
+          { valor: 'FUERA', texto: 'Fuera de Asturias', detalle: 'Otra comunidad autónoma', icono: 'fuera' },
         ]}
       />
     );
@@ -57,7 +56,6 @@ function FormularioMatadero({ ajustes, onGuardar, onVolver, modo }: PropsFlujo &
     <Pantalla>
       <Cabecera
         titulo={modo === 'ASTURIAS' ? 'Matadero · Asturias' : 'Matadero · Fuera'}
-        color="rojo"
         onVolver={onVolver}
       />
       <Cuerpo>
@@ -66,7 +64,6 @@ function FormularioMatadero({ ajustes, onGuardar, onVolver, modo }: PropsFlujo &
         <Campo titulo="Matadero" ayuda={modo === 'FUERA' ? 'Nombre o código del matadero.' : undefined}>
           {modo === 'ASTURIAS' && (
             <Opciones
-              color="rojo"
               columnas={1}
               valor={matadero}
               onCambio={setMatadero}
@@ -81,14 +78,13 @@ function FormularioMatadero({ ajustes, onGuardar, onVolver, modo }: PropsFlujo &
           )}
         </Campo>
 
-        <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} color="rojo" futuro />
+        <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} futuro />
         {!fechaOk && (
           <Aviso tipo="error">La guía solo se puede pedir con {maxDias} días de antelación como máximo.</Aviso>
         )}
         <Aviso>Antes de cargar, comprueba que ningún animal está en periodo de supresión por medicamentos.</Aviso>
       </Cuerpo>
       <BotonGuardar
-        color="rojo"
         habilitado={!falta}
         falta={falta}
         onGuardar={() => onGuardar({ tipo: 'MATADERO', modo, fecha, crotales: completos, datos: { Matadero: nombre } })}

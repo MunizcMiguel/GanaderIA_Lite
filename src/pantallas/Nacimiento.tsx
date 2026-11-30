@@ -28,16 +28,15 @@ export function Nacimiento({ ajustes, onGuardar, onVolver }: PropsFlujo) {
 
   return (
     <Pantalla>
-      <Cabecera titulo="Nacimiento" color="verde" onVolver={onVolver} />
+      <Cabecera titulo="Nacimiento" onVolver={onVolver} />
       <Cuerpo>
         <Campo titulo="¿Macho o hembra?">
           <Opciones
-            color="verde"
             valor={sexo}
             onCambio={setSexo}
             opciones={[
-              { valor: 'HEMBRA', texto: '♀ Hembra' },
-              { valor: 'MACHO', texto: '♂ Macho' },
+              { valor: 'HEMBRA', texto: 'Hembra' },
+              { valor: 'MACHO', texto: 'Macho' },
             ]}
           />
         </Campo>
@@ -45,16 +44,14 @@ export function Nacimiento({ ajustes, onGuardar, onVolver }: PropsFlujo) {
         <CampoCrotal titulo="Crotal de la madre" valor={madre} onCambio={setMadre} prefijo={prefijoMadre} />
         <Campo titulo="Raza">
           <Opciones
-            color="verde"
             valor={raza}
             onCambio={setRaza}
             opciones={RAZAS.map((r) => ({ valor: r as string, texto: r }))}
           />
         </Campo>
-        <CampoFecha titulo="¿Cuándo nació?" valor={fecha} onCambio={setFecha} color="verde" />
+        <CampoFecha titulo="¿Cuándo nació?" valor={fecha} onCambio={setFecha} />
       </Cuerpo>
       <BotonGuardar
-        color="verde"
         habilitado={!falta}
         falta={falta}
         onGuardar={() =>

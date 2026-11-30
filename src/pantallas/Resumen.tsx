@@ -1,19 +1,20 @@
 import { useState } from 'react';
 import { PLAZO_NOTIFICAR_DIAS } from '../datos';
+import { Icono } from '../iconos';
 import type { Registro } from '../storage';
-import { Cabecera, Cuerpo, Pantalla, TEMA } from '../ui';
+import { Aviso, Cabecera, Cuerpo, Pantalla } from '../ui';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
-import { COLOR_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
+import { NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 /** Qué hay que hacer después en RemoWeb / Agroficina. */
 function siguientePaso(r: Registro): string {
   switch (r.tipo) {
     case 'NACIMIENTO':
-      return `Comunica el nacimiento en RemoWeb antes de ${PLAZO_NOTIFICAR_DIAS} días y pon los crotales antes de 20 días.`;
+      return `Comunica el nacimiento en RemoWeb antes de ${PLAZO_NOTIFICAR_DIAS} días y coloca los crotales antes de 20 días.`;
     case 'VENTA':
-      return 'Pide la guía de origen y sanidad pecuaria en RemoWeb antes de que salga el animal.';
+      return 'Solicita la guía de origen y sanidad pecuaria en RemoWeb antes de la salida.';
     case 'MATADERO':
-      return 'Pide la guía a matadero en RemoWeb antes de cargar.';
+      return 'Solicita la guía a matadero en RemoWeb antes de cargar.';
     case 'DESAPARICION':
       return 'En RemoWeb: Trámites de movimientos → Comunicación de animales desaparecidos.';
   }
@@ -29,6 +30,9 @@ export function textoParaCopiar(r: Registro): string {
   return lineas.join('\n');
 }
 
+const BOTON_SECUNDARIO =
+  'flex h-14 items-center justify-center gap-2 rounded-lg border border-linea bg-white text-lg font-medium active:bg-fondo';
+
 export function Resumen({
   registro,
   recienGuardado,
@@ -42,7 +46,6 @@ export function Resumen({
   onMarcarHecho: () => void;
   onBorrar: () => void;
 }) {
-  const color = COLOR_TIPO[registro.tipo];
   const [copiado, setCopiado] = useState(false);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
   const plazo =
@@ -61,84 +64,82 @@ export function Resumen({
 
   return (
     <Pantalla>
-      <Cabecera titulo={NOMBRE_TIPO[registro.tipo]} color={color} onVolver={onVolver} />
+      <Cabecera
+        titulo={NOMBRE_TIPO[registro.tipo]}
+        subtitulo={registro.modo ? NOMBRE_MODO[registro.modo] : undefined}
+        onVolver={onVolver}
+      />
       <Cuerpo>
         {recienGuardado && (
-          <div className={`flex flex-col items-center gap-1 rounded-3xl ${TEMA[color].suave} p-6`}>
-            <span className="text-7xl" aria-hidden>
-              ✅
-            </span>
-            <p className={`text-3xl font-extrabold ${TEMA[color].texto}`}>Guardado</p>
+          <div className="flex items-center gap-3 rounded-xl bg-marca-claro px-4 py-4 text-marca-oscuro">
+            <Icono nombre="ok" className="h-8 w-8 shrink-0 text-marca" />
+            <p className="text-xl font-semibold">Registro guardado</p>
           </div>
         )}
 
-        <dl className="flex flex-col gap-3 rounded-3xl border-2 border-slate-200 bg-white p-5 text-xl">
-          {registro.modo && <Fila etiqueta="Tipo" valor={NOMBRE_MODO[registro.modo]} />}
+        <dl className="divide-y divide-linea rounded-xl border border-linea bg-white">
           <Fila etiqueta="Fecha" valor={fechaBonita(registro.fecha)} />
-          {registro.crotales.map((c, i) => (
-            <Fila key={c + i} etiqueta={i === 0 ? 'Crotal' : ''} valor={c} mono />
-          ))}
+          <Fila
+            etiqueta={registro.crotales.length > 1 ? 'Crotales' : 'Crotal'}
+            valor={registro.crotales.join('\n')}
+            mono
+          />
           {Object.entries(registro.datos).map(([k, v]) => (
             <Fila key={k} etiqueta={k} valor={v} mono={/^ES\d/.test(v)} />
           ))}
         </dl>
 
         {!registro.hechoEnRemoWeb && (
-          <p className="rounded-2xl border-2 border-sky-200 bg-sky-50 p-4 text-lg font-semibold text-sky-900">
-            👉 {siguientePaso(registro)}
+          <Aviso tipo={plazo !== null && plazo <= 2 ? 'error' : 'info'}>
+            {siguientePaso(registro)}
             {plazo !== null && (
-              <span className={`mt-2 block text-xl ${plazo <= 2 ? 'text-rose-700' : ''}`}>
-                {plazo > 0 ? `Te quedan ${plazo} días.` : plazo === 0 ? '¡Hoy es el último día!' : '¡Fuera de plazo!'}
-              </span>
+              <strong className="mt-1 block">
+                {plazo > 0 ? `Quedan ${plazo} días.` : plazo === 0 ? 'Hoy es el último día.' : 'Fuera de plazo.'}
+              </strong>
             )}
-          </p>
+          </Aviso>
         )}
 
-        <button
-          type="button"
-          onClick={copiar}
-          className="h-16 rounded-2xl border-[3px] border-slate-400 bg-white text-xl font-bold active:bg-slate-100"
-        >
-          {copiado ? '✓ Copiado' : '📋 Copiar datos'}
-        </button>
-
-        {registro.hechoEnRemoWeb ? (
-          <p className="text-center text-xl font-bold text-emerald-700">✓ Ya pasado a RemoWeb</p>
-        ) : (
-          <button
-            type="button"
-            onClick={onMarcarHecho}
-            className="h-16 rounded-2xl bg-emerald-700 text-xl font-bold text-white active:opacity-80"
-          >
-            ✓ Ya lo he pasado a RemoWeb
+        <div className="flex flex-col gap-3">
+          {registro.hechoEnRemoWeb ? (
+            <p className="flex items-center justify-center gap-2 py-2 text-lg font-medium text-marca">
+              <Icono nombre="ok" /> Comunicado en RemoWeb
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={onMarcarHecho}
+              className="h-14 rounded-lg bg-marca text-lg font-semibold text-white active:bg-marca-oscuro"
+            >
+              Marcar como comunicado en RemoWeb
+            </button>
+          )}
+          <button type="button" onClick={copiar} className={BOTON_SECUNDARIO}>
+            <Icono nombre={copiado ? 'ok' : 'copiar'} className="h-5 w-5" />
+            {copiado ? 'Datos copiados' : 'Copiar datos'}
           </button>
-        )}
-
-        <button
-          type="button"
-          onClick={onVolver}
-          className="h-18 rounded-2xl bg-slate-800 text-2xl font-extrabold text-white active:opacity-80"
-        >
-          Volver al inicio
-        </button>
+          <button type="button" onClick={onVolver} className={BOTON_SECUNDARIO}>
+            Volver al inicio
+          </button>
+        </div>
 
         {confirmarBorrar ? (
-          <div className="flex flex-col gap-2 rounded-2xl border-2 border-rose-300 bg-rose-50 p-4">
-            <p className="text-lg font-bold text-rose-800">¿Seguro que quieres borrar este registro?</p>
-            <div className="grid grid-cols-2 gap-3">
+          <div className="flex flex-col gap-3 rounded-xl border border-alerta/40 bg-white p-4">
+            <p className="text-base font-medium">¿Borrar este registro? No se puede deshacer.</p>
+            <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
                 onClick={onBorrar}
-                className="h-14 rounded-xl bg-rose-700 text-lg font-bold text-white"
+                className="h-12 rounded-lg bg-alerta text-base font-semibold text-white"
               >
-                Sí, borrar
+                Borrar
               </button>
               <button
                 type="button"
                 onClick={() => setConfirmarBorrar(false)}
-                className="h-14 rounded-xl border-2 border-slate-300 bg-white text-lg font-bold"
+                className="h-12 rounded-lg border border-linea bg-white text-base font-medium"
               >
-                No
+                Cancelar
               </button>
             </div>
           </div>
@@ -146,7 +147,7 @@ export function Resumen({
           <button
             type="button"
             onClick={() => setConfirmarBorrar(true)}
-            className="self-center p-2 text-lg font-semibold text-rose-700 underline"
+            className="self-center p-2 text-base font-medium text-alerta"
           >
             Borrar registro
           </button>
@@ -158,9 +159,9 @@ export function Resumen({
 
 function Fila({ etiqueta, valor, mono }: { etiqueta: string; valor: string; mono?: boolean }) {
   return (
-    <div className="flex flex-col">
-      {etiqueta && <dt className="text-base font-semibold text-slate-500">{etiqueta}</dt>}
-      <dd className={`font-bold break-all ${mono ? 'font-mono' : ''}`}>{valor}</dd>
+    <div className="flex flex-col gap-0.5 px-4 py-3">
+      <dt className="text-sm text-gris">{etiqueta}</dt>
+      <dd className={`text-lg font-medium break-all whitespace-pre-line ${mono ? 'font-mono' : ''}`}>{valor}</dd>
     </div>
   );
 }
