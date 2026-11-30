@@ -30,6 +30,8 @@ export function Inicio({
   onMenu,
   onVerRegistro,
   onAjustes,
+  pendientes: totalPendientes,
+  onAvisos,
   onDictar,
   onSincronizar,
 }: {
@@ -38,10 +40,13 @@ export function Inicio({
   onMenu: (m: MenuSuperior) => void;
   onVerRegistro: (id: string) => void;
   onAjustes: () => void;
+  pendientes: number;
+  onAvisos: () => void;
   onDictar: () => void;
   onSincronizar: () => void;
 }) {
   const [verHechos, setVerHechos] = useState(false);
+  const [menuAbierto, setMenuAbierto] = useState(false);
   const pendientes = registros.filter((r) => !r.hechoEnRemoWeb);
   const hechos = registros.filter((r) => r.hechoEnRemoWeb);
 
@@ -54,32 +59,66 @@ export function Inicio({
             <Marca />
             <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Lite</span>
           </div>
+          <button
+            type="button"
+            onClick={onAvisos}
+            aria-label={totalPendientes ? `${totalPendientes} cosas pendientes` : 'Nada pendiente'}
+            className={`relative ml-1 flex h-12 w-12 items-center justify-center rounded-xl border ${
+              totalPendientes ? 'border-amarillo bg-amarillo text-tinta shadow-sm' : 'border-linea text-gris'
+            } active:opacity-80`}
+          >
+            <Icono nombre="urgencia" className="h-7 w-7" />
+            {totalPendientes > 0 && (
+              <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-alerta px-1 text-xs font-bold text-white">
+                {totalPendientes > 99 ? '99+' : totalPendientes}
+              </span>
+            )}
+          </button>
         </div>
         <button
           type="button"
-          onClick={onAjustes}
-          aria-label="Ajustes"
-          className="flex h-12 w-12 items-center justify-center rounded-xl border border-linea text-marca active:bg-marca-claro"
+          onClick={() => setMenuAbierto((v) => !v)}
+          aria-label="Menú"
+          aria-expanded={menuAbierto}
+          className={`flex h-12 w-12 items-center justify-center rounded-xl border ${
+            menuAbierto ? 'border-marca bg-marca text-amarillo' : 'border-linea text-marca active:bg-marca-claro'
+          }`}
         >
-          <Icono nombre="ajustes" />
+          <Icono nombre={menuAbierto ? 'cerrar' : 'menu'} className="h-7 w-7" />
         </button>
       </header>
 
-      <nav aria-label="Menú" className="sticky top-[73px] z-10 grid grid-cols-4 gap-1 border-b border-linea bg-white px-2 py-2">
-        {MENU.map((m) => (
-          <button
-            key={m.id}
-            type="button"
-            onClick={() => onMenu(m.id)}
-            className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-center active:bg-marca-claro"
+      {menuAbierto && (
+        <div className="fixed inset-0 z-20" onClick={() => setMenuAbierto(false)}>
+          <div className="absolute inset-0 bg-black/30" />
+          <nav
+            aria-label="Menú"
+            onClick={(e) => e.stopPropagation()}
+            className="absolute top-[76px] right-2 w-[min(20rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-linea bg-white shadow-xl"
           >
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-marca text-amarillo">
-              <Icono nombre={m.icono} className="h-6 w-6" />
-            </span>
-            <span className="text-[0.7rem] leading-tight font-semibold text-tinta">{m.texto}</span>
-          </button>
-        ))}
-      </nav>
+            <ul className="divide-y divide-linea">
+              {[...MENU, { id: 'AJUSTES' as const, texto: 'Ajustes', icono: 'ajustes' as NombreIcono }].map((m) => (
+                <li key={m.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuAbierto(false);
+                      if (m.id === 'AJUSTES') onAjustes();
+                      else onMenu(m.id);
+                    }}
+                    className="flex w-full items-center gap-4 px-4 py-3 text-left active:bg-marca-claro"
+                  >
+                    <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marca text-amarillo">
+                      <Icono nombre={m.icono} className="h-6 w-6" />
+                    </span>
+                    <span className="text-lg font-semibold text-tinta">{m.texto}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        </div>
+      )}
 
       <main className="flex flex-col gap-8 px-4 pt-6 pb-32">
         <section className="grid grid-cols-2 gap-3">

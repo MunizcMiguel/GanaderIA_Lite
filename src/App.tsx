@@ -7,7 +7,10 @@ import { Desaparicion } from './pantallas/Desaparicion';
 import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
 import { cargarGestion, guardarGestion, type GestionCrotales } from './crotales';
+import { calcularAvisos } from './avisos';
 import { Agendas } from './pantallas/Agendas';
+import { Avisos } from './pantallas/Avisos';
+import { ContactarRemoweb } from './pantallas/ContactarRemoweb';
 import { Compra } from './pantallas/Compra';
 import { Crotales } from './pantallas/Crotales';
 import { ElegirModo } from './pantallas/ElegirModo';
@@ -52,6 +55,8 @@ type Vista =
   | { tipo: 'RECIENTES' }
   | { tipo: 'CROTALES' }
   | { tipo: 'AGENDAS' }
+  | { tipo: 'AVISOS' }
+  | { tipo: 'CONTACTO' }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number; desde?: 'ALTAS' | 'BAJAS' }
   | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean; desdeLibro?: boolean };
@@ -101,6 +106,7 @@ export default function App() {
   }, [vista]);
 
   const irInicio = () => setVista({ tipo: 'INICIO' });
+  const avisos = useMemo(() => calcularAvisos(registros, gestion, libres.length), [registros, gestion, libres]);
 
   const guardar = (nuevo: NuevoRegistro) => {
     const registro: Registro = {
@@ -211,6 +217,26 @@ export default function App() {
             onVolver={irInicio}
           />
         );
+      case 'AVISOS':
+        return (
+          <Avisos
+            avisos={avisos}
+            onAbrir={(a) =>
+              a.destino.tipo === 'CROTALES'
+                ? setVista({ tipo: 'CROTALES' })
+                : setVista({ tipo: 'RESUMEN', id: a.destino.id, recien: false })
+            }
+            onVolver={irInicio}
+          />
+        );
+      case 'CONTACTO':
+        return (
+          <ContactarRemoweb
+            telefonoOca={ajustes.telefonoOca ?? ''}
+            onTelefonoOca={(t) => setAjustes((a) => ({ ...a, telefonoOca: t }))}
+            onVolver={() => setVista({ tipo: 'AJUSTES' })}
+          />
+        );
       case 'CROTALES':
         return (
           <Crotales
@@ -240,6 +266,7 @@ export default function App() {
         return (
           <Ajustes
             ajustes={ajustes}
+            onContactar={() => setVista({ tipo: 'CONTACTO' })}
             onVolver={irInicio}
             onGuardar={(a) => {
               setAjustes(a);
@@ -344,6 +371,8 @@ export default function App() {
             onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
             onAjustes={() => setVista({ tipo: 'AJUSTES' })}
             onMenu={(m) => setVista({ tipo: m })}
+            pendientes={avisos.length}
+            onAvisos={() => setVista({ tipo: 'AVISOS' })}
             onDictar={() => setDictando(true)}
             onSincronizar={() => setVista({ tipo: 'SINCRONIZAR' })}
           />

@@ -25,6 +25,8 @@ export interface Ajustes {
   /** Primeros dígitos del crotal (ES + 8 cifras) para escribir solo los últimos 4. */
   prefijoCrotal: string;
   ultimaRaza: string;
+  /** Teléfono de la Oficina Comarcal Agraria (OCA) para llamar desde «Contactar RemoWeb». */
+  telefonoOca?: string;
 }
 
 const CLAVE_REGISTROS = 'ganaderia-lite:registros';

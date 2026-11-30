@@ -23,7 +23,7 @@ También: `npm install` y luego `npm run dev` dentro de esta carpeta (puerto 518
 En **Nacimiento**, el botón **Gemelos** permite meter dos terneros (cada uno con su crotal libre y su sexo) de la
 misma madre.
 
-### Menú superior
+### Menú (botón ☰ arriba a la derecha)
 
 | Botón | Qué tiene |
 | --- | --- |
@@ -31,6 +31,11 @@ misma madre.
 | **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
 | **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») |
 | **Agendas** | Compradores, mercados y transportes: ver, añadir a mano y borrar |
+| **Ajustes** | Concejo, inicio de crotales y **Contactar RemoWeb**: llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
+
+Junto al logo, el botón **⚠** muestra con un círculo rojo cuántas cosas hay pendientes (trámites sin comunicar o
+fuera de plazo, ventas en marcha, crotales perdidos sin duplicado, pocos crotales libres). Al tocarlo, la lista con lo
+más urgente primero.
 
 Los campos de **Desaparición** son los del trámite oficial de RemoWeb
 *"Comunicación de animales desaparecidos"* (manual RemoWeb Asturias, apdo. 5.2.1.4.7):
