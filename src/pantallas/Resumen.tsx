@@ -4,6 +4,7 @@ import { Icono } from '../iconos';
 import type { Registro } from '../storage';
 import { Aviso, Cabecera, Cuerpo, Pantalla } from '../ui';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
+import { SeguimientoVenta } from './SeguimientoVenta';
 import { NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 /** Qué hay que hacer después en RemoWeb / Agroficina. */
@@ -39,13 +40,18 @@ export function Resumen({
   onVolver,
   onMarcarHecho,
   onBorrar,
+  onAvanzarVenta,
+  onRetrocederVenta,
 }: {
   registro: Registro;
   recienGuardado: boolean;
   onVolver: () => void;
   onMarcarHecho: () => void;
   onBorrar: () => void;
+  onAvanzarVenta: () => void;
+  onRetrocederVenta: () => void;
 }) {
+  const esVenta = registro.tipo === 'VENTA';
   const [copiado, setCopiado] = useState(false);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
   const plazo =
@@ -89,7 +95,11 @@ export function Resumen({
           ))}
         </dl>
 
-        {!registro.hechoEnRemoWeb && (
+        {esVenta && (
+          <SeguimientoVenta registro={registro} onAvanzar={onAvanzarVenta} onRetroceder={onRetrocederVenta} />
+        )}
+
+        {!registro.hechoEnRemoWeb && !esVenta && (
           <Aviso tipo={plazo !== null && plazo <= 2 ? 'error' : 'info'}>
             {siguientePaso(registro)}
             {plazo !== null && (
@@ -101,7 +111,7 @@ export function Resumen({
         )}
 
         <div className="flex flex-col gap-3">
-          {registro.hechoEnRemoWeb ? (
+          {esVenta ? null : registro.hechoEnRemoWeb ? (
             <p className="flex items-center justify-center gap-2 py-2 text-lg font-medium text-marca">
               <Icono nombre="ok" /> Comunicado en RemoWeb
             </p>
@@ -119,7 +129,7 @@ export function Resumen({
             {copiado ? 'Datos copiados' : 'Copiar datos'}
           </button>
           <button type="button" onClick={onVolver} className={BOTON_SECUNDARIO}>
-            Volver al inicio
+            Volver
           </button>
         </div>
 

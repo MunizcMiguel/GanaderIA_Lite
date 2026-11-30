@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { Icono, type NombreIcono } from '../iconos';
 import { Cabecera, Cuerpo, Pantalla } from '../ui';
 
@@ -8,12 +9,15 @@ export function ElegirModo<T extends string>({
   opciones,
   onElegir,
   onVolver,
+  children,
 }: {
   titulo: string;
   pregunta: string;
   opciones: { valor: T; texto: string; detalle: string; icono: NombreIcono }[];
   onElegir: (v: T) => void;
   onVolver: () => void;
+  /** Contenido extra bajo las opciones (p. ej. las ventas en marcha). */
+  children?: ReactNode;
 }) {
   return (
     <Pantalla>
@@ -37,6 +41,7 @@ export function ElegirModo<T extends string>({
             </button>
           ))}
         </div>
+        {children}
       </Cuerpo>
     </Pantalla>
   );

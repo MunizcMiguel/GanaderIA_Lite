@@ -3,6 +3,7 @@ import { PLAZO_NOTIFICAR_DIAS } from '../datos';
 import { Icono, Logo, Marca } from '../iconos';
 import type { Registro, TipoRegistro } from '../storage';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
+import { estadoDe, infoEstado } from '../ventas';
 import { ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 const BOTONES: TipoRegistro[] = ['NACIMIENTO', 'VENTA', 'MATADERO', 'DESAPARICION'];
@@ -144,6 +145,13 @@ function Fila({ r, onClick }: { r: Registro; onClick: () => void }) {
             {fechaBonita(r.fecha)}
           </span>
         </span>
+        {r.tipo === 'VENTA' && !r.hechoEnRemoWeb && (
+          <span
+            className={`h-3.5 w-3.5 shrink-0 rounded-full ${infoEstado(estadoDe(r)).punto}`}
+            title={infoEstado(estadoDe(r)).etiqueta}
+            aria-label={infoEstado(estadoDe(r)).etiqueta}
+          />
+        )}
         {conPlazo && (
           <span
             className={`shrink-0 text-right text-sm font-semibold ${urgente ? 'text-alerta' : 'text-gris'}`}

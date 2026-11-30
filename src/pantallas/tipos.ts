@@ -9,4 +9,7 @@ export interface PropsFlujo {
   onVolver: () => void;
   /** Datos entendidos por voz para rellenar el formulario. */
   inicial?: Interpretacion;
+  /** Todos los registros (para mostrar las ventas en marcha). */
+  registros?: Registro[];
+  onVerRegistro?: (id: string) => void;
 }

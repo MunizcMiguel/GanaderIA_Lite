@@ -20,7 +20,8 @@ import {
   type Registro,
   type TipoRegistro,
 } from './storage';
-import { nuevoId, prefijoDe } from './util';
+import { hoyIso, nuevoId, prefijoDe } from './util';
+import { avanzarVenta, retrocederVenta } from './ventas';
 import type { Interpretacion } from './voz';
 
 type Vista =
@@ -28,7 +29,7 @@ type Vista =
   | { tipo: 'AJUSTES' }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number }
-  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean };
+  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean };
 
 export default function App() {
   const [vista, setVista] = useState<Vista>({ tipo: 'INICIO' });
@@ -54,7 +55,16 @@ export default function App() {
   const irInicio = () => setVista({ tipo: 'INICIO' });
 
   const guardar = (nuevo: NuevoRegistro) => {
-    const registro: Registro = { ...nuevo, id: nuevoId(), creado: new Date().toISOString(), hechoEnRemoWeb: false };
+    const registro: Registro = {
+      ...nuevo,
+      id: nuevoId(),
+      creado: new Date().toISOString(),
+      hechoEnRemoWeb: false,
+      // Una venta empieza con la guía enviada y en trámite.
+      ...(nuevo.tipo === 'VENTA'
+        ? { estadoVenta: 'GUIA_TRAMITE' as const, pasos: [{ estado: 'GUIA_TRAMITE' as const, fecha: hoyIso() }] }
+        : {}),
+    };
     setRegistros((rs) => [registro, ...rs]);
     setAjustes((a) => ({
       ...a,
@@ -92,13 +102,23 @@ export default function App() {
             concejo={ajustes.concejo}
             censo={censo}
             onCenso={setCenso}
-            onMarcarTodos={() => setRegistros((rs) => rs.map((x) => ({ ...x, hechoEnRemoWeb: true })))}
+            // Las ventas siguen su propio trámite (guía → envío → baja), no se marcan de golpe.
+            onMarcarTodos={() =>
+              setRegistros((rs) => rs.map((x) => (x.tipo === 'VENTA' ? x : { ...x, hechoEnRemoWeb: true })))
+            }
             onVolver={irInicio}
           />
         );
       case 'FLUJO': {
         // `key` fuerza un formulario nuevo cada vez que llega un dictado distinto.
-        const props = { ajustes, onGuardar: guardar, onVolver: irInicio, inicial: vista.inicial };
+        const props = {
+          ajustes,
+          onGuardar: guardar,
+          onVolver: irInicio,
+          inicial: vista.inicial,
+          registros,
+          onVerRegistro: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
+        };
         const k = vista.clave;
         if (vista.flujo === 'NACIMIENTO') return <Nacimiento key={k} {...props} />;
         if (vista.flujo === 'VENTA') return <Venta key={k} {...props} />;
@@ -112,7 +132,11 @@ export default function App() {
           <Resumen
             registro={r}
             recienGuardado={vista.recien}
-            onVolver={irInicio}
+            onVolver={
+              vista.desdeVentas ? () => setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() }) : irInicio
+            }
+            onAvanzarVenta={() => setRegistros((rs) => rs.map((x) => (x.id === r.id ? avanzarVenta(x) : x)))}
+            onRetrocederVenta={() => setRegistros((rs) => rs.map((x) => (x.id === r.id ? retrocederVenta(x) : x)))}
             onMarcarHecho={() =>
               setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
             }

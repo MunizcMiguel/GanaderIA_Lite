@@ -15,6 +15,7 @@ import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
 import { ElegirModo } from './ElegirModo';
 import { SelectorMercado } from './SelectorMercado';
+import { VentasEnMarcha } from './VentasEnMarcha';
 import type { PropsFlujo } from './tipos';
 
 type Modo = 'MERCADO' | 'PARTICULAR';
@@ -33,7 +34,9 @@ export function Venta(props: PropsFlujo) {
           { valor: 'MERCADO', texto: 'Mercado', detalle: 'Pola de Siero u otro mercado', icono: 'mercado' },
           { valor: 'PARTICULAR', texto: 'Particular', detalle: 'A otra ganadería', icono: 'particular' },
         ]}
-      />
+      >
+        <VentasEnMarcha registros={props.registros ?? []} onVer={(id) => props.onVerRegistro?.(id)} />
+      </ElegirModo>
     );
   }
   return <FormularioVenta {...props} modo={modo} onVolver={() => setModo(null)} />;

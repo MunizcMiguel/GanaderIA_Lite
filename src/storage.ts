@@ -10,7 +10,13 @@ export interface Registro {
   datos: Record<string, string>;
   creado: string; // ISO
   hechoEnRemoWeb: boolean;
+  /** Solo ventas: en qué punto está el trámite con el Principado. */
+  estadoVenta?: EstadoVenta;
+  /** Solo ventas: cuándo se pasó por cada estado. */
+  pasos?: { estado: EstadoVenta; fecha: string }[];
 }
+
+export type EstadoVenta = 'GUIA_TRAMITE' | 'GUIA_APROBADA' | 'ENVIADA' | 'BAJA_CONFIRMADA';
 
 export interface Ajustes {
   concejo: string;
