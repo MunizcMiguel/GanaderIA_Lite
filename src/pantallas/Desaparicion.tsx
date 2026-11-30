@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { CONCEJOS_ASTURIAS } from '../datos';
-import { BotonGuardar, Cabecera, Campo, CampoCrotal, CampoFecha, Cuerpo, Opciones, Pantalla, Selector, Texto } from '../ui';
+import { BotonGuardar, Cabecera, Campo, CampoFecha, Cuerpo, Opciones, Pantalla, Selector, Texto } from '../ui';
 import { useCenso } from '../censo';
-import { completarCrotal, crotalValido, hoyIso } from '../util';
+import { activos, resolverCrotal } from '../ganaderia';
+import { crotalValido, hoyIso } from '../util';
+import { CampoAnimal } from './CamposCrotal';
 import type { PropsFlujo } from './tipos';
 
 /**
@@ -18,16 +20,18 @@ const LUGARES = ['En la explotación', 'En el pasto / monte', 'Otro sitio'] as c
 type Lugar = (typeof LUGARES)[number];
 
 export function Desaparicion({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo) {
-  const [crotal, setCrotal] = useState(inicial?.crotales[0] ?? '');
+  const { animales } = useCenso();
+  const [crotal, setCrotal] = useState(() =>
+    resolverCrotal(inicial?.crotales[0] ?? '', activos(animales).map((a) => a.crotal)),
+  );
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
-  const censo = useCenso();
   const [concejo, setConcejo] = useState(inicial?.concejo ?? ajustes.concejo);
   const [lugarTipo, setLugarTipo] = useState<Lugar | ''>(inicial?.lugarTipo ?? (inicial?.lugarTexto ? 'Otro sitio' : ''));
   const [lugarTexto, setLugarTexto] = useState(inicial?.lugarTexto ?? '');
   const [denuncia, setDenuncia] = useState<'SI' | 'NO' | ''>(inicial?.denuncia ?? '');
   const [numDenuncia, setNumDenuncia] = useState(inicial?.numDenuncia ?? '');
 
-  const crotalCompleto = completarCrotal(crotal, ajustes.prefijoCrotal, censo);
+  const crotalCompleto = crotal;
   const lugar = [lugarTipo === 'Otro sitio' ? '' : lugarTipo, lugarTexto.trim()].filter(Boolean).join(' · ');
 
   const falta = !crotalValido(crotalCompleto)
@@ -46,7 +50,7 @@ export function Desaparicion({ ajustes, onGuardar, onVolver, inicial }: PropsFlu
     <Pantalla>
       <Cabecera titulo="Desaparición" onVolver={onVolver} />
       <Cuerpo>
-        <CampoCrotal titulo="Crotal" valor={crotal} onCambio={setCrotal} prefijo={ajustes.prefijoCrotal} />
+        <CampoAnimal titulo="Animal" valor={crotal} onCambio={setCrotal} />
         <CampoFecha titulo="¿Cuándo desapareció?" valor={fecha} onCambio={setFecha} />
 
         <Campo titulo="Concejo">

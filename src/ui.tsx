@@ -1,7 +1,6 @@
 import { useState, type ReactNode } from 'react';
-import { useCenso } from './censo';
 import { Icono } from './iconos';
-import { completarCrotal, crotalValido, hoyIso } from './util';
+import { hoyIso } from './util';
 
 const CAJA_ENTRADA =
   'h-14 w-full rounded-lg border border-linea bg-white px-4 text-xl text-tinta outline-none focus:border-marca focus:ring-2 focus:ring-marca/25';
@@ -211,93 +210,6 @@ export function CampoFecha({
         />
       )}
     </Campo>
-  );
-}
-
-/** Crotal: se puede escribir completo o solo las últimas cifras (si hay prefijo guardado). */
-export function CampoCrotal({
-  titulo,
-  valor,
-  onCambio,
-  prefijo,
-  ayuda,
-  comprobarCenso = true,
-}: {
-  titulo: string;
-  valor: string;
-  onCambio: (v: string) => void;
-  prefijo: string;
-  ayuda?: string;
-  /** Avisar si el crotal no figura en el censo de RemoWeb cargado (no aplica a terneros recién nacidos). */
-  comprobarCenso?: boolean;
-}) {
-  const censo = useCenso();
-  const completo = completarCrotal(valor, prefijo, censo);
-  const ok = crotalValido(completo);
-  const enCenso = censo.includes(completo);
-  return (
-    <Campo
-      titulo={titulo}
-      ayuda={
-        ayuda ?? (prefijo || censo.length ? 'Basta con las últimas 4 cifras.' : 'Escribe las 12 cifras, sin «ES».')
-      }
-    >
-      <Texto valor={valor} onCambio={(v) => onCambio(v.replace(/[^\d]/g, ''))} placeholder="Ej. 4521" numerico />
-      {valor && (
-        <p className={`flex flex-wrap items-center gap-x-2 font-mono text-lg ${ok ? 'text-marca' : 'text-gris'}`}>
-          {ok && <Icono nombre="ok" className="h-5 w-5" />}
-          {completo}
-          {ok && comprobarCenso && censo.length > 0 && (
-            <span className={`font-sans text-sm ${enCenso ? 'text-gris' : 'text-alerta'}`}>
-              {enCenso ? '· en tu censo' : '· no figura en tu censo'}
-            </span>
-          )}
-        </p>
-      )}
-    </Campo>
-  );
-}
-
-/** Varios crotales (para ventas y matadero). */
-export function CampoVariosCrotales({
-  valores,
-  onCambio,
-  prefijo,
-}: {
-  valores: string[];
-  onCambio: (v: string[]) => void;
-  prefijo: string;
-}) {
-  return (
-    <section className="flex flex-col gap-4">
-      {valores.map((v, i) => (
-        <div key={i} className="flex flex-col gap-1">
-          <CampoCrotal
-            titulo={valores.length > 1 ? `Crotal ${i + 1}` : 'Crotal'}
-            valor={v}
-            prefijo={prefijo}
-            ayuda={i > 0 ? '' : undefined}
-            onCambio={(nv) => onCambio(valores.map((x, j) => (j === i ? nv : x)))}
-          />
-          {valores.length > 1 && (
-            <button
-              type="button"
-              onClick={() => onCambio(valores.filter((_, j) => j !== i))}
-              className="self-start py-1 text-sm font-medium text-gris underline"
-            >
-              Quitar
-            </button>
-          )}
-        </div>
-      ))}
-      <button
-        type="button"
-        onClick={() => onCambio([...valores, ''])}
-        className="h-12 rounded-lg border border-dashed border-marca text-base font-medium text-marca active:bg-marca-claro"
-      >
-        + Añadir otro animal
-      </button>
-    </section>
   );
 }
 

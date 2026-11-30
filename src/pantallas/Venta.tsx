@@ -9,13 +9,14 @@ import {
   Cabecera,
   Campo,
   CampoFecha,
-  CampoVariosCrotales,
   Cuerpo,
   Pantalla,
   Texto,
 } from '../ui';
 import { limpiarTransporte, transporteGuardado, transporteVacio, type DatosTransporte } from '../transportes';
-import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
+import { activos, resolverCrotal } from '../ganaderia';
+import { crotalValido, diasEntre, hoyIso } from '../util';
+import { CampoVariosAnimales } from './CamposCrotal';
 import { BuscarAgenda } from './BuscarAgenda';
 import { CampoTransporte, sirentraMal, TRANSPORTE_VACIO } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
@@ -93,7 +94,6 @@ function CasillaAgenda({
 }
 
 function FormularioVenta({
-  ajustes,
   onGuardar,
   onGuardarContacto,
   onGuardarTransporte,
@@ -107,7 +107,13 @@ function FormularioVenta({
   const ceaGuardadoDe = (nombre: string) =>
     agenda.find((c) => c.tipo === 'MERCADO' && c.nombre === nombre)?.cea ?? '';
 
-  const [crotales, setCrotales] = useState<string[]>(inicial?.crotales.length ? inicial.crotales : ['']);
+  const { animales } = useCenso();
+  // Las cifras dictadas se buscan entre los animales activos de la ganadería.
+  const [crotales, setCrotales] = useState<string[]>(() =>
+    inicial?.crotales.length
+      ? inicial.crotales.map((c) => resolverCrotal(c, activos(animales).map((a) => a.crotal)))
+      : [''],
+  );
   const [mercado, setMercadoEstado] = useState<string>(inicial?.mercado ?? MERCADOS[0].nombre);
   const [ceaMercado, setCeaMercado] = useState(() => ceaGuardadoDe(inicial?.mercado ?? MERCADOS[0].nombre));
   const [nombreComprador, setNombreComprador] = useState(contactoVoz?.nombre ?? '');
@@ -117,7 +123,6 @@ function FormularioVenta({
   const [transporte, setTransporte] = useState<DatosTransporte>(TRANSPORTE_VACIO);
   const [guardarTransporte, setGuardarTransporte] = useState(true);
   const [verAgenda, setVerAgenda] = useState(false);
-  const censo = useCenso();
 
   // Al cambiar de mercado, se rellena su CEA si ya está en la agenda.
   const setMercado = (nombre: string) => {
@@ -126,7 +131,7 @@ function FormularioVenta({
   };
 
   const enAgenda = buscarContactos(agenda, modo);
-  const completos = crotales.map((c) => completarCrotal(c, ajustes.prefijoCrotal, censo));
+  const completos = crotales;
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
   const destinoNorm = normalizarCea(destino);
   const destinoValido = ceaValido(destinoNorm);
@@ -210,7 +215,7 @@ function FormularioVenta({
     <Pantalla>
       <Cabecera titulo={modo === 'MERCADO' ? 'Venta · Mercado' : 'Venta · Particular'} onVolver={onVolver} />
       <Cuerpo>
-        <CampoVariosCrotales valores={crotales} onCambio={setCrotales} prefijo={ajustes.prefijoCrotal} />
+        <CampoVariosAnimales valores={crotales} onCambio={setCrotales} />
 
         {modo === 'MERCADO' ? (
           <>

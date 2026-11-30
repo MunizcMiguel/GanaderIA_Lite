@@ -84,6 +84,9 @@ export function Ajustes({
   onBorrarTransporte,
   onGuardar,
   onVolver,
+  totalAnimales,
+  totalLibres,
+  onVerGanaderia,
 }: {
   ajustes: TAjustes;
   agenda: Contacto[];
@@ -92,6 +95,9 @@ export function Ajustes({
   onBorrarTransporte: (id: string) => void;
   onGuardar: (a: TAjustes) => void;
   onVolver: () => void;
+  totalAnimales: number;
+  totalLibres: number;
+  onVerGanaderia: () => void;
 }) {
   const [concejo, setConcejo] = useState(ajustes.concejo);
   const [prefijo, setPrefijo] = useState(ajustes.prefijoCrotal);
@@ -100,6 +106,21 @@ export function Ajustes({
     <Pantalla>
       <Cabecera titulo="Ajustes" onVolver={onVolver} />
       <Cuerpo>
+        <button
+          type="button"
+          onClick={onVerGanaderia}
+          className="flex items-center gap-4 rounded-2xl bg-marca px-5 py-4 text-left text-amarillo shadow-md active:bg-marca-oscuro"
+        >
+          <Icono nombre="nacimiento" className="h-10 w-10 shrink-0" />
+          <span className="flex flex-1 flex-col">
+            <span className="text-xl font-bold">Mi ganadería</span>
+            <span className="text-sm text-white/80">
+              {totalAnimales} animales · {totalLibres} crotales sin asignar
+            </span>
+          </span>
+          <Icono nombre="derecha" className="h-6 w-6 shrink-0" />
+        </button>
+
         <Campo titulo="Concejo de la ganadería" ayuda="Se pone solo en las desapariciones.">
           <Selector valor={concejo} onCambio={setConcejo} opciones={CONCEJOS_ASTURIAS} vacio="Sin elegir" />
         </Campo>

@@ -6,14 +6,15 @@ import {
   Cabecera,
   Campo,
   CampoFecha,
-  CampoVariosCrotales,
   Cuerpo,
   Opciones,
   Pantalla,
   Texto,
 } from '../ui';
 import { useCenso } from '../censo';
-import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
+import { activos, resolverCrotal } from '../ganaderia';
+import { crotalValido, diasEntre, hoyIso } from '../util';
+import { CampoVariosAnimales } from './CamposCrotal';
 import { ElegirModo } from './ElegirModo';
 import type { PropsFlujo } from './tipos';
 
@@ -39,14 +40,19 @@ export function Matadero(props: PropsFlujo) {
   return <FormularioMatadero {...props} modo={modo} onVolver={() => setModo(null)} />;
 }
 
-function FormularioMatadero({ ajustes, onGuardar, onVolver, modo, inicial }: PropsFlujo & { modo: Modo }) {
-  const [crotales, setCrotales] = useState<string[]>(inicial?.crotales.length ? inicial.crotales : ['']);
+function FormularioMatadero({ onGuardar, onVolver, modo, inicial }: PropsFlujo & { modo: Modo }) {
+  const { animales } = useCenso();
+  // Las cifras dictadas se buscan entre los animales activos de la ganadería.
+  const [crotales, setCrotales] = useState<string[]>(() =>
+    inicial?.crotales.length
+      ? inicial.crotales.map((c) => resolverCrotal(c, activos(animales).map((a) => a.crotal)))
+      : [''],
+  );
   const [matadero, setMatadero] = useState<string>(modo === 'ASTURIAS' ? (inicial?.matadero ?? MATADEROS_ASTURIAS[0]) : 'OTRO');
   const [otro, setOtro] = useState('');
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
-  const censo = useCenso();
 
-  const completos = crotales.map((c) => completarCrotal(c, ajustes.prefijoCrotal, censo));
+  const completos = crotales;
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
   const nombre = matadero === 'OTRO' ? otro.trim() : matadero;
   const maxDias = modo === 'ASTURIAS' ? MAX_DIAS_GUIA_ASTURIAS : MAX_DIAS_GUIA_FUERA;
@@ -62,7 +68,7 @@ function FormularioMatadero({ ajustes, onGuardar, onVolver, modo, inicial }: Pro
         onVolver={onVolver}
       />
       <Cuerpo>
-        <CampoVariosCrotales valores={crotales} onCambio={setCrotales} prefijo={ajustes.prefijoCrotal} />
+        <CampoVariosAnimales valores={crotales} onCambio={setCrotales} />
 
         <Campo titulo="Matadero" ayuda={modo === 'FUERA' ? 'Nombre o código del matadero.' : undefined}>
           {modo === 'ASTURIAS' && (

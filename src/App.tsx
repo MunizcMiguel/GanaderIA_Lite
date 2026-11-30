@@ -7,6 +7,7 @@ import { Desaparicion } from './pantallas/Desaparicion';
 import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
 import { Matadero } from './pantallas/Matadero';
+import { MiGanaderia } from './pantallas/MiGanaderia';
 import { Nacimiento } from './pantallas/Nacimiento';
 import { PreguntaVenta } from './pantallas/PreguntaVenta';
 import { Resumen } from './pantallas/Resumen';
@@ -22,13 +23,23 @@ import {
   type Registro,
   type TipoRegistro,
 } from './storage';
+import {
+  cargarCrotalesLibres,
+  censoVacio,
+  efectoAlBorrar,
+  efectoAlGuardar,
+  efectoVentaConfirmada,
+  guardarCrotalesLibres,
+  type EstadoGanaderia,
+} from './ganaderia';
 import { hoyIso, nuevoId, prefijoDe } from './util';
-import { avanzarVenta, retrocederVenta } from './ventas';
+import { avanzarVenta, estadoDe, retrocederVenta } from './ventas';
 import type { Interpretacion } from './voz';
 
 type Vista =
   | { tipo: 'INICIO' }
   | { tipo: 'AJUSTES' }
+  | { tipo: 'GANADERIA' }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number }
   | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean };
@@ -41,7 +52,15 @@ export default function App() {
   const [censo, setCenso] = useState<Censo | null>(cargarCenso);
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transporte[]>(cargarTransportes);
-  const crotalesCenso = useMemo(() => censo?.animales.map((a) => a.crotal) ?? [], [censo]);
+  const [libres, setLibres] = useState<string[]>(cargarCrotalesLibres);
+  const datosGanaderia = useMemo(() => ({ animales: censo?.animales ?? [], libres }), [censo, libres]);
+
+  /** Aplica un cambio a la ganadería (animales + crotales libres) a partir del estado actual. */
+  const cambiarGanaderia = (f: (g: EstadoGanaderia) => EstadoGanaderia) => {
+    const g = f({ censo: censo ?? censoVacio(), libres });
+    setCenso(g.censo);
+    setLibres(g.libres);
+  };
 
   useEffect(() => {
     guardarRegistros(registros);
@@ -52,6 +71,9 @@ export default function App() {
   useEffect(() => {
     guardarCenso(censo);
   }, [censo]);
+  useEffect(() => {
+    guardarCrotalesLibres(libres);
+  }, [libres]);
   useEffect(() => {
     guardarAgenda(agenda);
   }, [agenda]);
@@ -76,6 +98,7 @@ export default function App() {
         : {}),
     };
     setRegistros((rs) => [registro, ...rs]);
+    cambiarGanaderia((g) => efectoAlGuardar(g, registro));
     setAjustes((a) => ({
       ...a,
       prefijoCrotal: a.prefijoCrotal || prefijoDe(nuevo.crotales[0] ?? ''),
@@ -94,6 +117,8 @@ export default function App() {
 
   const pantalla = (() => {
     switch (vista.tipo) {
+      case 'GANADERIA':
+        return <MiGanaderia onVolver={() => setVista({ tipo: 'AJUSTES' })} />;
       case 'AJUSTES':
         return (
           <Ajustes
@@ -102,6 +127,9 @@ export default function App() {
             onBorrarContacto={(id) => setAgenda((a) => a.filter((c) => c.id !== id))}
             transportes={transportes}
             onBorrarTransporte={(id) => setTransportes((l) => l.filter((t) => t.id !== id))}
+            totalAnimales={datosGanaderia.animales.filter((a) => a.estado !== 'BAJA').length}
+            totalLibres={libres.length}
+            onVerGanaderia={() => setVista({ tipo: 'GANADERIA' })}
             onVolver={irInicio}
             onGuardar={(a) => {
               setAjustes(a);
@@ -115,7 +143,20 @@ export default function App() {
             registros={registros}
             concejo={ajustes.concejo}
             censo={censo}
-            onCenso={setCenso}
+            // El censo de RemoWeb sustituye a la ganadería, pero se conservan los nombres puestos en la app.
+            onCenso={(c) =>
+              setCenso(
+                c && censo
+                  ? {
+                      ...c,
+                      animales: c.animales.map((a) => {
+                        const antes = censo.animales.find((x) => x.crotal === a.crotal);
+                        return { ...a, nombre: antes?.nombre, madre: a.madre ?? antes?.madre, estado: 'ACTIVO' as const };
+                      }),
+                    }
+                  : c,
+              )
+            }
             // Las ventas siguen su propio trámite (guía → envío → baja), no se marcan de golpe.
             onMarcarTodos={() =>
               setRegistros((rs) => rs.map((x) => (x.tipo === 'VENTA' ? x : { ...x, hechoEnRemoWeb: true })))
@@ -153,13 +194,22 @@ export default function App() {
             onVolver={
               vista.desdeVentas ? () => setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() }) : irInicio
             }
-            onAvanzarVenta={() => setRegistros((rs) => rs.map((x) => (x.id === r.id ? avanzarVenta(x) : x)))}
-            onRetrocederVenta={() => setRegistros((rs) => rs.map((x) => (x.id === r.id ? retrocederVenta(x) : x)))}
+            onAvanzarVenta={() => {
+              const nueva = avanzarVenta(r);
+              setRegistros((rs) => rs.map((x) => (x.id === r.id ? nueva : x)));
+              // Baja confirmada por el Principado: los animales salen de la ganadería.
+              if (estadoDe(nueva) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, true));
+            }}
+            onRetrocederVenta={() => {
+              if (estadoDe(r) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, false));
+              setRegistros((rs) => rs.map((x) => (x.id === r.id ? retrocederVenta(x) : x)));
+            }}
             onMarcarHecho={() =>
               setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
             }
             onBorrar={() => {
               setRegistros((rs) => rs.filter((x) => x.id !== r.id));
+              cambiarGanaderia((g) => efectoAlBorrar(g, r));
               irInicio();
             }}
           />
@@ -180,7 +230,7 @@ export default function App() {
   })();
 
   return (
-    <CensoContext.Provider value={crotalesCenso}>
+    <CensoContext.Provider value={datosGanaderia}>
       {pantalla}
       {vista.tipo === 'RESUMEN' && vista.preguntarVenta && (
         <PreguntaVenta

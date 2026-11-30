@@ -1,22 +1,33 @@
 import { useState } from 'react';
 import { RAZAS } from '../datos';
-import { BotonGuardar, Cabecera, Campo, CampoCalendario, CampoCrotal, Cuerpo, Opciones, Pantalla } from '../ui';
 import { useCenso } from '../censo';
-import { completarCrotal, crotalValido, hoyIso, prefijoDe } from '../util';
+import { activos, resolverCrotal } from '../ganaderia';
+import { BotonGuardar, Cabecera, Campo, CampoCalendario, Cuerpo, Opciones, Pantalla } from '../ui';
+import { crotalValido, hoyIso } from '../util';
+import { CampoAnimal, CampoCrotalLibre } from './CamposCrotal';
 import type { PropsFlujo } from './tipos';
 
 export function Nacimiento({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo) {
-  const [sexo, setSexo] = useState<'HEMBRA' | 'MACHO' | ''>(inicial?.sexo ?? '');
-  const [crotal, setCrotal] = useState(inicial?.crotales[0] ?? '');
-  const [madre, setMadre] = useState(inicial?.madre ?? '');
-  const [raza, setRaza] = useState(inicial?.raza ?? (ajustes.ultimaRaza || ''));
-  const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
-  const censo = useCenso();
+  const { animales, libres } = useCenso();
+  const hembras = activos(animales).filter((a) => a.sexo !== 'Macho');
+  const razaDe = (crotal: string) => animales.find((a) => a.crotal === crotal)?.raza;
 
-  const crotalCompleto = completarCrotal(crotal, ajustes.prefijoCrotal, censo);
-  // Si aún no hay prefijo guardado, la madre usa el del ternero recién escrito.
-  const prefijoMadre = ajustes.prefijoCrotal || prefijoDe(crotalCompleto);
-  const madreCompleta = completarCrotal(madre, prefijoMadre, censo);
+  const [sexo, setSexo] = useState<'HEMBRA' | 'MACHO' | ''>(inicial?.sexo ?? '');
+  // Lo dictado se busca entre los crotales libres (ternero) y entre las hembras de la ganadería (madre).
+  const [crotal, setCrotal] = useState(() => resolverCrotal(inicial?.crotales[0] ?? '', libres));
+  const [madre, setMadreEstado] = useState(() => resolverCrotal(inicial?.madre ?? '', hembras.map((a) => a.crotal)));
+  const [raza, setRaza] = useState(inicial?.raza ?? razaDe(madre) ?? (ajustes.ultimaRaza || ''));
+  const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
+
+  // Al elegir la madre, si aún no hay raza puesta a mano, se propone la suya.
+  const setMadre = (v: string) => {
+    setMadreEstado(v);
+    const r = razaDe(v);
+    if (r && !inicial?.raza) setRaza(r);
+  };
+
+  const crotalCompleto = crotal;
+  const madreCompleta = madre;
 
   const falta = !sexo
     ? 'macho o hembra'
@@ -42,8 +53,8 @@ export function Nacimiento({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo
             ]}
           />
         </Campo>
-        <CampoCrotal titulo="Crotal del ternero" comprobarCenso={false} valor={crotal} onCambio={setCrotal} prefijo={ajustes.prefijoCrotal} />
-        <CampoCrotal titulo="Crotal de la madre" valor={madre} onCambio={setMadre} prefijo={prefijoMadre} />
+        <CampoCrotalLibre titulo="Crotal del ternero" valor={crotal} onCambio={setCrotal} />
+        <CampoAnimal titulo="Madre" valor={madre} onCambio={setMadre} soloHembras />
         <Campo titulo="Raza">
           <Opciones
             valor={raza}

@@ -60,6 +60,19 @@ formato del manual de RemoWeb), **matrícula** y **nº de bastidor**. Con «Guar
 agenda; los 3 últimos usados aparecen como botones para elegirlos de un toque y el resto en «Ver todos». Se gestionan en
 ⚙️ Ajustes → Transportes. Van en el paquete para RemoWeb (SIRENTRA y matrícula).
 
+## Mi ganadería y crotales
+
+La app lleva un **registro de todos los animales** (⚙️ Ajustes → Mi ganadería). Viene con **100 animales de
+ejemplo** y **30 crotales sin asignar** (ES030041205401 … 5430) para probarla; se sustituyen cargando el censo de
+RemoWeb en «Sincronizar».
+
+- **Salidas (venta, matadero, desaparición):** se escriben solo las **4 últimas cifras** y se busca la vaca en el
+  registro. Si hay una sola, se elige sola; si hay varias que acaban igual, se elige de la lista. La madre de un
+  nacimiento se busca igual (solo hembras).
+- **Nacimiento:** el crotal del ternero se elige entre los **crotales sin asignar** (el siguiente libre sale primero).
+- Al guardar, el registro se actualiza solo: el ternero entra y su crotal deja de estar libre; matadero y desaparición
+  dan de baja; la venta da de baja cuando el Principado confirma la baja. Borrar un registro lo deshace.
+
 ## Para escribir menos
 
 - **Crotal**: tras guardar el primer crotal completo (12 cifras), la app recuerda el inicio y

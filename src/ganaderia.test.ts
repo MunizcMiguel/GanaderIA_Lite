@@ -1,0 +1,59 @@
+import { describe, expect, it } from 'vitest';
+import {
+  activos,
+  buscarLibres,
+  buscarPorCifras,
+  crotalesLibresEjemplo,
+  efectoAlBorrar,
+  efectoAlGuardar,
+  efectoVentaConfirmada,
+  ganaderiaEjemplo,
+  resolverCrotal,
+} from './ganaderia';
+
+describe('registro de la ganadería', () => {
+  const censo = ganaderiaEjemplo();
+  const libres = crotalesLibresEjemplo();
+
+  it('el ejemplo tiene unos 100 animales con crotales válidos y sin repetir', () => {
+    expect(censo.animales.length).toBeGreaterThanOrEqual(100);
+    expect(censo.animales.every((a) => /^ES\d{12}$/.test(a.crotal))).toBe(true);
+    expect(new Set(censo.animales.map((a) => a.crotal)).size).toBe(censo.animales.length);
+    expect(libres).toHaveLength(30);
+    expect(libres[0]).toBe('ES030041205401');
+  });
+
+  it('busca por las 4 últimas cifras y distingue los repetidos', () => {
+    const vaca = censo.animales[5];
+    expect(buscarPorCifras(censo.animales, vaca.crotal.slice(-4)).map((a) => a.crotal)).toContain(vaca.crotal);
+    // El ejemplo incluye dos vacas que acaban igual.
+    const repetida = censo.animales[1].crotal.slice(-4);
+    expect(buscarPorCifras(censo.animales, repetida)).toHaveLength(2);
+    expect(resolverCrotal(repetida, censo.animales.map((a) => a.crotal))).toBe(repetida);
+    expect(resolverCrotal(vaca.crotal.slice(-4), censo.animales.map((a) => a.crotal))).toBe(vaca.crotal);
+    expect(buscarLibres(libres, '5412')).toEqual(['ES030041205412']);
+  });
+
+  it('nacimiento: el ternero entra y su crotal deja de estar libre; al borrar se deshace', () => {
+    const g = { censo, libres };
+    const r = { tipo: 'NACIMIENTO', fecha: '2026-11-30', crotales: ['ES030041205401'], datos: { Sexo: 'Hembra', Raza: 'Frisona', Madre: censo.animales[3].crotal } };
+    const tras = efectoAlGuardar(g, r);
+    expect(tras.libres).not.toContain('ES030041205401');
+    expect(tras.censo.animales[0]).toMatchObject({ crotal: 'ES030041205401', sexo: 'Hembra', estado: 'ACTIVO' });
+    const deshecho = efectoAlBorrar(tras, { ...r, hechoEnRemoWeb: false });
+    expect(deshecho.libres).toContain('ES030041205401');
+    expect(deshecho.censo.animales.find((a) => a.crotal === 'ES030041205401')).toBeUndefined();
+  });
+
+  it('matadero y venta confirmada dan de baja; ya no aparecen al buscar', () => {
+    const vaca = censo.animales[7];
+    const g = efectoAlGuardar({ censo, libres }, { tipo: 'MATADERO', fecha: '2026-11-30', crotales: [vaca.crotal], datos: {} });
+    expect(activos(g.censo.animales).some((a) => a.crotal === vaca.crotal)).toBe(false);
+    expect(buscarPorCifras(g.censo.animales, vaca.crotal.slice(-4)).some((a) => a.crotal === vaca.crotal)).toBe(false);
+
+    const otra = censo.animales[8];
+    const vendida = efectoVentaConfirmada({ censo, libres }, [otra.crotal], true);
+    expect(vendida.censo.animales.find((a) => a.crotal === otra.crotal)).toMatchObject({ estado: 'BAJA', motivoBaja: 'Vendido' });
+    expect(efectoVentaConfirmada(vendida, [otra.crotal], false).censo.animales.find((a) => a.crotal === otra.crotal)?.estado).toBe('ACTIVO');
+  });
+});

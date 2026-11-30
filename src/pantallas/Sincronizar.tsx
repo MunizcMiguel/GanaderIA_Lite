@@ -201,8 +201,8 @@ export function Sincronizar({
             ]}
           />
           <p className="text-sm text-gris">
-            Con el censo cargado basta decir o escribir las últimas cifras del crotal, y la app avisa si un animal no
-            figura en tu explotación.
+            El censo de RemoWeb sustituye a los animales de «Mi ganadería» (se conservan los nombres). Así las últimas 4
+            cifras del crotal encuentran siempre a la vaca correcta.
           </p>
           <input
             ref={entrada}
@@ -220,7 +220,7 @@ export function Sincronizar({
           {error && <p className="text-base text-alerta">{error}</p>}
           {censo && (
             <button type="button" onClick={() => onCenso(null)} className="self-start text-base font-medium text-gris">
-              Quitar censo
+              Vaciar mi ganadería
             </button>
           )}
         </section>

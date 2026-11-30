@@ -1,11 +1,17 @@
 import { createContext, useContext } from 'react';
+import { ganaderiaEjemplo } from './ganaderia';
 
-/** Animal del censo descargado de RemoWeb (Consulta de censo → Exportar). */
+/** Animal de la ganadería (del ejemplo, de los nacimientos registrados o del censo exportado de RemoWeb). */
 export interface AnimalCenso {
   crotal: string;
+  nombre?: string;
   sexo?: string;
   raza?: string;
   nacimiento?: string;
+  madre?: string;
+  /** BAJA: vendido (baja confirmada), al matadero o desaparecido. */
+  estado?: 'ACTIVO' | 'BAJA';
+  motivoBaja?: string;
 }
 
 export interface Censo {
@@ -16,26 +22,31 @@ export interface Censo {
 
 const CLAVE = 'ganaderia-lite:censo';
 
+/** Si todavía no hay registro, se empieza con una ganadería de ejemplo de 100 animales. */
 export function cargarCenso(): Censo | null {
   try {
     const crudo = localStorage.getItem(CLAVE);
-    return crudo ? (JSON.parse(crudo) as Censo) : null;
+    return crudo ? (JSON.parse(crudo) as Censo | null) : ganaderiaEjemplo();
   } catch {
-    return null;
+    return ganaderiaEjemplo();
   }
 }
 
 export function guardarCenso(c: Censo | null) {
   try {
-    if (c) localStorage.setItem(CLAVE, JSON.stringify(c));
-    else localStorage.removeItem(CLAVE);
+    // null se guarda tal cual: así «Quitar» no vuelve a cargar el ejemplo.
+    localStorage.setItem(CLAVE, JSON.stringify(c));
   } catch {
     // Sin almacenamiento: el censo solo dura esta sesión.
   }
 }
 
-/** Lista de crotales del censo cargado (vacía si no hay censo). */
-export const CensoContext = createContext<string[]>([]);
+/** Animales de la ganadería y crotales sin asignar, disponibles en todos los formularios. */
+export interface DatosGanaderia {
+  animales: AnimalCenso[];
+  libres: string[];
+}
+export const CensoContext = createContext<DatosGanaderia>({ animales: [], libres: [] });
 export const useCenso = () => useContext(CensoContext);
 
 /** La celda contiene solo un crotal (ES + 12 cifras, con o sin espacios). Así no se confunde con títulos. */
