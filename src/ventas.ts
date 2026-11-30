@@ -21,7 +21,7 @@ export interface InfoEstado {
 export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'GUIA_TRAMITE',
-    corto: 'En espera',
+    corto: 'Guía en espera',
     bloque: 'Guía enviada (no aprobada)',
     etiqueta: 'Guía enviada a RemoWeb (en espera)',
     espera: 'Esperando a que RemoWeb apruebe la guía',
@@ -38,7 +38,7 @@ export const ESTADOS_VENTA: InfoEstado[] = [
   },
   {
     id: 'ENVIADA',
-    corto: 'Ya salió',
+    corto: 'Animal ya salió',
     bloque: 'Animales enviados',
     etiqueta: 'Animal ya salió de la ganadería',
     espera: 'Esperando a que la Consejería tramite la baja',

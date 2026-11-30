@@ -92,10 +92,11 @@ En la venta a mercado no se pide.
 
 ## Ventas en curso
 
-Bajo Mercado / Particular, las ventas se agrupan en **4 bloques**, uno por estado, y cada una es una **vaca sobre un círculo** del color de su estado:
+Bajo Mercado / Particular, cada venta en curso es **una fila**: vaca (o 2 vacas superpuestas si la guía lleva
+varias) en el color de su estado, operación y destino, crotal o «N vacas», transportista si lo hay, estado del trámite y,
+si toca, el botón del siguiente paso. Al tocar la fila se abre su ficha completa. Colores:
 🔴 **Guía enviada a RemoWeb (en espera)** · 🟠 **Guía aprobada en RemoWeb (puede moverse el animal)** ·
-🟢 **Animal ya salió de la ganadería** · verde oscuro **Baja tramitada en RemoWeb**. Debajo, las 4 últimas cifras del
-crotal y 5 letras del comprador o mercado (POLAS, PEPIN, TORRE…).
+🟢 **Animal ya salió de la ganadería** · verde oscuro **Baja tramitada en RemoWeb**.
 
 El ganadero solo hace dos cosas: con la guía aprobada, **«Confirmar salida»** (el animal fue recogido por el
 transporte), y con la baja tramitada, **«Archivar trámite»**, que la pasa a **Históricos**. Los otros dos pasos los da
