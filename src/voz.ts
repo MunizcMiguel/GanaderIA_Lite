@@ -1,4 +1,5 @@
-import { CONCEJOS_ASTURIAS, MATADEROS_ASTURIAS, MERCADOS } from './datos';
+import { CONCEJOS_ASTURIAS, MERCADOS } from './datos';
+import { MATADEROS_BASE } from './mataderos';
 import type { TipoRegistro } from './storage';
 import { hoyIso } from './util';
 
@@ -186,9 +187,11 @@ export function interpretar(textoOriginal: string): Interpretacion {
     case 'MATADERO':
       if (hay(t, /fuera|otra comunidad|leon|galicia|lugo|cantabria|castilla|pais vasco|madrid|burgos|zamora/)) {
         r.modo = 'FUERA';
-      } else if (hay(t, /asturias|norena|central|aqui/)) {
+      } else if (hay(t, /asturias|norena|central|gijon|laviana|aqui/)) {
         r.modo = 'ASTURIAS';
-        if (hay(t, /norena|central/)) r.matadero = MATADEROS_ASTURIAS[0];
+        const m = MATADEROS_BASE.find((x) => t.includes(normalizar(x.localidad)) || t.includes(normalizar(x.nombre)));
+        if (m) r.matadero = m.nombre;
+        else if (hay(t, /central/)) r.matadero = MATADEROS_BASE[0].nombre;
       }
       break;
     case 'DESAPARICION': {

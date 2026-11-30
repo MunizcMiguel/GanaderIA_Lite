@@ -91,6 +91,15 @@ verde oscuro (baja confirmada). Debajo, las 4 últimas cifras del crotal y 5 let
 (POLAS, PEPIN, TORRE…). Al tocarla: pasar al estado siguiente, volver al anterior, ver la ficha o **borrar la guía**.
 La app arranca con 3 ventas de ejemplo, una en cada estado.
 
+## Mataderos
+
+En **Bajas → Matadero**, «Elegir matadero» abre una ventana con los mataderos en una **matriz de 3 columnas**: arriba los
+**más usados** y, después, los **más cercanos** a la ganadería (ubicación guardada en ⚙️ Ajustes o con el botón de la
+ventana). Cada uno se muestra con el **nombre de su ciudad** o con su **logo** si se le puso. Hay **buscador** por nombre
+o ciudad, botón **Mapa** y **+ Añadir** (nombre, localidad, provincia, CEA, ubicación y logo), que se guarda en el móvil.
+De base vienen los mataderos de vacuno localizados en Asturias: Matadero Central de Asturias (Noreña), Matadero de
+Gijón y Cárnicas José Tomás (Pola de Laviana); el resto se añaden con «+ Añadir».
+
 ## Mi ganadería y crotales
 
 La app lleva un **registro de todos los animales** (⚙️ Ajustes → Mi ganadería). Viene con **100 animales de

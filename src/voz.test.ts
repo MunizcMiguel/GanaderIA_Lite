@@ -50,7 +50,7 @@ describe('interpretar dictado', () => {
     const a = interpretar('Llevo la 4521 al matadero de Noreña');
     expect(a.tipo).toBe('MATADERO');
     expect(a.modo).toBe('ASTURIAS');
-    expect(a.matadero).toBe('Matadero Central de Asturias (Noreña)');
+    expect(a.matadero).toBe('Matadero Central de Asturias');
     const f = interpretar('mando la 4521 a un matadero de León pasado mañana');
     expect(f.modo).toBe('FUERA');
     expect(f.fecha).toBe(hoyIso(2));

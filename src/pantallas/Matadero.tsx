@@ -1,15 +1,13 @@
 import { useState } from 'react';
-import { MATADEROS_ASTURIAS, MAX_DIAS_GUIA_ASTURIAS, MAX_DIAS_GUIA_FUERA } from '../datos';
+import { MAX_DIAS_GUIA_ASTURIAS, MAX_DIAS_GUIA_FUERA } from '../datos';
+import type { MataderoInfo } from '../mataderos';
 import {
   Aviso,
   BotonGuardar,
   Cabecera,
-  Campo,
   CampoFecha,
   Cuerpo,
-  Opciones,
   Pantalla,
-  Texto,
 } from '../ui';
 import { useCenso } from '../censo';
 import { activos, resolverCrotal } from '../ganaderia';
@@ -17,6 +15,7 @@ import { crotalValido, diasEntre, hoyIso } from '../util';
 import { CampoVariosAnimales } from './CamposCrotal';
 import { useTransporte } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
+import { enModo, SelectorMatadero, todosLosMataderos } from './SelectorMatadero';
 import type { PropsFlujo } from './tipos';
 
 type Modo = 'ASTURIAS' | 'FUERA';
@@ -56,13 +55,15 @@ function FormularioMatadero({
       ? inicial.crotales.map((c) => resolverCrotal(c, activos(animales).map((a) => a.crotal)))
       : [''],
   );
-  const [matadero, setMatadero] = useState<string>(modo === 'ASTURIAS' ? (inicial?.matadero ?? MATADEROS_ASTURIAS[0]) : 'OTRO');
-  const [otro, setOtro] = useState('');
+  // Si se dictó el matadero, viene ya elegido.
+  const [matadero, setMatadero] = useState<MataderoInfo | null>(
+    () => todosLosMataderos().find((m) => m.nombre === inicial?.matadero && enModo(m, modo)) ?? null,
+  );
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
 
   const completos = crotales;
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
-  const nombre = matadero === 'OTRO' ? otro.trim() : matadero;
+  const nombre = matadero?.nombre ?? '';
   const maxDias = modo === 'ASTURIAS' ? MAX_DIAS_GUIA_ASTURIAS : MAX_DIAS_GUIA_FUERA;
   const dias = diasEntre(hoyIso(), fecha);
   const fechaOk = dias >= 0 && dias <= maxDias;
@@ -89,22 +90,7 @@ function FormularioMatadero({
       <Cuerpo>
         <CampoVariosAnimales valores={crotales} onCambio={setCrotales} />
 
-        <Campo titulo="Matadero" ayuda={modo === 'FUERA' ? 'Nombre o código del matadero.' : undefined}>
-          {modo === 'ASTURIAS' && (
-            <Opciones
-              columnas={1}
-              valor={matadero}
-              onCambio={setMatadero}
-              opciones={[
-                ...MATADEROS_ASTURIAS.map((m) => ({ valor: m as string, texto: m })),
-                { valor: 'OTRO', texto: 'Otro matadero' },
-              ]}
-            />
-          )}
-          {matadero === 'OTRO' && (
-            <Texto valor={otro} onCambio={setOtro} placeholder={modo === 'FUERA' ? 'Ej: Matadero de León' : 'Nombre'} />
-          )}
-        </Campo>
+        <SelectorMatadero modo={modo} valor={matadero} onCambio={setMatadero} />
 
         {salida.vista}
 
@@ -118,7 +104,12 @@ function FormularioMatadero({
         habilitado={!falta}
         falta={falta}
         onGuardar={() =>
-          onGuardar({ tipo: 'MATADERO', modo, fecha, crotales: completos, datos: { Matadero: nombre, ...salida.confirmar() } })
+          onGuardar({ tipo: 'MATADERO', modo, fecha, crotales: completos, datos: {
+              Matadero: nombre,
+              ...(matadero?.cea ? { 'CEA matadero': matadero.cea } : {}),
+              ...salida.confirmar(),
+            },
+          })
         }
       />
     </Pantalla>

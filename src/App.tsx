@@ -8,6 +8,7 @@ import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
 import { cargarGestion, guardarGestion, type GestionCrotales } from './crotales';
 import { calcularAvisos } from './avisos';
+import { registrarUsoMatadero } from './mataderos';
 import { Agendas } from './pantallas/Agendas';
 import { Avisos } from './pantallas/Avisos';
 import { ContactarRemoweb } from './pantallas/ContactarRemoweb';
@@ -121,6 +122,8 @@ export default function App() {
     };
     setRegistros((rs) => [registro, ...rs]);
     cambiarGanaderia((g) => efectoAlGuardar(g, registro));
+    // Los mataderos más usados salen arriba la próxima vez.
+    if (nuevo.tipo === 'MATADERO') registrarUsoMatadero(nuevo.datos.Matadero ?? '');
     setAjustes((a) => ({
       ...a,
       prefijoCrotal: a.prefijoCrotal || prefijoDe(nuevo.crotales[0] ?? ''),

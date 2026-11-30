@@ -66,7 +66,6 @@ export function buscarMercados(texto: string): MercadoGanado[] {
   );
 }
 
-export const MATADEROS_ASTURIAS = ['Matadero Central de Asturias (Noreña)'] as const;
 
 /** Plazos de la normativa (ver app principal: reglasNormativas / manual RemoWeb). */
 export const PLAZO_NOTIFICAR_DIAS = 7;
