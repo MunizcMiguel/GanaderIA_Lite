@@ -73,12 +73,14 @@ Al vender a un particular (nombre + CEA) o en un mercado (con su CEA), la casill
 lo recuerda. La próxima vez basta con **«Buscar en la agenda»**; el CEA de un mercado guardado se rellena solo al
 elegirlo, y por voz se reconoce el nombre («vendo la 3901 a Casa Pepín»). La agenda se revisa y se borra en ⚙️ Ajustes.
 
-## Transportes (agenda aparte)
+## Transportistas (agenda aparte)
 
-En las ventas y el matadero hay una sección **Transporte (opcional)**: nombre, **código SIRENTRA** (ATES + 11 cifras,
-formato del manual de RemoWeb), **matrícula** y **nº de bastidor**. Con «Guardar este transporte» queda en su propia
-agenda; los 3 últimos usados aparecen como botones para elegirlos de un toque y el resto en «Ver todos». Se gestionan en
-⚙️ Ajustes → Transportes. Van en el paquete para RemoWeb (SIRENTRA y matrícula).
+En las ventas y el matadero, **Transporte (opcional)** → «Elegir transportista» abre la agenda de transportistas en
+una **matriz de 3 columnas**: cada uno con un **logo de tipo de camión de ganado** (rígido, tráiler, 2 pisos, furgoneta,
+todoterreno o tractor con remolque, cada uno de un color) y su nombre debajo. Al tocar uno salen **sus camiones**
+(matrícula, descripción, bastidor) para elegir el que va a venir. Con **+ Añadir** se dan de alta transportistas
+(nombre, SIRENTRA, teléfono, logo y primer camión) y, dentro de cada uno, **+ Añadir camión**. También se gestionan en
+el menú ☰ → Agendas → Transportes. La app trae 3 transportistas de ejemplo y pasa la agenda antigua al nuevo formato.
 
 En la **venta a particular** y en el **matadero** se pide además el **código de movimiento**, que es obligatorio.
 En la venta a mercado no se pide.

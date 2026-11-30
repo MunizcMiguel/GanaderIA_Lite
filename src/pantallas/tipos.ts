@@ -1,6 +1,6 @@
 import type { Ajustes, Registro } from '../storage';
 import type { Contacto } from '../agenda';
-import type { DatosTransporte, Transporte } from '../transportes';
+import type { Transportista } from '../transportes';
 import type { Interpretacion } from '../voz';
 import type { AccionesVenta } from './VentasEnMarcha';
 
@@ -18,9 +18,9 @@ export interface PropsFlujo {
   /** Compradores y mercados guardados. */
   agenda?: Contacto[];
   onGuardarContacto?: (c: Omit<Contacto, 'id' | 'usado'>) => void;
-  /** Transportes guardados (agenda aparte). */
-  transportes?: Transporte[];
-  onGuardarTransporte?: (t: DatosTransporte) => void;
+  /** Agenda de transportistas (con sus camiones). */
+  transportes?: Transportista[];
+  onCambiarTransportistas?: (l: Transportista[]) => void;
   /** Pasar de estado, deshacer, ver o borrar una venta desde la lista de ventas en marcha. */
   accionesVenta?: AccionesVenta;
 }

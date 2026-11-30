@@ -83,7 +83,7 @@ function BotonAgenda({ total, onClick }: { total: number; onClick: () => void })
 function FormularioVenta({
   onGuardar,
   onGuardarContacto,
-  onGuardarTransporte,
+  onCambiarTransportistas,
   transportes = [],
   onVolver,
   modo,
@@ -142,7 +142,7 @@ function FormularioVenta({
   const puedeGuardarContacto = !yaGuardado && (modo === 'PARTICULAR' ? destinoValido : ceaValido(ceaMercadoNorm));
 
   // A mercado el transporte es opcional; a particular se pide además el código de movimiento (obligatorio).
-  const salida = useTransporte({ guardados: transportes, onGuardarTransporte, pedirMovimiento: modo === 'PARTICULAR' });
+  const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: modo === 'PARTICULAR' });
 
   const falta = !todosValidos
     ? 'crotal'

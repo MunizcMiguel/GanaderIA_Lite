@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
-import { cargarTransportes, guardarTransporte, guardarTransportes, type Transporte } from './transportes';
+import { cargarTransportistas, guardarTransportistas, type Transportista } from './transportes';
 import { CensoContext, cargarCenso, guardarCenso, type Censo } from './censo';
 import { Ajustes } from './pantallas/Ajustes';
 import { Desaparicion } from './pantallas/Desaparicion';
@@ -69,7 +69,7 @@ export default function App() {
   const [ajustes, setAjustes] = useState<TAjustes>(cargarAjustes);
   const [censo, setCenso] = useState<Censo | null>(cargarCenso);
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
-  const [transportes, setTransportes] = useState<Transporte[]>(cargarTransportes);
+  const [transportes, setTransportes] = useState<Transportista[]>(cargarTransportistas);
   const [libres, setLibres] = useState<string[]>(cargarCrotalesLibres);
   const [gestion, setGestion] = useState<GestionCrotales>(cargarGestion);
   const datosGanaderia = useMemo(() => ({ animales: censo?.animales ?? [], libres }), [censo, libres]);
@@ -100,7 +100,7 @@ export default function App() {
     guardarAgenda(agenda);
   }, [agenda]);
   useEffect(() => {
-    guardarTransportes(transportes);
+    guardarTransportistas(transportes);
   }, [transportes]);
   useEffect(() => {
     window.scrollTo(0, 0);
@@ -260,8 +260,7 @@ export default function App() {
             transportes={transportes}
             onGuardarContacto={(c) => setAgenda((a) => guardarContacto(a, c))}
             onBorrarContacto={(id) => setAgenda((a) => a.filter((c) => c.id !== id))}
-            onGuardarTransporte={(t) => setTransportes((l) => guardarTransporte(l, t))}
-            onBorrarTransporte={(id) => setTransportes((l) => l.filter((t) => t.id !== id))}
+            onCambiarTransportistas={setTransportes}
             onVolver={irInicio}
           />
         );
@@ -315,7 +314,7 @@ export default function App() {
           registros,
           agenda,
           transportes,
-          onGuardarTransporte: (t: Parameters<typeof guardarTransporte>[1]) => setTransportes((l) => guardarTransporte(l, t)),
+          onCambiarTransportistas: setTransportes,
           onGuardarContacto: (c: Omit<Contacto, 'id' | 'usado'>) => setAgenda((a) => guardarContacto(a, c)),
           onVerRegistro: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
           accionesVenta: {

@@ -1,17 +1,10 @@
 import { useState } from 'react';
 import { buscarContactos, ceaValido, normalizarCea, type Contacto } from '../agenda';
 import { Icono, type NombreIcono } from '../iconos';
-import {
-  buscarTransportes,
-  detalleTransporte,
-  sirentraValido,
-  transporteVacio,
-  type DatosTransporte,
-  type Transporte,
-} from '../transportes';
+import type { Transportista } from '../transportes';
 import { Cabecera, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
 import { normalizar } from '../voz';
-import { TRANSPORTE_VACIO } from './CampoTransporte';
+import { PanelTransportistas } from './CampoTransporte';
 
 type Pestana = 'PARTICULAR' | 'MERCADO' | 'TRANSPORTES';
 
@@ -126,52 +119,20 @@ function NuevoContacto({ tipo, onGuardar }: { tipo: Contacto['tipo']; onGuardar:
   );
 }
 
-function NuevoTransporte({ onGuardar }: { onGuardar: (t: DatosTransporte) => void }) {
-  const [t, setT] = useState<DatosTransporte>(TRANSPORTE_VACIO);
-  const cambiar = (campo: keyof DatosTransporte, v: string) => setT({ ...t, [campo]: v });
-  const sirentraMal = t.sirentra.trim() !== '' && !sirentraValido(t.sirentra);
-  return (
-    <section className="flex flex-col gap-3 rounded-xl border border-linea p-4">
-      <h2 className="text-lg font-bold">Añadir transporte</h2>
-      <Texto valor={t.nombre} onCambio={(v) => cambiar('nombre', v)} placeholder="Nombre (ej. Transportes Ramón)" />
-      <Texto valor={t.sirentra} onCambio={(v) => cambiar('sirentra', v.toUpperCase())} placeholder="SIRENTRA: ATES03330000026" />
-      {sirentraMal && <p className="text-sm text-alerta">El SIRENTRA es «ATES» seguido de 11 cifras.</p>}
-      <div className="grid grid-cols-2 gap-2">
-        <Texto valor={t.matricula} onCambio={(v) => cambiar('matricula', v.toUpperCase())} placeholder="Matrícula" />
-        <Texto valor={t.bastidor} onCambio={(v) => cambiar('bastidor', v.toUpperCase())} placeholder="Nº bastidor" />
-      </div>
-      <button
-        type="button"
-        className={BOTON}
-        disabled={transporteVacio(t) || sirentraMal}
-        onClick={() => {
-          onGuardar(t);
-          setT(TRANSPORTE_VACIO);
-        }}
-      >
-        <Icono nombre="altas" className="h-6 w-6" />
-        Añadir
-      </button>
-    </section>
-  );
-}
-
 /** Agendas: compradores, mercados y transportes guardados. */
 export function Agendas({
   agenda,
   transportes,
   onGuardarContacto,
   onBorrarContacto,
-  onGuardarTransporte,
-  onBorrarTransporte,
+  onCambiarTransportistas,
   onVolver,
 }: {
   agenda: Contacto[];
-  transportes: Transporte[];
+  transportes: Transportista[];
   onGuardarContacto: (c: Omit<Contacto, 'id' | 'usado'>) => void;
   onBorrarContacto: (id: string) => void;
-  onGuardarTransporte: (t: DatosTransporte) => void;
-  onBorrarTransporte: (id: string) => void;
+  onCambiarTransportistas: (l: Transportista[]) => void;
   onVolver: () => void;
 }) {
   const [pestana, setPestana] = useState<Pestana>('PARTICULAR');
@@ -195,15 +156,9 @@ export function Agendas({
         />
 
         {pestana === 'TRANSPORTES' ? (
-          <>
-            <Lista
-              elementos={buscarTransportes(transportes).map((t) => ({ id: t.id, nombre: t.nombre, detalle: detalleTransporte(t) }))}
-              icono="matadero"
-              vacia="Aún no hay transportes. Se guardan al hacer una venta o salida a matadero, o añádelos aquí."
-              onBorrar={onBorrarTransporte}
-            />
-            <NuevoTransporte onGuardar={onGuardarTransporte} />
-          </>
+          <div className="flex flex-col overflow-hidden rounded-xl border border-linea">
+            <PanelTransportistas lista={transportes} onCambiarLista={onCambiarTransportistas} />
+          </div>
         ) : (
           <>
             <Lista
