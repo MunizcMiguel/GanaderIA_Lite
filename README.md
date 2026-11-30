@@ -90,7 +90,7 @@ En la venta a mercado no se pide.
 
 ## Ventas en curso
 
-Bajo Mercado / Particular, cada venta es una **vaca sobre un círculo** del color de su estado:
+Bajo Mercado / Particular, las ventas se agrupan en **4 bloques**, uno por estado, y cada una es una **vaca sobre un círculo** del color de su estado:
 🔴 **Guía enviada a RemoWeb (en espera)** · 🟠 **Guía aprobada en RemoWeb (puede moverse el animal)** ·
 🟢 **Animal ya salió de la ganadería** · verde oscuro **Baja tramitada en RemoWeb**. Debajo, las 4 últimas cifras del
 crotal y 5 letras del comprador o mercado (POLAS, PEPIN, TORRE…).

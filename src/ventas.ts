@@ -5,8 +5,10 @@ export interface InfoEstado {
   id: EstadoVenta;
   /** Texto completo del estado. */
   etiqueta: string;
-  /** Texto corto para la leyenda de colores. */
+  /** Texto corto (Libro de campo, volver a…). */
   corto: string;
+  /** Título del bloque que agrupa las vacas en este estado. */
+  bloque: string;
   /** Qué pasa en este estado mientras el ganadero no puede hacer nada (lo hace RemoWeb o la Consejería). */
   espera?: string;
   /** Clases para la etiqueta de color (fondo + texto). */
@@ -20,6 +22,7 @@ export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'GUIA_TRAMITE',
     corto: 'En espera',
+    bloque: 'Guía enviada (no aprobada)',
     etiqueta: 'Guía enviada a RemoWeb (en espera)',
     espera: 'Esperando a que RemoWeb apruebe la guía',
     pastilla: 'bg-estado-rojo text-white',
@@ -28,6 +31,7 @@ export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'GUIA_APROBADA',
     corto: 'Guía aprobada',
+    bloque: 'Guía aprobada (se puede mover el animal)',
     etiqueta: 'Guía aprobada en RemoWeb (puede moverse el animal)',
     pastilla: 'bg-estado-naranja text-white',
     punto: 'bg-estado-naranja',
@@ -35,6 +39,7 @@ export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'ENVIADA',
     corto: 'Ya salió',
+    bloque: 'Animales enviados',
     etiqueta: 'Animal ya salió de la ganadería',
     espera: 'Esperando a que la Consejería tramite la baja',
     pastilla: 'bg-estado-verde text-white',
@@ -43,6 +48,7 @@ export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'BAJA_CONFIRMADA',
     corto: 'Baja tramitada',
+    bloque: 'Bajas confirmadas',
     etiqueta: 'Baja tramitada en RemoWeb',
     pastilla: 'bg-marca text-amarillo',
     punto: 'bg-marca',
