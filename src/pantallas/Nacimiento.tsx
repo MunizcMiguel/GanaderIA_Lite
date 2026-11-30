@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { RAZAS } from '../datos';
-import { BotonGuardar, Cabecera, Campo, CampoCrotal, CampoFecha, Cuerpo, Opciones, Pantalla } from '../ui';
+import { BotonGuardar, Cabecera, Campo, CampoCalendario, CampoCrotal, Cuerpo, Opciones, Pantalla } from '../ui';
 import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, hoyIso, prefijoDe } from '../util';
 import type { PropsFlujo } from './tipos';
@@ -51,7 +51,7 @@ export function Nacimiento({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo
             opciones={RAZAS.map((r) => ({ valor: r as string, texto: r }))}
           />
         </Campo>
-        <CampoFecha titulo="¿Cuándo nació?" valor={fecha} onCambio={setFecha} />
+        <CampoCalendario titulo="¿Cuándo nació?" valor={fecha} onCambio={setFecha} />
       </Cuerpo>
       <BotonGuardar
         habilitado={!falta}

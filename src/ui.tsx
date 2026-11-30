@@ -126,6 +126,41 @@ export function Selector({
   );
 }
 
+/** Fecha directamente con el calendario del móvil (por defecto hoy; no admite fechas futuras salvo `futuro`). */
+export function CampoCalendario({
+  titulo,
+  valor,
+  onCambio,
+  futuro = false,
+}: {
+  titulo: string;
+  valor: string;
+  onCambio: (v: string) => void;
+  futuro?: boolean;
+}) {
+  const hoy = hoyIso();
+  return (
+    <Campo titulo={titulo}>
+      <input
+        type="date"
+        value={valor}
+        min={futuro ? hoy : undefined}
+        max={futuro ? undefined : hoy}
+        onChange={(e) => e.target.value && onCambio(e.target.value)}
+        onClick={(e) => {
+          // Abre el calendario al tocar cualquier parte del campo (Chrome/Edge/Android).
+          try {
+            (e.currentTarget as HTMLInputElement & { showPicker?: () => void }).showPicker?.();
+          } catch {
+            // Navegadores sin showPicker: se abre con su propio icono.
+          }
+        }}
+        className={`${CAJA_ENTRADA} h-16 cursor-pointer text-2xl font-semibold`}
+      />
+    </Campo>
+  );
+}
+
 /** Fecha con atajos Hoy / Ayer (o Hoy / Mañana para salidas). */
 export function CampoFecha({
   titulo,
