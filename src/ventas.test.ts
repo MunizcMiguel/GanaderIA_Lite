@@ -47,3 +47,15 @@ describe('trámite de una venta', () => {
     expect(estadoDe(venta({ estadoVenta: undefined, hechoEnRemoWeb: true }))).toBe('BAJA_CONFIRMADA');
   });
 });
+
+describe('siglas del comprador o mercado', () => {
+  it('saca 5 letras legibles', async () => {
+    const { siglasDestino } = await import('./ventas');
+    const conDatos = (datos: Record<string, string>) => venta({ datos });
+    expect(siglasDestino(conDatos({ Mercado: 'Pola de Siero' }))).toBe('POLAS');
+    expect(siglasDestino(conDatos({ Mercado: 'Torrelavega' }))).toBe('TORRE');
+    expect(siglasDestino(conDatos({ Mercado: 'Silleda (Central Agropecuaria de Galicia)' }))).toBe('SILLE');
+    expect(siglasDestino(conDatos({ Comprador: 'Casa Pepín', 'Explotación destino': 'ES330440000123' }))).toBe('PEPIN');
+    expect(siglasDestino(conDatos({ 'Explotación destino': 'ES330440000123' }))).toBe('00123');
+  });
+});

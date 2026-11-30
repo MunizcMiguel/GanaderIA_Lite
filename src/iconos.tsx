@@ -44,6 +44,19 @@ const TRAZOS = {
   brote: (
     <path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
   ),
+  /** Cabeza de vaca: cuernos, orejas, cara, ojos y morro. */
+  vaca: (
+    <>
+      <path d="M8 6.5C7 5.5 6.6 4 7 2.8M16 6.5c1-1 1.4-2.5 1-3.7" />
+      <path d="M8 8.2C6.3 9 4.4 9 3 8M16 8.2c1.7.8 3.6.8 5-.2" />
+      <path d="M8 7.2c0-.7.6-1.2 1.2-1.2h5.6c.6 0 1.2.5 1.2 1.2v6.3H8z" />
+      <ellipse cx="12" cy="16.8" rx="4.6" ry="3.4" />
+      <circle cx="10.2" cy="10" r=".7" fill="currentColor" />
+      <circle cx="13.8" cy="10" r=".7" fill="currentColor" />
+      <circle cx="10.5" cy="17" r=".6" fill="currentColor" />
+      <circle cx="13.5" cy="17" r=".6" fill="currentColor" />
+    </>
+  ),
   derecha: <path d="M9 6l6 6-6 6" />,
   atras: <path d="M19 12H5M12 19l-7-7 7-7" />,
   ajustes: (

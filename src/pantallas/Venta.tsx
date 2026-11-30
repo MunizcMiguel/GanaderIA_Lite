@@ -43,7 +43,17 @@ export function Venta(props: PropsFlujo) {
           { valor: 'PARTICULAR', texto: 'Particular', detalle: 'A otra ganadería', icono: 'particular' },
         ]}
       >
-        <VentasEnMarcha registros={props.registros ?? []} onVer={(id) => props.onVerRegistro?.(id)} />
+        <VentasEnMarcha
+          registros={props.registros ?? []}
+          acciones={
+            props.accionesVenta ?? {
+              onVer: (id) => props.onVerRegistro?.(id),
+              onAvanzar: () => {},
+              onRetroceder: () => {},
+              onBorrar: () => {},
+            }
+          }
+        />
       </ElegirModo>
     );
   }

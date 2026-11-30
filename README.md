@@ -63,6 +63,14 @@ agenda; los 3 últimos usados aparecen como botones para elegirlos de un toque y
 En la **venta a particular** y en el **matadero** se pide además el **código de movimiento**, que es obligatorio.
 En la venta a mercado no se pide.
 
+## Ventas en marcha
+
+Bajo Mercado / Particular, cada venta es una **vaca sobre un círculo** del color de su estado: 🔴 guía enviada
+(no aprobada), 🟠 guía aprobada (la vaca se puede enviar), 🟢 vaca enviada (confirma el ganadero) y, en el histórico,
+verde oscuro (baja confirmada). Debajo, las 4 últimas cifras del crotal y 5 letras del comprador o mercado
+(POLAS, PEPIN, TORRE…). Al tocarla: pasar al estado siguiente, volver al anterior, ver la ficha o **borrar la guía**.
+La app arranca con 3 ventas de ejemplo, una en cada estado.
+
 ## Mi ganadería y crotales
 
 La app lleva un **registro de todos los animales** (⚙️ Ajustes → Mi ganadería). Viene con **100 animales de

@@ -88,3 +88,32 @@ export function retrocederVenta(r: Registro): Registro {
     hechoEnRemoWeb: false,
   };
 }
+
+const PALABRAS_VACIAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'casa']);
+
+/**
+ * 5 letras que identifican al comprador o al mercado: «Pola de Siero» → POLAS, «Torrelavega» → TORRE,
+ * «Casa Pepín» → PEPIN. Si solo hay CEA, sus 5 últimas cifras.
+ */
+export function siglasDestino(r: Registro): string {
+  const nombre = r.datos.Mercado ?? r.datos.Comprador ?? '';
+  const palabras = nombre
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/\(.*?\)/g, ' ')
+    .toUpperCase()
+    .split(/[^A-Z0-9]+/)
+    .filter(Boolean);
+  const utiles = palabras.filter((p) => !PALABRAS_VACIAS.has(p.toLowerCase()));
+  const base = utiles.length ? utiles : palabras;
+  if (base.length) {
+    let s = base[0].slice(0, 5);
+    for (const p of base.slice(1)) {
+      if (s.length >= 5) break;
+      s += p[0];
+    }
+    return s.slice(0, 5);
+  }
+  const cea = r.datos['Explotación destino'] ?? r.datos['CEA mercado'] ?? '';
+  return cea ? cea.slice(-5) : '—';
+}

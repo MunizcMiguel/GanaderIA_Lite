@@ -108,6 +108,28 @@ export default function App() {
     setVista({ tipo: 'RESUMEN', id: registro.id, recien: true, preguntarVenta: nuevo.tipo === 'NACIMIENTO' });
   };
 
+  // Acciones sobre una venta (desde su ficha o tocando la vaca en «Ventas en marcha»).
+  const avanzarVentaId = (id: string) => {
+    const r = registros.find((x) => x.id === id);
+    if (!r) return;
+    const nueva = avanzarVenta(r);
+    setRegistros((rs) => rs.map((x) => (x.id === id ? nueva : x)));
+    // Baja confirmada por el Principado: los animales salen de la ganadería.
+    if (estadoDe(nueva) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, true));
+  };
+  const retrocederVentaId = (id: string) => {
+    const r = registros.find((x) => x.id === id);
+    if (!r) return;
+    if (estadoDe(r) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, false));
+    setRegistros((rs) => rs.map((x) => (x.id === id ? retrocederVenta(x) : x)));
+  };
+  const borrarRegistro = (id: string) => {
+    const r = registros.find((x) => x.id === id);
+    if (!r) return;
+    setRegistros((rs) => rs.filter((x) => x.id !== id));
+    cambiarGanaderia((g) => efectoAlBorrar(g, r));
+  };
+
   const actuarSegunVoz = (r: Interpretacion) => {
     setDictando(false);
     if (r.tipo) setVista({ tipo: 'FLUJO', flujo: r.tipo, inicial: r, clave: Date.now() });
@@ -177,6 +199,12 @@ export default function App() {
           onGuardarTransporte: (t: Parameters<typeof guardarTransporte>[1]) => setTransportes((l) => guardarTransporte(l, t)),
           onGuardarContacto: (c: Omit<Contacto, 'id' | 'usado'>) => setAgenda((a) => guardarContacto(a, c)),
           onVerRegistro: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
+          accionesVenta: {
+            onVer: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
+            onAvanzar: avanzarVentaId,
+            onRetroceder: retrocederVentaId,
+            onBorrar: borrarRegistro,
+          },
         };
         const k = vista.clave;
         if (vista.flujo === 'NACIMIENTO') return <Nacimiento key={k} {...props} />;
@@ -194,23 +222,15 @@ export default function App() {
             onVolver={
               vista.desdeVentas ? () => setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() }) : irInicio
             }
-            onAvanzarVenta={() => {
-              const nueva = avanzarVenta(r);
-              setRegistros((rs) => rs.map((x) => (x.id === r.id ? nueva : x)));
-              // Baja confirmada por el Principado: los animales salen de la ganadería.
-              if (estadoDe(nueva) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, true));
-            }}
-            onRetrocederVenta={() => {
-              if (estadoDe(r) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, false));
-              setRegistros((rs) => rs.map((x) => (x.id === r.id ? retrocederVenta(x) : x)));
-            }}
+            onAvanzarVenta={() => avanzarVentaId(r.id)}
+            onRetrocederVenta={() => retrocederVentaId(r.id)}
             onMarcarHecho={() =>
               setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
             }
             onBorrar={() => {
-              setRegistros((rs) => rs.filter((x) => x.id !== r.id));
-              cambiarGanaderia((g) => efectoAlBorrar(g, r));
-              irInicio();
+              borrarRegistro(r.id);
+              if (vista.desdeVentas) setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() });
+              else irInicio();
             }}
           />
         );

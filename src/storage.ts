@@ -1,3 +1,5 @@
+import { ventasEjemplo } from './ganaderia';
+
 export type TipoRegistro = 'NACIMIENTO' | 'VENTA' | 'MATADERO' | 'DESAPARICION';
 
 export interface Registro {
@@ -45,7 +47,8 @@ function escribir(clave: string, valor: unknown) {
   }
 }
 
-export const cargarRegistros = () => leer<Registro[]>(CLAVE_REGISTROS, []);
+/** La primera vez se empieza con 3 ventas de ejemplo (una en cada estado). */
+export const cargarRegistros = () => leer<Registro[]>(CLAVE_REGISTROS, ventasEjemplo());
 export const guardarRegistros = (r: Registro[]) => escribir(CLAVE_REGISTROS, r);
 
 export const cargarAjustes = () =>
