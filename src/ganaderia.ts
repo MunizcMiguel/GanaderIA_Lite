@@ -227,53 +227,79 @@ export const efectoVentaConfirmada = (
   censo: marcarEstado(g.censo, crotales, confirmada ? 'BAJA' : 'ACTIVO', confirmada ? MOTIVO[tipo] : undefined),
 });
 
-/** 4 ventas de ejemplo, una en cada estado, con vacas del registro de ejemplo. */
-export function ventasEjemplo(): Registro[] {
-  const vacas = ganaderiaEjemplo().animales.filter((a) => a.sexo === 'Hembra' && a.nombre);
-  const hoy = hoyIso();
-  const estados: EstadoVenta[] = ['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA', 'BAJA_CONFIRMADA'];
-  const ejemplos: { modo: string; datos: Record<string, string> }[] = [
-    { modo: 'MERCADO', datos: { Mercado: 'Pola de Siero' } },
-    {
-      modo: 'PARTICULAR',
-      datos: { Comprador: 'Casa Pepín', 'Explotación destino': 'ES330440000123', 'Código de movimiento': 'MV0012345' },
-    },
-    { modo: 'MERCADO', datos: { Mercado: 'Torrelavega', Transporte: 'Transportes Ramón', SIRENTRA: 'ATES03330000026' } },
-    { modo: 'MERCADO', datos: { Mercado: 'Pola de Siero' } },
-  ];
-  return ejemplos.map((e, i) => ({
-    id: `ejemplo-venta-${i + 1}`,
-    tipo: 'VENTA',
-    modo: e.modo,
-    fecha: hoy,
-    crotales: [vacas[3 + i].crotal],
-    datos: e.datos,
+const ORDEN_TRAMITE: EstadoVenta[] = ['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA', 'BAJA_CONFIRMADA'];
+
+/** Registro de ejemplo en un estado del trámite, con los pasos anteriores ya dados. */
+function ejemploTramite(
+  id: string,
+  tipo: 'VENTA' | 'MATADERO',
+  modo: string,
+  crotal: string,
+  datos: Record<string, string>,
+  estado: EstadoVenta,
+): Registro {
+  const n = ORDEN_TRAMITE.indexOf(estado) + 1;
+  return {
+    id,
+    tipo,
+    modo,
+    // Los más avanzados salieron hace unos días.
+    fecha: hoyIso(-(n - 1) * 2),
+    crotales: [crotal],
+    datos,
     creado: new Date().toISOString(),
-    hechoEnRemoWeb: estados[i] === 'BAJA_CONFIRMADA',
-    estadoVenta: estados[i],
-    pasos: estados.slice(0, i + 1).map((estado) => ({ estado, fecha: hoy })),
-  }));
+    hechoEnRemoWeb: estado === 'BAJA_CONFIRMADA',
+    estadoVenta: estado,
+    // Un paso por día hasta hoy.
+    pasos: ORDEN_TRAMITE.slice(0, n).map((e, i) => ({ estado: e, fecha: hoyIso(i - (n - 1)) })),
+  };
 }
 
-/** 2 bajas a matadero de ejemplo (guía aprobada y animal ya salido), para ver el seguimiento. */
+const vacasEjemplo = () => ganaderiaEjemplo().animales.filter((a) => a.sexo === 'Hembra' && a.nombre);
+
+/** 8 ventas de ejemplo, 2 en cada estado del trámite, con vacas del registro de ejemplo. */
+export function ventasEjemplo(): Registro[] {
+  const vacas = vacasEjemplo();
+  const POLA = { Mercado: 'Pola de Siero', 'CEA mercado': 'ES330660000001' };
+  const PEPIN = { Comprador: 'Casa Pepín', 'Explotación destino': 'ES330260000123', 'Código de movimiento': 'MV0012345' };
+  const BRANA = { Comprador: 'Ganadería La Braña', 'Explotación destino': 'ES330730000456', 'Código de movimiento': 'MV0012346' };
+  const TORRE = { Mercado: 'Torrelavega', Transporte: 'Transportes Ramón', SIRENTRA: 'ATES03330000026' };
+  const TINEO = { Mercado: 'Tineo (recinto ferial)' };
+  const NALON = { Comprador: 'SAT Valle del Nalón', 'Explotación destino': 'ES330310000789', 'Código de movimiento': 'MV0012347' };
+  const lista: [string, Record<string, string>, EstadoVenta][] = [
+    ['MERCADO', POLA, 'GUIA_TRAMITE'],
+    ['PARTICULAR', BRANA, 'GUIA_TRAMITE'],
+    ['PARTICULAR', PEPIN, 'GUIA_APROBADA'],
+    ['MERCADO', TINEO, 'GUIA_APROBADA'],
+    ['MERCADO', TORRE, 'ENVIADA'],
+    ['PARTICULAR', NALON, 'ENVIADA'],
+    ['MERCADO', POLA, 'BAJA_CONFIRMADA'],
+    ['PARTICULAR', PEPIN, 'BAJA_CONFIRMADA'],
+  ];
+  return lista.map(([modo, datos, estado], i) =>
+    ejemploTramite(`ejemplo-venta-${i + 1}`, 'VENTA', modo, vacas[3 + i].crotal, datos, estado),
+  );
+}
+
+/** 8 bajas a matadero de ejemplo, 2 en cada estado del trámite. */
 export function mataderoEjemplo(): Registro[] {
-  const vacas = ganaderiaEjemplo().animales.filter((a) => a.sexo === 'Hembra' && a.nombre);
-  const hoy = hoyIso();
-  const estados: EstadoVenta[] = ['GUIA_APROBADA', 'ENVIADA'];
-  return estados.map((estado, i) => ({
-    id: `ejemplo-matadero-${i + 1}`,
-    tipo: 'MATADERO',
-    modo: 'ASTURIAS',
-    fecha: hoy,
-    crotales: [vacas[10 + i].crotal],
-    datos: {
-      Matadero: 'Serincar 92 SL',
-      'Localidad matadero': 'Noreña',
-      'Código de movimiento': `MV00${54321 + i}`,
-    },
-    creado: new Date().toISOString(),
-    hechoEnRemoWeb: false,
-    estadoVenta: estado,
-    pasos: (['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA'] as EstadoVenta[]).slice(0, i + 2).map((e) => ({ estado: e, fecha: hoy })),
-  }));
+  const vacas = vacasEjemplo();
+  const m = (nombre: string, localidad: string, mv: number) => ({
+    Matadero: nombre,
+    'Localidad matadero': localidad,
+    'Código de movimiento': `MV00${mv}`,
+  });
+  const lista: [string, Record<string, string>, EstadoVenta][] = [
+    ['ASTURIAS', m('Serincar 92 SL', 'Noreña', 54321), 'GUIA_TRAMITE'],
+    ['ASTURIAS', m('Berdasco e Hijos S.L.', 'Tineo', 54322), 'GUIA_TRAMITE'],
+    ['ASTURIAS', m('Serincar 92 SL', 'Noreña', 54323), 'GUIA_APROBADA'],
+    ['ASTURIAS', m('Macelo de Asturias SA', 'Sueros', 54324), 'GUIA_APROBADA'],
+    ['ASTURIAS', m('Serincar 92 SL', 'Noreña', 54325), 'ENVIADA'],
+    ['ASTURIAS', m('Embutidos Taramundi SL', 'Pravia', 54326), 'ENVIADA'],
+    ['ASTURIAS', m('Serincar 92 SL', 'Noreña', 54327), 'BAJA_CONFIRMADA'],
+    ['ASTURIAS', m('Berdasco e Hijos S.L.', 'Tineo', 54328), 'BAJA_CONFIRMADA'],
+  ];
+  return lista.map(([modo, datos, estado], i) =>
+    ejemploTramite(`ejemplo-matadero-${i + 1}`, 'MATADERO', modo, vacas[12 + i].crotal, datos, estado),
+  );
 }

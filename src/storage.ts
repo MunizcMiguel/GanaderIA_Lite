@@ -51,18 +51,21 @@ function escribir(clave: string, valor: unknown) {
   }
 }
 
-/** La primera vez se empieza con 3 ventas de ejemplo (una en cada estado). */
+/**
+ * La primera vez se empieza con ventas y bajas a matadero de ejemplo, 2 en cada estado del trámite.
+ * A quien ya usaba la app se le añaden una vez las que le falten.
+ */
 export const cargarRegistros = (): Registro[] => {
-  const registros = leer<Registro[]>(CLAVE_REGISTROS, [...ventasEjemplo(), ...mataderoEjemplo()]);
-  // Las bajas a matadero de ejemplo llegan una vez también a quien ya usaba la app.
-  const BANDERA = 'ganaderia-lite:matadero-ejemplo';
+  const ejemplos = () => [...ventasEjemplo(), ...mataderoEjemplo()];
+  const registros = leer<Registro[]>(CLAVE_REGISTROS, ejemplos());
+  const BANDERA = 'ganaderia-lite:ejemplos-tramite-v2';
   try {
     if (localStorage.getItem(BANDERA)) return registros;
     localStorage.setItem(BANDERA, '1');
   } catch {
     return registros;
   }
-  const nuevos = mataderoEjemplo().filter((m) => !registros.some((r) => r.id === m.id));
+  const nuevos = ejemplos().filter((m) => !registros.some((r) => r.id === m.id));
   return [...registros, ...nuevos];
 };
 export const guardarRegistros = (r: Registro[]) => escribir(CLAVE_REGISTROS, r);

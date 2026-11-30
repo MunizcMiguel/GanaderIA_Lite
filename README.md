@@ -98,11 +98,11 @@ crotal y 5 letras del comprador o mercado (POLAS, PEPIN, TORRE…).
 El ganadero solo hace dos cosas: con la guía aprobada, **«Confirmar salida»** (el animal fue recogido por el
 transporte), y con la baja tramitada, **«Archivar trámite»**, que la pasa a **Históricos**. Los otros dos pasos los da
 RemoWeb / la Consejería, así que ahí la app solo muestra que se está esperando. **«Archivar todos los casos cerrados»**
-archiva de una vez todas las ventas con la baja tramitada. La app arranca con 4 ventas de ejemplo, una en cada estado.
+archiva de una vez todas las ventas con la baja tramitada. La app trae 8 ventas de ejemplo, 2 en cada estado.
 
 Las **bajas a matadero** siguen el mismo trámite (guía enviada → guía aprobada → animal ya salió → baja tramitada),
 con sus vacas en curso bajo Asturias / Fuera de Asturias, «Confirmar salida», «Archivar trámite» y «Archivar todos los
-casos cerrados». La vaca sigue en la ganadería hasta que se tramita la baja. Hay 2 bajas a matadero de ejemplo.
+casos cerrados». La vaca sigue en la ganadería hasta que se tramita la baja. Hay 8 bajas a matadero de ejemplo, 2 en cada estado (también se añaden una vez a quien ya usaba la app).
 
 ## Mataderos
 
