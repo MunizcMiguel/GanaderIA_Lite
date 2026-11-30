@@ -179,12 +179,16 @@ export function CampoCrotalLibre({
   titulo,
   valor,
   onCambio,
+  excluir = [],
 }: {
   titulo: string;
   valor: string;
   onCambio: (v: string) => void;
+  /** Crotales ya elegidos en otro campo (gemelos). */
+  excluir?: string[];
 }) {
-  const { libres, animales } = useCenso();
+  const { libres: todosLibres, animales } = useCenso();
+  const libres = todosLibres.filter((c) => !excluir.includes(c));
 
   if (crotalValido(valor)) {
     const libre = libres.includes(valor);

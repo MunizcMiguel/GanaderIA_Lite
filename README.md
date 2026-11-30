@@ -20,6 +20,18 @@ También: `npm install` y luego `npm run dev` dentro de esta carpeta (puerto 518
 | **Movimientos** | Venta a mercado / particular | Animal(es) · mercado o comprador · (código de movimiento a particular) · transporte · día de salida |
 | **Libro de campo** | — | Todo lo anotado por fecha, con filtro Altas/Bajas/Movimientos y descarga para Excel |
 
+En **Nacimiento**, el botón **Gemelos** permite meter dos terneros (cada uno con su crotal libre y su sexo) de la
+misma madre.
+
+### Menú superior
+
+| Botón | Qué tiene |
+| --- | --- |
+| **Últimos movimientos** | Las 20 anotaciones más recientes |
+| **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
+| **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») |
+| **Agendas** | Compradores, mercados y transportes: ver, añadir a mano y borrar |
+
 Los campos de **Desaparición** son los del trámite oficial de RemoWeb
 *"Comunicación de animales desaparecidos"* (manual RemoWeb Asturias, apdo. 5.2.1.4.7):
 crotal, fecha de desaparición, concejo (desplegable con los 78 concejos), lugar (texto libre),

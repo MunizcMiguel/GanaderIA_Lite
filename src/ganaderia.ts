@@ -158,18 +158,18 @@ export function efectoAlGuardar(
   r: { tipo: string; fecha: string; crotales: string[]; datos: Record<string, string> },
 ): EstadoGanaderia {
   if (r.tipo === 'NACIMIENTO') {
-    const crotal = r.crotales[0];
-    const ternero: AnimalCenso = {
+    // Uno o dos terneros (gemelos): el 2.º lleva su sexo en «Sexo 2.º ternero».
+    const terneros: AnimalCenso[] = r.crotales.map((crotal, i) => ({
       crotal,
-      sexo: r.datos.Sexo,
+      sexo: i === 0 ? r.datos.Sexo : (r.datos['Sexo 2.º ternero'] ?? r.datos.Sexo),
       raza: r.datos.Raza,
       nacimiento: r.fecha,
       madre: r.datos.Madre,
       estado: 'ACTIVO',
-    };
+    }));
     return {
-      censo: { ...g.censo, animales: [ternero, ...g.censo.animales.filter((a) => a.crotal !== crotal)] },
-      libres: g.libres.filter((c) => c !== crotal),
+      censo: { ...g.censo, animales: [...terneros, ...g.censo.animales.filter((a) => !r.crotales.includes(a.crotal))] },
+      libres: g.libres.filter((c) => !r.crotales.includes(c)),
     };
   }
   if (r.tipo === 'COMPRA') {
@@ -197,10 +197,9 @@ export function efectoAlBorrar(
   r: { tipo: string; crotales: string[]; hechoEnRemoWeb: boolean },
 ): EstadoGanaderia {
   if (r.tipo === 'NACIMIENTO') {
-    const crotal = r.crotales[0];
     return {
-      censo: { ...g.censo, animales: g.censo.animales.filter((a) => a.crotal !== crotal) },
-      libres: g.libres.includes(crotal) ? g.libres : [...g.libres, crotal].sort(),
+      censo: { ...g.censo, animales: g.censo.animales.filter((a) => !r.crotales.includes(a.crotal)) },
+      libres: [...new Set([...g.libres, ...r.crotales])].sort(),
     };
   }
   if (r.tipo === 'COMPRA') {

@@ -58,6 +58,19 @@ const TRAZOS = {
     </>
   ),
   derecha: <path d="M9 6l6 6-6 6" />,
+  reloj: (
+    <>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 7v5l3.5 2" />
+    </>
+  ),
+  crotal: (
+    <>
+      <path d="M8 3h8l3 5v11a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V8z" />
+      <circle cx="12" cy="8" r="1.6" />
+      <path d="M9 14h6M9 17h4" />
+    </>
+  ),
   altas: (
     <>
       <circle cx="12" cy="12" r="9" />

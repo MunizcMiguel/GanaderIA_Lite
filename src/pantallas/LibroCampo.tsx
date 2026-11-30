@@ -63,14 +63,20 @@ export function LibroCampo({
   registros,
   onVer,
   onVolver,
+  titulo = 'Libro de campo',
+  limite,
 }: {
   registros: Registro[];
   onVer: (id: string) => void;
   onVolver: () => void;
+  titulo?: string;
+  /** «Últimos movimientos»: solo las N anotaciones más recientes y sin descarga. */
+  limite?: number;
 }) {
   const [filtro, setFiltro] = useState<Filtro>('TODO');
   const ordenados = [...registros].sort((a, b) => b.fecha.localeCompare(a.fecha) || b.creado.localeCompare(a.creado));
-  const lista = filtro === 'TODO' ? ordenados : ordenados.filter((r) => GRUPO_TIPO[r.tipo] === filtro);
+  const filtrados = filtro === 'TODO' ? ordenados : ordenados.filter((r) => GRUPO_TIPO[r.tipo] === filtro);
+  const lista = limite ? filtrados.slice(0, limite) : filtrados;
   const cuenta = (g: Grupo) => registros.filter((r) => GRUPO_TIPO[r.tipo] === g).length;
 
   // Agrupado por meses.
@@ -84,7 +90,11 @@ export function LibroCampo({
 
   return (
     <Pantalla>
-      <Cabecera titulo="Libro de campo" subtitulo={`${registros.length} anotaciones`} onVolver={onVolver} />
+      <Cabecera
+        titulo={titulo}
+        subtitulo={limite ? `Las ${Math.min(limite, registros.length)} más recientes` : `${registros.length} anotaciones`}
+        onVolver={onVolver}
+      />
       <Cuerpo>
         <Opciones
           columnas={2}
@@ -138,7 +148,7 @@ export function LibroCampo({
           ))
         )}
 
-        {registros.length > 0 && (
+        {!limite && registros.length > 0 && (
           <button
             type="button"
             onClick={() => descargarArchivo(`libro-de-campo-${hoyIso()}.csv`, libroCsv(ordenados), 'text/csv;charset=utf-8')}

@@ -57,6 +57,22 @@ describe('registro de la ganadería', () => {
     expect(efectoVentaConfirmada(vendida, [otra.crotal], false).censo.animales.find((a) => a.crotal === otra.crotal)?.estado).toBe('ACTIVO');
   });
 
+  it('gemelos: entran los dos terneros con su sexo y gastan dos crotales libres', () => {
+    const r = {
+      tipo: 'NACIMIENTO',
+      fecha: '2026-11-30',
+      crotales: ['ES030041205401', 'ES030041205402'],
+      datos: { Sexo: 'Hembra', 'Sexo 2.º ternero': 'Macho', Raza: 'Frisona', Madre: censo.animales[3].crotal, Gemelos: 'Sí' },
+    };
+    const tras = efectoAlGuardar({ censo, libres }, r);
+    expect(tras.censo.animales.slice(0, 2).map((a) => [a.crotal, a.sexo])).toEqual([
+      ['ES030041205401', 'Hembra'],
+      ['ES030041205402', 'Macho'],
+    ]);
+    expect(tras.libres).toHaveLength(28);
+    expect(efectoAlBorrar(tras, { ...r, hechoEnRemoWeb: false }).libres).toHaveLength(30);
+  });
+
   it('compra: los animales entran; sacrificio de urgencia: baja', () => {
     const g0 = { censo, libres };
     const compra = {

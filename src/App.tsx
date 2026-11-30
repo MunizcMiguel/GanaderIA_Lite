@@ -6,7 +6,10 @@ import { Ajustes } from './pantallas/Ajustes';
 import { Desaparicion } from './pantallas/Desaparicion';
 import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
+import { cargarGestion, guardarGestion, type GestionCrotales } from './crotales';
+import { Agendas } from './pantallas/Agendas';
 import { Compra } from './pantallas/Compra';
+import { Crotales } from './pantallas/Crotales';
 import { ElegirModo } from './pantallas/ElegirModo';
 import { LibroCampo } from './pantallas/LibroCampo';
 import { Matadero } from './pantallas/Matadero';
@@ -46,6 +49,9 @@ type Vista =
   | { tipo: 'GANADERIA' }
   | { tipo: 'MENU'; grupo: 'ALTAS' | 'BAJAS' }
   | { tipo: 'LIBRO' }
+  | { tipo: 'RECIENTES' }
+  | { tipo: 'CROTALES' }
+  | { tipo: 'AGENDAS' }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number; desde?: 'ALTAS' | 'BAJAS' }
   | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean; desdeLibro?: boolean };
@@ -59,6 +65,7 @@ export default function App() {
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transporte[]>(cargarTransportes);
   const [libres, setLibres] = useState<string[]>(cargarCrotalesLibres);
+  const [gestion, setGestion] = useState<GestionCrotales>(cargarGestion);
   const datosGanaderia = useMemo(() => ({ animales: censo?.animales ?? [], libres }), [censo, libres]);
 
   /** Aplica un cambio a la ganadería (animales + crotales libres) a partir del estado actual. */
@@ -80,6 +87,9 @@ export default function App() {
   useEffect(() => {
     guardarCrotalesLibres(libres);
   }, [libres]);
+  useEffect(() => {
+    guardarGestion(gestion);
+  }, [gestion]);
   useEffect(() => {
     guardarAgenda(agenda);
   }, [agenda]);
@@ -179,18 +189,57 @@ export default function App() {
           />
         );
       case 'GANADERIA':
-        return <MiGanaderia onVolver={() => setVista({ tipo: 'AJUSTES' })} />;
+        return (
+          <MiGanaderia
+            registros={registros}
+            origenCenso={
+              censo
+                ? `${censo.archivo}, ${new Date(censo.actualizado).toLocaleDateString('es-ES')}`
+                : 'sin censo cargado'
+            }
+            onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
+            onVolver={irInicio}
+          />
+        );
+      case 'RECIENTES':
+        return (
+          <LibroCampo
+            titulo="Últimos movimientos"
+            limite={20}
+            registros={registros}
+            onVer={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
+            onVolver={irInicio}
+          />
+        );
+      case 'CROTALES':
+        return (
+          <Crotales
+            gestion={gestion}
+            onGestion={setGestion}
+            // Los crotales recibidos pasan a «sin asignar» (sin repetir los que ya tiene un animal).
+            onRecibir={(nuevos) => {
+              const usados = new Set((censo?.animales ?? []).map((a) => a.crotal));
+              setLibres((l) => [...new Set([...l, ...nuevos.filter((c) => !usados.has(c))])].sort());
+            }}
+            onVolver={irInicio}
+          />
+        );
+      case 'AGENDAS':
+        return (
+          <Agendas
+            agenda={agenda}
+            transportes={transportes}
+            onGuardarContacto={(c) => setAgenda((a) => guardarContacto(a, c))}
+            onBorrarContacto={(id) => setAgenda((a) => a.filter((c) => c.id !== id))}
+            onGuardarTransporte={(t) => setTransportes((l) => guardarTransporte(l, t))}
+            onBorrarTransporte={(id) => setTransportes((l) => l.filter((t) => t.id !== id))}
+            onVolver={irInicio}
+          />
+        );
       case 'AJUSTES':
         return (
           <Ajustes
             ajustes={ajustes}
-            agenda={agenda}
-            onBorrarContacto={(id) => setAgenda((a) => a.filter((c) => c.id !== id))}
-            transportes={transportes}
-            onBorrarTransporte={(id) => setTransportes((l) => l.filter((t) => t.id !== id))}
-            totalAnimales={datosGanaderia.animales.filter((a) => a.estado !== 'BAJA').length}
-            totalLibres={libres.length}
-            onVerGanaderia={() => setVista({ tipo: 'GANADERIA' })}
             onVolver={irInicio}
             onGuardar={(a) => {
               setAjustes(a);
@@ -294,6 +343,7 @@ export default function App() {
             }
             onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
             onAjustes={() => setVista({ tipo: 'AJUSTES' })}
+            onMenu={(m) => setVista({ tipo: m })}
             onDictar={() => setDictando(true)}
             onSincronizar={() => setVista({ tipo: 'SINCRONIZAR' })}
           />

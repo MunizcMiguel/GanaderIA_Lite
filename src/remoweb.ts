@@ -24,7 +24,10 @@ export function paqueteRemoWeb(registros: Registro[], concejo: string): string {
       especie: 'BOVINO',
       crotal,
       crotalMadre: r.datos.Madre ?? null,
-      sexo: r.datos.Sexo ? (r.datos.Sexo === 'Hembra' ? 'HEMBRA' : 'MACHO') : null,
+      sexo: (() => {
+        const s = i === 1 && r.datos['Sexo 2.º ternero'] ? r.datos['Sexo 2.º ternero'] : r.datos.Sexo;
+        return s ? (s === 'Hembra' ? 'HEMBRA' : 'MACHO') : null;
+      })(),
       raza: r.datos.Raza ?? null,
       fechaEvento: r.fecha,
       destino: r.datos.Mercado ?? r.datos.Matadero ?? null,

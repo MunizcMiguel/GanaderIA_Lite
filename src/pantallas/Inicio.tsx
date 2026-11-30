@@ -8,6 +8,14 @@ import { estadoDe, infoEstado } from '../ventas';
 import { CON_PLAZO, ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
+export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS';
+
+const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
+  { id: 'RECIENTES', texto: 'Últimos movimientos', icono: 'reloj' },
+  { id: 'GANADERIA', texto: 'Mi ganadería', icono: 'vaca' },
+  { id: 'CROTALES', texto: 'Crotales', icono: 'crotal' },
+  { id: 'AGENDAS', texto: 'Agendas', icono: 'agenda' },
+];
 
 const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [
   { id: 'ALTAS', texto: 'Altas', icono: 'altas' },
@@ -19,6 +27,7 @@ const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [
 export function Inicio({
   registros,
   onAbrir,
+  onMenu,
   onVerRegistro,
   onAjustes,
   onDictar,
@@ -26,6 +35,7 @@ export function Inicio({
 }: {
   registros: Registro[];
   onAbrir: (b: BotonInicio) => void;
+  onMenu: (m: MenuSuperior) => void;
   onVerRegistro: (id: string) => void;
   onAjustes: () => void;
   onDictar: () => void;
@@ -54,6 +64,22 @@ export function Inicio({
           <Icono nombre="ajustes" />
         </button>
       </header>
+
+      <nav aria-label="Menú" className="sticky top-[73px] z-10 grid grid-cols-4 gap-1 border-b border-linea bg-white px-2 py-2">
+        {MENU.map((m) => (
+          <button
+            key={m.id}
+            type="button"
+            onClick={() => onMenu(m.id)}
+            className="flex min-w-0 flex-col items-center gap-1 rounded-xl px-1 py-1.5 text-center active:bg-marca-claro"
+          >
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-marca text-amarillo">
+              <Icono nombre={m.icono} className="h-6 w-6" />
+            </span>
+            <span className="text-[0.7rem] leading-tight font-semibold text-tinta">{m.texto}</span>
+          </button>
+        ))}
+      </nav>
 
       <main className="flex flex-col gap-8 px-4 pt-6 pb-32">
         <section className="grid grid-cols-2 gap-3">

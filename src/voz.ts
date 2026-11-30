@@ -24,6 +24,8 @@ export interface Interpretacion {
   /** Cifras de crotal tal como se dijeron (se completan luego con el prefijo o el censo). */
   crotales: string[];
   madre?: string;
+  /** «Ha tenido gemelos / mellizos». */
+  gemelos?: boolean;
   raza?: string;
   fecha?: string;
   mercado?: string;
@@ -167,6 +169,7 @@ export function interpretar(textoOriginal: string): Interpretacion {
 
   switch (r.tipo) {
     case 'NACIMIENTO':
+      if (hay(t, /gemel|melliz/)) r.gemelos = true;
       r.sexo = detectarSexo(t);
       r.raza = detectarRaza(t);
       break;
