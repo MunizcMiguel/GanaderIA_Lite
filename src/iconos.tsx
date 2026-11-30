@@ -50,6 +50,17 @@ const TRAZOS = {
       <circle cx="17" cy="18" r="2" />
     </>
   ),
+  microfono: (
+    <>
+      <rect x="9" y="3" width="6" height="11" rx="3" />
+      <path d="M5 11a7 7 0 0 0 14 0M12 18v3M8.5 21h7" />
+    </>
+  ),
+  sincronizar: <path d="M20 11a8 8 0 0 0-14.3-4.9L4 8M4 4v4h4M4 13a8 8 0 0 0 14.3 4.9L20 16M20 20v-4h-4" />,
+  subir: <path d="M12 16V4M7 9l5-5 5 5M4 20h16" />,
+  bajar: <path d="M12 4v12M7 11l5 5 5-5M4 20h16" />,
+  externo: <path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" />,
+  cerrar: <path d="M6 6l12 12M18 6L6 18" />,
   copiar: (
     <>
       <rect x="8" y="8" width="12" height="12" rx="2" />

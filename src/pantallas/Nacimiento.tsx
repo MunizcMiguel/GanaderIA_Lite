@@ -1,20 +1,22 @@
 import { useState } from 'react';
 import { RAZAS } from '../datos';
 import { BotonGuardar, Cabecera, Campo, CampoCrotal, CampoFecha, Cuerpo, Opciones, Pantalla } from '../ui';
+import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, hoyIso, prefijoDe } from '../util';
 import type { PropsFlujo } from './tipos';
 
-export function Nacimiento({ ajustes, onGuardar, onVolver }: PropsFlujo) {
-  const [sexo, setSexo] = useState<'HEMBRA' | 'MACHO' | ''>('');
-  const [crotal, setCrotal] = useState('');
-  const [madre, setMadre] = useState('');
-  const [raza, setRaza] = useState(ajustes.ultimaRaza || '');
-  const [fecha, setFecha] = useState(hoyIso());
+export function Nacimiento({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo) {
+  const [sexo, setSexo] = useState<'HEMBRA' | 'MACHO' | ''>(inicial?.sexo ?? '');
+  const [crotal, setCrotal] = useState(inicial?.crotales[0] ?? '');
+  const [madre, setMadre] = useState(inicial?.madre ?? '');
+  const [raza, setRaza] = useState(inicial?.raza ?? (ajustes.ultimaRaza || ''));
+  const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
+  const censo = useCenso();
 
-  const crotalCompleto = completarCrotal(crotal, ajustes.prefijoCrotal);
+  const crotalCompleto = completarCrotal(crotal, ajustes.prefijoCrotal, censo);
   // Si aún no hay prefijo guardado, la madre usa el del ternero recién escrito.
   const prefijoMadre = ajustes.prefijoCrotal || prefijoDe(crotalCompleto);
-  const madreCompleta = completarCrotal(madre, prefijoMadre);
+  const madreCompleta = completarCrotal(madre, prefijoMadre, censo);
 
   const falta = !sexo
     ? 'macho o hembra'
@@ -40,7 +42,7 @@ export function Nacimiento({ ajustes, onGuardar, onVolver }: PropsFlujo) {
             ]}
           />
         </Campo>
-        <CampoCrotal titulo="Crotal del ternero" valor={crotal} onCambio={setCrotal} prefijo={ajustes.prefijoCrotal} />
+        <CampoCrotal titulo="Crotal del ternero" comprobarCenso={false} valor={crotal} onCambio={setCrotal} prefijo={ajustes.prefijoCrotal} />
         <CampoCrotal titulo="Crotal de la madre" valor={madre} onCambio={setMadre} prefijo={prefijoMadre} />
         <Campo titulo="Raza">
           <Opciones

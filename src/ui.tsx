@@ -1,4 +1,5 @@
 import { useState, type ReactNode } from 'react';
+import { useCenso } from './censo';
 import { Icono } from './iconos';
 import { completarCrotal, crotalValido, hoyIso } from './util';
 
@@ -185,25 +186,37 @@ export function CampoCrotal({
   onCambio,
   prefijo,
   ayuda,
+  comprobarCenso = true,
 }: {
   titulo: string;
   valor: string;
   onCambio: (v: string) => void;
   prefijo: string;
   ayuda?: string;
+  /** Avisar si el crotal no figura en el censo de RemoWeb cargado (no aplica a terneros recién nacidos). */
+  comprobarCenso?: boolean;
 }) {
-  const completo = completarCrotal(valor, prefijo);
+  const censo = useCenso();
+  const completo = completarCrotal(valor, prefijo, censo);
   const ok = crotalValido(completo);
+  const enCenso = censo.includes(completo);
   return (
     <Campo
       titulo={titulo}
-      ayuda={ayuda ?? (prefijo ? 'Basta con las últimas 4 cifras.' : 'Escribe las 12 cifras, sin «ES».')}
+      ayuda={
+        ayuda ?? (prefijo || censo.length ? 'Basta con las últimas 4 cifras.' : 'Escribe las 12 cifras, sin «ES».')
+      }
     >
       <Texto valor={valor} onCambio={(v) => onCambio(v.replace(/[^\d]/g, ''))} placeholder="Ej. 4521" numerico />
       {valor && (
-        <p className={`flex items-center gap-2 font-mono text-lg ${ok ? 'text-marca' : 'text-gris'}`}>
+        <p className={`flex flex-wrap items-center gap-x-2 font-mono text-lg ${ok ? 'text-marca' : 'text-gris'}`}>
           {ok && <Icono nombre="ok" className="h-5 w-5" />}
           {completo}
+          {ok && comprobarCenso && censo.length > 0 && (
+            <span className={`font-sans text-sm ${enCenso ? 'text-gris' : 'text-alerta'}`}>
+              {enCenso ? '· en tu censo' : '· no figura en tu censo'}
+            </span>
+          )}
         </p>
       )}
     </Campo>

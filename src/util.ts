@@ -21,10 +21,15 @@ export function fechaBonita(iso: string): string {
  * Completa un crotal bovino español (ES + 12 cifras).
  * Si se escriben solo los últimos dígitos y hay prefijo guardado, se completa con él.
  */
-export function completarCrotal(entrada: string, prefijo: string): string {
+export function completarCrotal(entrada: string, prefijo: string, censo: string[] = []): string {
   const cifras = entrada.replace(/\D/g, '');
   if (cifras.length === 0) return '';
   if (cifras.length >= 12) return 'ES' + cifras.slice(0, 12);
+  // Si hay censo de RemoWeb cargado y solo un animal acaba en esas cifras, es ese.
+  if (cifras.length >= 3 && censo.length) {
+    const coincidencias = censo.filter((c) => c.endsWith(cifras));
+    if (coincidencias.length === 1) return coincidencias[0];
+  }
   const pref = prefijo.replace(/\D/g, '');
   if (pref && pref.length + cifras.length >= 12) {
     return 'ES' + pref.slice(0, 12 - cifras.length) + cifras;

@@ -1,10 +1,13 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { CensoContext, cargarCenso, guardarCenso, type Censo } from './censo';
 import { Ajustes } from './pantallas/Ajustes';
 import { Desaparicion } from './pantallas/Desaparicion';
+import { Dictado } from './pantallas/Dictado';
 import { Inicio } from './pantallas/Inicio';
 import { Matadero } from './pantallas/Matadero';
 import { Nacimiento } from './pantallas/Nacimiento';
 import { Resumen } from './pantallas/Resumen';
+import { Sincronizar } from './pantallas/Sincronizar';
 import type { NuevoRegistro } from './pantallas/tipos';
 import { Venta } from './pantallas/Venta';
 import {
@@ -17,17 +20,22 @@ import {
   type TipoRegistro,
 } from './storage';
 import { nuevoId, prefijoDe } from './util';
+import type { Interpretacion } from './voz';
 
 type Vista =
   | { tipo: 'INICIO' }
   | { tipo: 'AJUSTES' }
-  | { tipo: 'FLUJO'; flujo: TipoRegistro }
+  | { tipo: 'SINCRONIZAR' }
+  | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number }
   | { tipo: 'RESUMEN'; id: string; recien: boolean };
 
 export default function App() {
   const [vista, setVista] = useState<Vista>({ tipo: 'INICIO' });
+  const [dictando, setDictando] = useState(false);
   const [registros, setRegistros] = useState<Registro[]>(cargarRegistros);
   const [ajustes, setAjustes] = useState<TAjustes>(cargarAjustes);
+  const [censo, setCenso] = useState<Censo | null>(cargarCenso);
+  const crotalesCenso = useMemo(() => censo?.animales.map((a) => a.crotal) ?? [], [censo]);
 
   useEffect(() => {
     guardarRegistros(registros);
@@ -35,6 +43,9 @@ export default function App() {
   useEffect(() => {
     guardarAjustes(ajustes);
   }, [ajustes]);
+  useEffect(() => {
+    guardarCenso(censo);
+  }, [censo]);
   useEffect(() => {
     window.scrollTo(0, 0);
   }, [vista]);
@@ -53,51 +64,81 @@ export default function App() {
     setVista({ tipo: 'RESUMEN', id: registro.id, recien: true });
   };
 
-  const props = { ajustes, onGuardar: guardar, onVolver: irInicio };
+  const actuarSegunVoz = (r: Interpretacion) => {
+    setDictando(false);
+    if (r.tipo) setVista({ tipo: 'FLUJO', flujo: r.tipo, inicial: r, clave: Date.now() });
+    else if (r.comando === 'SINCRONIZAR') setVista({ tipo: 'SINCRONIZAR' });
+    else if (r.comando === 'AJUSTES') setVista({ tipo: 'AJUSTES' });
+  };
 
-  switch (vista.tipo) {
-    case 'AJUSTES':
-      return (
-        <Ajustes
-          ajustes={ajustes}
-          onVolver={irInicio}
-          onGuardar={(a) => {
-            setAjustes(a);
-            irInicio();
-          }}
-        />
-      );
-    case 'FLUJO':
-      if (vista.flujo === 'NACIMIENTO') return <Nacimiento {...props} />;
-      if (vista.flujo === 'VENTA') return <Venta {...props} />;
-      if (vista.flujo === 'MATADERO') return <Matadero {...props} />;
-      return <Desaparicion {...props} />;
-    case 'RESUMEN': {
-      const r = registros.find((x) => x.id === vista.id);
-      if (!r) return null;
-      return (
-        <Resumen
-          registro={r}
-          recienGuardado={vista.recien}
-          onVolver={irInicio}
-          onMarcarHecho={() =>
-            setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
-          }
-          onBorrar={() => {
-            setRegistros((rs) => rs.filter((x) => x.id !== r.id));
-            irInicio();
-          }}
-        />
-      );
+  const pantalla = (() => {
+    switch (vista.tipo) {
+      case 'AJUSTES':
+        return (
+          <Ajustes
+            ajustes={ajustes}
+            onVolver={irInicio}
+            onGuardar={(a) => {
+              setAjustes(a);
+              irInicio();
+            }}
+          />
+        );
+      case 'SINCRONIZAR':
+        return (
+          <Sincronizar
+            registros={registros}
+            concejo={ajustes.concejo}
+            censo={censo}
+            onCenso={setCenso}
+            onMarcarTodos={() => setRegistros((rs) => rs.map((x) => ({ ...x, hechoEnRemoWeb: true })))}
+            onVolver={irInicio}
+          />
+        );
+      case 'FLUJO': {
+        // `key` fuerza un formulario nuevo cada vez que llega un dictado distinto.
+        const props = { ajustes, onGuardar: guardar, onVolver: irInicio, inicial: vista.inicial, key: vista.clave };
+        if (vista.flujo === 'NACIMIENTO') return <Nacimiento {...props} />;
+        if (vista.flujo === 'VENTA') return <Venta {...props} />;
+        if (vista.flujo === 'MATADERO') return <Matadero {...props} />;
+        return <Desaparicion {...props} />;
+      }
+      case 'RESUMEN': {
+        const r = registros.find((x) => x.id === vista.id);
+        if (!r) return null;
+        return (
+          <Resumen
+            registro={r}
+            recienGuardado={vista.recien}
+            onVolver={irInicio}
+            onMarcarHecho={() =>
+              setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
+            }
+            onBorrar={() => {
+              setRegistros((rs) => rs.filter((x) => x.id !== r.id));
+              irInicio();
+            }}
+          />
+        );
+      }
+      default:
+        return (
+          <Inicio
+            registros={registros}
+            onAbrir={(flujo) => setVista({ tipo: 'FLUJO', flujo, clave: Date.now() })}
+            onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
+            onAjustes={() => setVista({ tipo: 'AJUSTES' })}
+            onDictar={() => setDictando(true)}
+            onSincronizar={() => setVista({ tipo: 'SINCRONIZAR' })}
+          />
+        );
     }
-    default:
-      return (
-        <Inicio
-          registros={registros}
-          onAbrir={(flujo) => setVista({ tipo: 'FLUJO', flujo })}
-          onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
-          onAjustes={() => setVista({ tipo: 'AJUSTES' })}
-        />
-      );
-  }
+  })();
+
+  return (
+    <CensoContext.Provider value={crotalesCenso}>
+      {pantalla}
+      {dictando && <Dictado onCerrar={() => setDictando(false)} onContinuar={actuarSegunVoz} />}
+    </CensoContext.Provider>
+  );
 }

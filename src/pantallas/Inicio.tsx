@@ -12,11 +12,15 @@ export function Inicio({
   onAbrir,
   onVerRegistro,
   onAjustes,
+  onDictar,
+  onSincronizar,
 }: {
   registros: Registro[];
   onAbrir: (t: TipoRegistro) => void;
   onVerRegistro: (id: string) => void;
   onAjustes: () => void;
+  onDictar: () => void;
+  onSincronizar: () => void;
 }) {
   const [verHechos, setVerHechos] = useState(false);
   const pendientes = registros.filter((r) => !r.hechoEnRemoWeb);
@@ -38,7 +42,7 @@ export function Inicio({
         </button>
       </header>
 
-      <main className="flex flex-col gap-8 px-4 py-6">
+      <main className="flex flex-col gap-8 px-4 pt-6 pb-32">
         <section className="flex flex-col gap-3">
           <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Registrar</h2>
           <div className="grid grid-cols-2 gap-3">
@@ -95,6 +99,27 @@ export function Inicio({
           </section>
         )}
       </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-10 border-t border-linea bg-white px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <div className="mx-auto flex max-w-xl items-center gap-3">
+          <button
+            type="button"
+            onClick={onSincronizar}
+            className="flex h-16 flex-1 items-center justify-center gap-2 rounded-lg border border-marca px-3 text-base leading-tight font-semibold text-marca active:bg-marca-claro"
+          >
+            <Icono nombre="sincronizar" className="h-6 w-6 shrink-0" />
+            Sincronizar con RemoWeb
+          </button>
+          <button
+            type="button"
+            onClick={onDictar}
+            aria-label="Dictar por voz"
+            className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-alerta text-white shadow-md active:opacity-85"
+          >
+            <Icono nombre="microfono" className="h-8 w-8" />
+          </button>
+        </div>
+      </nav>
     </div>
   );
 }

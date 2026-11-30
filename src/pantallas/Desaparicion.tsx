@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CONCEJOS_ASTURIAS } from '../datos';
 import { BotonGuardar, Cabecera, Campo, CampoCrotal, CampoFecha, Cuerpo, Opciones, Pantalla, Selector, Texto } from '../ui';
+import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, hoyIso } from '../util';
 import type { PropsFlujo } from './tipos';
 
@@ -16,16 +17,17 @@ import type { PropsFlujo } from './tipos';
 const LUGARES = ['En la explotación', 'En el pasto / monte', 'Otro sitio'] as const;
 type Lugar = (typeof LUGARES)[number];
 
-export function Desaparicion({ ajustes, onGuardar, onVolver }: PropsFlujo) {
-  const [crotal, setCrotal] = useState('');
-  const [fecha, setFecha] = useState(hoyIso());
-  const [concejo, setConcejo] = useState(ajustes.concejo);
-  const [lugarTipo, setLugarTipo] = useState<Lugar | ''>('');
-  const [lugarTexto, setLugarTexto] = useState('');
-  const [denuncia, setDenuncia] = useState<'SI' | 'NO' | ''>('');
-  const [numDenuncia, setNumDenuncia] = useState('');
+export function Desaparicion({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo) {
+  const [crotal, setCrotal] = useState(inicial?.crotales[0] ?? '');
+  const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
+  const censo = useCenso();
+  const [concejo, setConcejo] = useState(inicial?.concejo ?? ajustes.concejo);
+  const [lugarTipo, setLugarTipo] = useState<Lugar | ''>(inicial?.lugarTipo ?? (inicial?.lugarTexto ? 'Otro sitio' : ''));
+  const [lugarTexto, setLugarTexto] = useState(inicial?.lugarTexto ?? '');
+  const [denuncia, setDenuncia] = useState<'SI' | 'NO' | ''>(inicial?.denuncia ?? '');
+  const [numDenuncia, setNumDenuncia] = useState(inicial?.numDenuncia ?? '');
 
-  const crotalCompleto = completarCrotal(crotal, ajustes.prefijoCrotal);
+  const crotalCompleto = completarCrotal(crotal, ajustes.prefijoCrotal, censo);
   const lugar = [lugarTipo === 'Otro sitio' ? '' : lugarTipo, lugarTexto.trim()].filter(Boolean).join(' · ');
 
   const falta = !crotalValido(crotalCompleto)

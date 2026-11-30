@@ -30,6 +30,8 @@ jobs:
       - name: Instalar dependencias
         run: npm ci
 
+      - name: Ejecutar tests
+        run: npm test
 
       - name: Compilar aplicación
         run: npm run build

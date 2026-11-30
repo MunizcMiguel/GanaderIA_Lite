@@ -12,6 +12,7 @@ import {
   Pantalla,
   Texto,
 } from '../ui';
+import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
 import { ElegirModo } from './ElegirModo';
 import type { PropsFlujo } from './tipos';
@@ -19,7 +20,8 @@ import type { PropsFlujo } from './tipos';
 type Modo = 'MERCADO' | 'PARTICULAR';
 
 export function Venta(props: PropsFlujo) {
-  const [modo, setModo] = useState<Modo | null>(null);
+  const m = props.inicial?.modo;
+  const [modo, setModo] = useState<Modo | null>(m === 'MERCADO' || m === 'PARTICULAR' ? m : null);
   if (!modo) {
     return (
       <ElegirModo<Modo>
@@ -37,14 +39,15 @@ export function Venta(props: PropsFlujo) {
   return <FormularioVenta {...props} modo={modo} onVolver={() => setModo(null)} />;
 }
 
-function FormularioVenta({ ajustes, onGuardar, onVolver, modo }: PropsFlujo & { modo: Modo }) {
-  const [crotales, setCrotales] = useState<string[]>(['']);
-  const [mercado, setMercado] = useState<string>(MERCADOS[0]);
+function FormularioVenta({ ajustes, onGuardar, onVolver, modo, inicial }: PropsFlujo & { modo: Modo }) {
+  const [crotales, setCrotales] = useState<string[]>(inicial?.crotales.length ? inicial.crotales : ['']);
+  const [mercado, setMercado] = useState<string>(inicial?.mercado ?? MERCADOS[0]);
   const [otroMercado, setOtroMercado] = useState('');
-  const [destino, setDestino] = useState('');
-  const [fecha, setFecha] = useState(hoyIso());
+  const [destino, setDestino] = useState(inicial?.destino ?? '');
+  const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
+  const censo = useCenso();
 
-  const completos = crotales.map((c) => completarCrotal(c, ajustes.prefijoCrotal));
+  const completos = crotales.map((c) => completarCrotal(c, ajustes.prefijoCrotal, censo));
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
   const destinoNorm = destino.toUpperCase().replace(/\s/g, '');
   const destinoValido = /^ES\d{12}$/.test(destinoNorm);

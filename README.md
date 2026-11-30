@@ -22,6 +22,31 @@ Los campos de **Desaparición** son los del trámite oficial de RemoWeb
 crotal, fecha de desaparición, concejo (desplegable con los 78 concejos), lugar (texto libre),
 presenta denuncia Sí/No y nº de denuncia solo si es Sí.
 
+## Botones inferiores
+
+### Micrófono (rojo): dictar
+Se habla con normalidad y la app abre el formulario que toca **ya relleno**; solo hay que revisar y pulsar Guardar.
+
+- «Ha parido la 4521 una ternera frisona, crotal 0892»
+- «Vendo la 3901 y la 3902 mañana en Pola de Siero»
+- «Llevo la 4521 al matadero de Noreña»
+- «Desapareció la 7788 en el puerto de Somiedo, sin denuncia»
+- «Sincroniza con RemoWeb»
+
+Entiende el trámite, los crotales (también dictados cifra a cifra), la madre, el sexo, la raza, hoy/ayer/mañana,
+mercado o particular, Asturias o fuera, el concejo, el lugar y la denuncia. La interpretación se hace en el propio
+móvil (`src/voz.ts`). El reconocimiento de voz es el del navegador: funciona en Chrome, Edge y Safari; si no está
+disponible, se puede escribir la frase.
+
+### Sincronizar con RemoWeb
+RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o certificado), así que:
+
+- **Enviar a RemoWeb**: genera un paquete con los trámites pendientes (formato `ganaderia-remoweb-v2`, el mismo de la
+  app principal) para pegarlo en la extensión `extension-remoweb` y que rellene los formularios. También se puede
+  descargar como archivo y abrir Agroficina Virtual.
+- **Traer de RemoWeb**: se carga el Excel de *Consultas → Censo → Buscar → Exportar*. Con el censo cargado basta con
+  las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
+
 ## Para escribir menos
 
 - **Crotal**: tras guardar el primer crotal completo (12 cifras), la app recuerda el inicio y

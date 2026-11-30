@@ -12,6 +12,7 @@ import {
   Pantalla,
   Texto,
 } from '../ui';
+import { useCenso } from '../censo';
 import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
 import { ElegirModo } from './ElegirModo';
 import type { PropsFlujo } from './tipos';
@@ -19,7 +20,8 @@ import type { PropsFlujo } from './tipos';
 type Modo = 'ASTURIAS' | 'FUERA';
 
 export function Matadero(props: PropsFlujo) {
-  const [modo, setModo] = useState<Modo | null>(null);
+  const m = props.inicial?.modo;
+  const [modo, setModo] = useState<Modo | null>(m === 'ASTURIAS' || m === 'FUERA' ? m : null);
   if (!modo) {
     return (
       <ElegirModo<Modo>
@@ -37,13 +39,14 @@ export function Matadero(props: PropsFlujo) {
   return <FormularioMatadero {...props} modo={modo} onVolver={() => setModo(null)} />;
 }
 
-function FormularioMatadero({ ajustes, onGuardar, onVolver, modo }: PropsFlujo & { modo: Modo }) {
-  const [crotales, setCrotales] = useState<string[]>(['']);
-  const [matadero, setMatadero] = useState<string>(modo === 'ASTURIAS' ? MATADEROS_ASTURIAS[0] : 'OTRO');
+function FormularioMatadero({ ajustes, onGuardar, onVolver, modo, inicial }: PropsFlujo & { modo: Modo }) {
+  const [crotales, setCrotales] = useState<string[]>(inicial?.crotales.length ? inicial.crotales : ['']);
+  const [matadero, setMatadero] = useState<string>(modo === 'ASTURIAS' ? (inicial?.matadero ?? MATADEROS_ASTURIAS[0]) : 'OTRO');
   const [otro, setOtro] = useState('');
-  const [fecha, setFecha] = useState(hoyIso());
+  const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
+  const censo = useCenso();
 
-  const completos = crotales.map((c) => completarCrotal(c, ajustes.prefijoCrotal));
+  const completos = crotales.map((c) => completarCrotal(c, ajustes.prefijoCrotal, censo));
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
   const nombre = matadero === 'OTRO' ? otro.trim() : matadero;
   const maxDias = modo === 'ASTURIAS' ? MAX_DIAS_GUIA_ASTURIAS : MAX_DIAS_GUIA_FUERA;
