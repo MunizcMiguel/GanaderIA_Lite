@@ -114,6 +114,21 @@ export function Inicio({
                   </button>
                 </li>
               ))}
+              <li>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuAbierto(false);
+                    onSincronizar();
+                  }}
+                  className="flex w-full items-center gap-4 bg-alerta px-4 py-3 text-left active:opacity-85"
+                >
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-white">
+                    <Icono nombre="sincronizar" className="h-6 w-6" />
+                  </span>
+                  <span className="text-lg font-bold text-white">Sincronizar con RemoWeb</span>
+                </button>
+              </li>
             </ul>
           </nav>
         </div>
