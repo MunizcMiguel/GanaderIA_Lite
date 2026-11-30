@@ -59,21 +59,20 @@ export function Inicio({
             <Marca />
             <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Lite</span>
           </div>
-          <button
-            type="button"
-            onClick={onAvisos}
-            aria-label={totalPendientes ? `${totalPendientes} cosas pendientes` : 'Nada pendiente'}
-            className={`relative ml-1 flex h-12 w-12 items-center justify-center rounded-xl border ${
-              totalPendientes ? 'border-amarillo bg-amarillo text-tinta shadow-sm' : 'border-linea text-gris'
-            } active:opacity-80`}
-          >
-            <Icono nombre="urgencia" className="h-7 w-7" />
-            {totalPendientes > 0 && (
+          {/* Solo aparece si hay algo pendiente; con todo al día no se muestra. */}
+          {totalPendientes > 0 && (
+            <button
+              type="button"
+              onClick={onAvisos}
+              aria-label={`${totalPendientes} cosas pendientes`}
+              className="relative ml-1 flex h-12 w-12 items-center justify-center rounded-xl border border-amarillo bg-amarillo text-tinta shadow-sm active:opacity-80"
+            >
+              <Icono nombre="urgencia" className="h-7 w-7" />
               <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-alerta px-1 text-xs font-bold text-white">
                 {totalPendientes > 99 ? '99+' : totalPendientes}
               </span>
-            )}
-          </button>
+            </button>
+          )}
         </div>
         <button
           type="button"
