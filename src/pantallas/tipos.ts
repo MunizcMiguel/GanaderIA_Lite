@@ -1,5 +1,6 @@
 import type { Ajustes, Registro } from '../storage';
 import type { Contacto } from '../agenda';
+import type { DatosTransporte, Transporte } from '../transportes';
 import type { Interpretacion } from '../voz';
 
 export type NuevoRegistro = Omit<Registro, 'id' | 'creado' | 'hechoEnRemoWeb'>;
@@ -16,4 +17,7 @@ export interface PropsFlujo {
   /** Compradores y mercados guardados. */
   agenda?: Contacto[];
   onGuardarContacto?: (c: Omit<Contacto, 'id' | 'usado'>) => void;
+  /** Transportes guardados (agenda aparte). */
+  transportes?: Transporte[];
+  onGuardarTransporte?: (t: DatosTransporte) => void;
 }

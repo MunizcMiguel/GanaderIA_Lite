@@ -53,6 +53,13 @@ Al vender a un particular (nombre + CEA) o en un mercado (con su CEA), la casill
 lo recuerda. La próxima vez basta con **«Buscar en la agenda»**; el CEA de un mercado guardado se rellena solo al
 elegirlo, y por voz se reconoce el nombre («vendo la 3901 a Casa Pepín»). La agenda se revisa y se borra en ⚙️ Ajustes.
 
+## Transportes (agenda aparte)
+
+En las ventas (mercado o particular) hay una sección **Transporte**: nombre, **código SIRENTRA** (ATES + 11 cifras,
+formato del manual de RemoWeb), **matrícula** y **nº de bastidor**. Con «Guardar este transporte» queda en su propia
+agenda; los 3 últimos usados aparecen como botones para elegirlos de un toque y el resto en «Ver todos». Se gestionan en
+⚙️ Ajustes → Transportes. Van en el paquete para RemoWeb (SIRENTRA y matrícula).
+
 ## Para escribir menos
 
 - **Crotal**: tras guardar el primer crotal completo (12 cifras), la app recuerda el inicio y

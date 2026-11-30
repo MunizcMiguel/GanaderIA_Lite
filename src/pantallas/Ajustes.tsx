@@ -1,25 +1,34 @@
 import { useState } from 'react';
 import type { Contacto } from '../agenda';
+import { detalleTransporte, type Transporte } from '../transportes';
 import { CONCEJOS_ASTURIAS } from '../datos';
 import { Icono } from '../iconos';
 import type { Ajustes as TAjustes } from '../storage';
 import { Cabecera, Campo, Cuerpo, Pantalla, Selector, Texto } from '../ui';
 
+interface Elemento {
+  id: string;
+  nombre: string;
+  detalle: string;
+}
+
 function ListaAgenda({
   titulo,
   contactos,
   onBorrar,
+  vacia = 'Vacía. Se rellena al guardar una venta con la casilla «Guardar en la agenda».',
 }: {
   titulo: string;
-  contactos: Contacto[];
+  contactos: Elemento[];
   onBorrar: (id: string) => void;
+  vacia?: string;
 }) {
   const [aBorrar, setABorrar] = useState<string | null>(null);
   return (
     <Campo titulo={titulo}>
       {contactos.length === 0 ? (
         <p className="rounded-lg border border-linea p-4 text-base text-gris">
-          Vacía. Se rellena al guardar una venta con la casilla «Guardar en la agenda».
+          {vacia}
         </p>
       ) : (
         <ul className="divide-y divide-linea rounded-lg border border-linea">
@@ -27,7 +36,7 @@ function ListaAgenda({
             <li key={c.id} className="flex items-center gap-3 px-4 py-3">
               <span className="flex min-w-0 flex-1 flex-col">
                 <span className="truncate text-lg font-semibold">{c.nombre}</span>
-                <span className="font-mono text-sm text-gris">{c.cea || 'Sin CEA'}</span>
+                <span className="truncate font-mono text-sm text-gris">{c.detalle}</span>
               </span>
               {aBorrar === c.id ? (
                 <span className="flex gap-2">
@@ -64,16 +73,23 @@ function ListaAgenda({
   );
 }
 
+const comoLista = (cs: Contacto[]): Elemento[] =>
+  cs.map((c) => ({ id: c.id, nombre: c.nombre, detalle: c.cea || 'Sin CEA' }));
+
 export function Ajustes({
   ajustes,
   agenda,
   onBorrarContacto,
+  transportes,
+  onBorrarTransporte,
   onGuardar,
   onVolver,
 }: {
   ajustes: TAjustes;
   agenda: Contacto[];
   onBorrarContacto: (id: string) => void;
+  transportes: Transporte[];
+  onBorrarTransporte: (id: string) => void;
   onGuardar: (a: TAjustes) => void;
   onVolver: () => void;
 }) {
@@ -108,13 +124,23 @@ export function Ajustes({
         </h2>
         <ListaAgenda
           titulo="Compradores"
-          contactos={agenda.filter((c) => c.tipo === 'PARTICULAR')}
+          contactos={comoLista(agenda.filter((c) => c.tipo === 'PARTICULAR'))}
           onBorrar={onBorrarContacto}
         />
         <ListaAgenda
           titulo="Mercados"
-          contactos={agenda.filter((c) => c.tipo === 'MERCADO')}
+          contactos={comoLista(agenda.filter((c) => c.tipo === 'MERCADO'))}
           onBorrar={onBorrarContacto}
+        />
+
+        <h2 className="flex items-center gap-2 border-t border-linea pt-6 text-xl font-extrabold">
+          <Icono nombre="matadero" className="h-6 w-6 text-marca" /> Transportes
+        </h2>
+        <ListaAgenda
+          titulo="Guardados"
+          contactos={transportes.map((t) => ({ id: t.id, nombre: t.nombre, detalle: detalleTransporte(t) }))}
+          onBorrar={onBorrarTransporte}
+          vacia="Vacía. Se rellena al guardar una venta con la casilla «Guardar este transporte»."
         />
       </Cuerpo>
     </Pantalla>

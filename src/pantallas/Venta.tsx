@@ -14,8 +14,10 @@ import {
   Pantalla,
   Texto,
 } from '../ui';
+import { limpiarTransporte, transporteGuardado, transporteVacio, type DatosTransporte } from '../transportes';
 import { completarCrotal, crotalValido, diasEntre, hoyIso } from '../util';
 import { BuscarAgenda } from './BuscarAgenda';
+import { CampoTransporte, sirentraMal, TRANSPORTE_VACIO } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
 import { SelectorMercado } from './SelectorMercado';
 import { VentasEnMarcha } from './VentasEnMarcha';
@@ -68,7 +70,15 @@ function BotonAgenda({ total, onClick }: { total: number; onClick: () => void })
   );
 }
 
-function CasillaAgenda({ marcada, onCambio }: { marcada: boolean; onCambio: (v: boolean) => void }) {
+function CasillaAgenda({
+  marcada,
+  onCambio,
+  texto = 'Guardar en la agenda para la próxima vez',
+}: {
+  marcada: boolean;
+  onCambio: (v: boolean) => void;
+  texto?: string;
+}) {
   return (
     <label className="flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border border-linea px-4 py-2 text-lg">
       <input
@@ -77,7 +87,7 @@ function CasillaAgenda({ marcada, onCambio }: { marcada: boolean; onCambio: (v: 
         onChange={(e) => onCambio(e.target.checked)}
         className="h-6 w-6 shrink-0 accent-[#0f3d2e]"
       />
-      Guardar en la agenda para la próxima vez
+      {texto}
     </label>
   );
 }
@@ -86,6 +96,8 @@ function FormularioVenta({
   ajustes,
   onGuardar,
   onGuardarContacto,
+  onGuardarTransporte,
+  transportes = [],
   onVolver,
   modo,
   inicial,
@@ -102,6 +114,8 @@ function FormularioVenta({
   const [destino, setDestino] = useState(inicial?.destino ?? contactoVoz?.cea ?? '');
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
   const [guardarEnAgenda, setGuardarEnAgenda] = useState(true);
+  const [transporte, setTransporte] = useState<DatosTransporte>(TRANSPORTE_VACIO);
+  const [guardarTransporte, setGuardarTransporte] = useState(true);
   const [verAgenda, setVerAgenda] = useState(false);
   const censo = useCenso();
 
@@ -137,6 +151,9 @@ function FormularioVenta({
       : !ceaMercadoNorm || agenda.some((c) => c.tipo === 'MERCADO' && c.nombre === nombreMercado && c.cea === ceaMercadoNorm);
   const puedeGuardarContacto = !yaGuardado && (modo === 'PARTICULAR' ? destinoValido : ceaValido(ceaMercadoNorm));
 
+  const hayTransporte = !transporteVacio(transporte);
+  const puedeGuardarTransporte = hayTransporte && !sirentraMal(transporte) && !transporteGuardado(transportes, transporte);
+
   const falta = !todosValidos
     ? 'crotal'
     : modo === 'MERCADO' && !nombreMercado
@@ -145,11 +162,24 @@ function FormularioVenta({
         ? 'CEA del mercado correcto (o déjalo vacío)'
         : modo === 'PARTICULAR' && !destinoValido
           ? 'CEA de la ganadería que compra'
-          : !fechaOk
-            ? 'fecha válida'
-            : '';
+          : sirentraMal(transporte)
+            ? 'SIRENTRA correcto (o déjalo vacío)'
+            : !fechaOk
+              ? 'fecha válida'
+              : '';
 
   const guardar = () => {
+    if (hayTransporte && (guardarTransporte || !puedeGuardarTransporte)) {
+      // Nuevo y con la casilla marcada, o ya guardado (sube arriba como último usado).
+      onGuardarTransporte?.(transporte);
+    }
+    const t = limpiarTransporte(transporte);
+    const datosTransporte: Record<string, string> = {
+      ...(t.nombre ? { Transporte: t.nombre } : {}),
+      ...(t.sirentra ? { SIRENTRA: t.sirentra } : {}),
+      ...(t.matricula ? { Matrícula: t.matricula } : {}),
+      ...(t.bastidor ? { Bastidor: t.bastidor } : {}),
+    };
     if (puedeGuardarContacto && guardarEnAgenda) {
       onGuardarContacto?.(
         modo === 'PARTICULAR'
@@ -167,10 +197,11 @@ function FormularioVenta({
       crotales: completos,
       datos:
         modo === 'MERCADO'
-          ? { Mercado: nombreMercado, ...(ceaMercadoNorm ? { 'CEA mercado': ceaMercadoNorm } : {}) }
+          ? { Mercado: nombreMercado, ...(ceaMercadoNorm ? { 'CEA mercado': ceaMercadoNorm } : {}), ...datosTransporte }
           : {
               ...(nombreComprador.trim() ? { Comprador: nombreComprador.trim() } : {}),
               'Explotación destino': destinoNorm,
+              ...datosTransporte,
             },
     });
   };
@@ -199,6 +230,15 @@ function FormularioVenta({
         )}
 
         {puedeGuardarContacto && <CasillaAgenda marcada={guardarEnAgenda} onCambio={setGuardarEnAgenda} />}
+
+        <CampoTransporte valor={transporte} onCambio={setTransporte} guardados={transportes} />
+        {puedeGuardarTransporte && (
+          <CasillaAgenda
+            marcada={guardarTransporte}
+            onCambio={setGuardarTransporte}
+            texto="Guardar este transporte para la próxima vez"
+          />
+        )}
 
         <CampoFecha titulo="¿Qué día sale?" valor={fecha} onCambio={setFecha} futuro />
         {!fechaOk && (
