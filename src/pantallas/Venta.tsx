@@ -7,16 +7,14 @@ import {
   Aviso,
   BotonGuardar,
   Cabecera,
-  Campo,
   CampoFecha,
   Cuerpo,
   Pantalla,
-  Texto,
 } from '../ui';
 import { activos, resolverCrotal } from '../ganaderia';
 import { crotalValido, diasEntre, hoyIso } from '../util';
 import { CampoVariosAnimales } from './CamposCrotal';
-import { CasillaGuardar, useTransporte } from './CampoTransporte';
+import { useTransporte } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
 import { SelectorLugar, type ConfigLugar, type LugarInfo } from './SelectorLugar';
 import { SelectorMercado, todosLosMercados } from './SelectorMercado';
@@ -115,8 +113,7 @@ function FormularioVenta({
       ? inicial.crotales.map((c) => resolverCrotal(c, activos(animales).map((a) => a.crotal)))
       : [''],
   );
-  const [mercado, setMercadoEstado] = useState<string>(inicial?.mercado ?? MERCADOS[0].nombre);
-  const [ceaMercado, setCeaMercado] = useState(() => ceaGuardadoDe(inicial?.mercado ?? MERCADOS[0].nombre));
+  const [mercado, setMercado] = useState<string>(inicial?.mercado ?? MERCADOS[0].nombre);
   const compradores = buscarContactos(agenda, 'PARTICULAR').map(comoLugar);
   const usosCompradores = useMemo(() => cargarUsosDe('compradores'), []);
   // Comprador: el dictado («a Casa Pepín») o el CEA dictado, si están en la agenda.
@@ -127,20 +124,14 @@ function FormularioVenta({
     return compradores.find((c) => c.cea === cea) ?? { id: 'dictado', nombre: `Ganadería ${cea}`, localidad: '', provincia: '', cea };
   });
   const [fecha, setFecha] = useState(inicial?.fecha ?? hoyIso());
-  const [guardarCeaMercado, setGuardarCeaMercado] = useState(true);
 
-  // Al cambiar de mercado, se rellena su CEA si ya se conoce.
-  const setMercado = (nombre: string) => {
-    setMercadoEstado(nombre);
-    setCeaMercado(ceaGuardadoDe(nombre));
-  };
 
   const completos = crotales;
   const todosValidos = completos.length > 0 && completos.every(crotalValido);
   const destinoNorm = normalizarCea(comprador?.cea ?? '');
   const destinoValido = ceaValido(destinoNorm);
-  const ceaMercadoNorm = normalizarCea(ceaMercado);
-  const ceaMercadoMal = ceaMercadoNorm !== '' && !ceaValido(ceaMercadoNorm);
+  // El CEA del mercado sale de la lista de mercados o de la agenda; no se vuelve a pedir.
+  const ceaMercadoNorm = normalizarCea(ceaGuardadoDe(mercado));
   // Un mercado que no está en la lista se trata como de fuera (plazo más corto, por prudencia).
   const enAsturias =
     modo === 'MERCADO'
@@ -150,8 +141,6 @@ function FormularioVenta({
   const dias = diasEntre(hoyIso(), fecha);
   const fechaOk = dias >= 0 && dias <= maxDias;
   const nombreMercado = mercado.trim();
-  // ¿El CEA del mercado es nuevo? Entonces se ofrece guardarlo para la próxima vez.
-  const ceaMercadoNuevo = modo === 'MERCADO' && ceaValido(ceaMercadoNorm) && ceaMercadoNorm !== ceaGuardadoDe(nombreMercado);
 
   // A mercado el transporte es opcional; a particular se pide además el código de movimiento (obligatorio).
   const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: modo === 'PARTICULAR' });
@@ -160,8 +149,6 @@ function FormularioVenta({
     ? 'crotal'
     : modo === 'MERCADO' && !nombreMercado
       ? 'mercado'
-      : modo === 'MERCADO' && ceaMercadoMal
-        ? 'CEA del mercado correcto (o déjalo vacío)'
         : modo === 'PARTICULAR' && !comprador
           ? 'ganadería que compra'
           : modo === 'PARTICULAR' && !destinoValido
@@ -174,9 +161,6 @@ function FormularioVenta({
 
   const guardar = () => {
     const datosTransporte = salida.confirmar();
-    if (ceaMercadoNuevo && guardarCeaMercado) {
-      onGuardarContacto?.({ tipo: 'MERCADO', nombre: nombreMercado, cea: ceaMercadoNorm });
-    }
     if (modo === 'PARTICULAR' && comprador) {
       // El comprador sube arriba en la agenda (último usado).
       onGuardarContacto?.({ tipo: 'PARTICULAR', nombre: comprador.nombre, cea: destinoNorm });
@@ -204,15 +188,7 @@ function FormularioVenta({
         <CampoVariosAnimales valores={crotales} onCambio={setCrotales} />
 
         {modo === 'MERCADO' ? (
-          <>
-            <SelectorMercado valor={mercado} onCambio={setMercado} />
-            <Campo titulo="CEA del mercado (opcional)">
-              <Texto valor={ceaMercado} onCambio={(v) => setCeaMercado(v.toUpperCase())} placeholder="ES33..." />
-            </Campo>
-            {ceaMercadoNuevo && (
-              <CasillaGuardar marcada={guardarCeaMercado} onCambio={setGuardarCeaMercado} texto="Recordar este CEA para la próxima vez" />
-            )}
-          </>
+          <SelectorMercado valor={mercado} onCambio={setMercado} />
         ) : (
           <SelectorLugar
             config={CONFIG_COMPRADOR}
