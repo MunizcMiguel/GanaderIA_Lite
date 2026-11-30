@@ -35,7 +35,7 @@ export function SeguimientoVenta({
                     hecho ? `${e.punto} border-transparent` : 'border-linea bg-white'
                   } ${esActual ? 'ring-4 ring-black/10' : ''}`}
                 >
-                  {hecho && i < iActual && <Icono nombre="ok" className={`h-4 w-4 ${e.id === 'GUIA_TRAMITE' ? 'text-tinta' : 'text-white'}`} />}
+                  {hecho && i < iActual && <Icono nombre="ok" className="h-4 w-4 text-white" />}
                 </span>
                 {i < ESTADOS_VENTA.length - 1 && (
                   <span className={`w-0.5 flex-1 ${i < iActual ? 'bg-gris/40' : 'bg-linea'}`} />

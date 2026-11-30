@@ -13,8 +13,9 @@
   --color-fondo: #ffffff;
   --color-alerta: #b42318;
   /* Estados de las ventas */
-  --color-aprobada: #16a34a;
-  --color-enviada: #1d4ed8;
+  --color-estado-rojo: #dc2626;
+  --color-estado-naranja: #ea580c;
+  --color-estado-verde: #16a34a;
 }
 
 @layer base {

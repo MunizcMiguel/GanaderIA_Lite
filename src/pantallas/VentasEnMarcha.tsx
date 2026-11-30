@@ -59,7 +59,7 @@ export function VentasEnMarcha({ registros, onVer }: { registros: Registro[]; on
           {ESTADOS_VENTA.map((e) => (
             <li key={e.id} className="flex items-center gap-1.5">
               <span className={`h-3 w-3 rounded-full ${e.punto}`} aria-hidden />
-              {e.accion}
+              {e.corto}
             </li>
           ))}
         </ul>

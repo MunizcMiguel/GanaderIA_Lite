@@ -5,6 +5,8 @@ export interface InfoEstado {
   id: EstadoVenta;
   /** Texto completo del estado. */
   etiqueta: string;
+  /** Texto corto para la leyenda de colores. */
+  corto: string;
   /** Texto del botón que lleva a este estado. */
   accion: string;
   /** Clases para la etiqueta de color (fondo + texto). */
@@ -13,31 +15,35 @@ export interface InfoEstado {
   punto: string;
 }
 
-/** Orden del trámite de una venta. Colores pedidos: amarillo, verde, azul y verde oscuro. */
+/** Orden del trámite de una venta. Colores: rojo, naranja, verde y verde oscuro (histórico). */
 export const ESTADOS_VENTA: InfoEstado[] = [
   {
     id: 'GUIA_TRAMITE',
-    etiqueta: 'Guía enviada, en trámite',
+    corto: 'Guía enviada',
+    etiqueta: 'Guía enviada (no aprobada por el Principado)',
     accion: 'Guía enviada',
-    pastilla: 'bg-amarillo text-tinta',
-    punto: 'bg-amarillo',
+    pastilla: 'bg-estado-rojo text-white',
+    punto: 'bg-estado-rojo',
   },
   {
     id: 'GUIA_APROBADA',
-    etiqueta: 'Guía aprobada por el Principado',
+    corto: 'Guía aprobada',
+    etiqueta: 'Guía aprobada por el Principado (la vaca se puede enviar)',
     accion: 'Guía aprobada por el Principado',
-    pastilla: 'bg-aprobada text-white',
-    punto: 'bg-aprobada',
+    pastilla: 'bg-estado-naranja text-white',
+    punto: 'bg-estado-naranja',
   },
   {
     id: 'ENVIADA',
-    etiqueta: 'Vaca enviada, pendiente de confirmar la baja',
-    accion: 'Vaca enviada',
-    pastilla: 'bg-enviada text-white',
-    punto: 'bg-enviada',
+    corto: 'Vaca enviada',
+    etiqueta: 'Vaca enviada (confirmado por el ganadero)',
+    accion: 'Confirmo que la vaca se ha enviado',
+    pastilla: 'bg-estado-verde text-white',
+    punto: 'bg-estado-verde',
   },
   {
     id: 'BAJA_CONFIRMADA',
+    corto: 'Baja confirmada (histórico)',
     etiqueta: 'Baja confirmada por el Principado',
     accion: 'Baja confirmada por el Principado',
     pastilla: 'bg-marca text-amarillo',
