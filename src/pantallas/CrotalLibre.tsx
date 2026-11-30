@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { useCenso } from '../censo';
-import { buscarLibres, soloCifras } from '../ganaderia';
+import { activos, buscarLibres, edadTexto, soloCifras } from '../ganaderia';
 import { Icono } from '../iconos';
 import { Campo } from '../ui';
 import { crotalValido } from '../util';
+import { normalizar } from '../voz';
 
 /**
  * Dibujo de un crotal como el real: triángulo amarillo con el agujero arriba, el código pequeño
@@ -30,30 +31,55 @@ export function CrotalDibujo({ crotal, className = 'h-24 w-24', marcado = false 
   );
 }
 
-/** Ventana con todos los crotales sin asignar, en orden, en una matriz de 3 columnas. */
+/** Elemento de la matriz: un crotal y, si es una vaca, su nombre y datos. */
+export interface ElementoCrotal {
+  crotal: string;
+  nombre?: string;
+  detalle?: string;
+}
+
+/** Busca por las últimas cifras del crotal o por el nombre de la vaca. */
+export function filtrarElementos(elementos: ElementoCrotal[], texto: string): ElementoCrotal[] {
+  const t = normalizar(texto);
+  if (!t) return elementos;
+  const cifras = soloCifras(t);
+  if (cifras && cifras === t.replace(/\s/g, '')) return elementos.filter((e) => e.crotal.endsWith(cifras));
+  return elementos.filter((e) => normalizar(e.nombre ?? '').includes(t) || normalizar(e.detalle ?? '').includes(t));
+}
+
+/** Ventana con los crotales en una matriz de 3 columnas y un buscador por cifras o nombre. */
 function ElegirCrotal({
-  libres,
+  titulo,
+  subtitulo,
+  elementos,
   seleccionado,
+  busquedaInicial = '',
+  vacio,
   onElegir,
   onCerrar,
 }: {
-  libres: string[];
+  titulo: string;
+  subtitulo: string;
+  elementos: ElementoCrotal[];
   seleccionado: string;
+  busquedaInicial?: string;
+  vacio: string;
   onElegir: (crotal: string) => void;
   onCerrar: () => void;
 }) {
-  const [cifras, setCifras] = useState('');
+  const [busqueda, setBusqueda] = useState(busquedaInicial);
   const [manual, setManual] = useState('');
-  const lista = buscarLibres(libres, cifras);
+  const lista = filtrarElementos(elementos, busqueda);
+  const conNombres = elementos.some((e) => e.nombre);
   const manualCompleto = soloCifras(manual).length === 12 ? 'ES' + soloCifras(manual) : '';
 
   return (
-    <div className="fixed inset-0 z-30 flex flex-col bg-black/40" role="dialog" aria-modal="true" aria-label="Elegir crotal">
+    <div className="fixed inset-0 z-30 flex flex-col bg-black/40" role="dialog" aria-modal="true" aria-label={titulo}>
       <div className="mt-auto flex max-h-[92dvh] w-full flex-col rounded-t-2xl bg-white sm:mx-auto sm:max-w-xl">
         <div className="flex items-center justify-between border-b border-linea px-4 py-3">
           <div className="flex flex-col leading-tight">
-            <h2 className="text-lg font-bold">Crotales sin asignar</h2>
-            <span className="text-sm text-gris">{libres.length} en el cajón · toca uno para elegirlo</span>
+            <h2 className="text-lg font-bold">{titulo}</h2>
+            <span className="text-sm text-gris">{subtitulo}</span>
           </div>
           <button
             type="button"
@@ -65,34 +91,37 @@ function ElegirCrotal({
           </button>
         </div>
 
-        <div className="flex flex-col gap-3 overflow-y-auto px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          {libres.length > 6 && (
+        <div className="border-b border-linea px-4 py-3">
+          <div className="relative">
+            <Icono nombre="desaparicion" className="pointer-events-none absolute top-1/2 left-3 h-5 w-5 -translate-y-1/2 text-gris" />
             <input
               type="text"
-              inputMode="numeric"
-              value={cifras}
-              onChange={(e) => setCifras(soloCifras(e.target.value).slice(0, 4))}
-              placeholder="Buscar por las últimas cifras"
-              aria-label="Buscar crotal por sus últimas cifras"
-              className="h-12 w-full rounded-lg border border-linea px-4 text-lg outline-none focus:border-marca focus:ring-2 focus:ring-marca/25"
+              inputMode={conNombres ? 'text' : 'numeric'}
+              value={busqueda}
+              onChange={(e) => setBusqueda(e.target.value)}
+              placeholder={conNombres ? 'Últimas 4 cifras o nombre de la vaca' : 'Últimas 4 cifras'}
+              aria-label="Buscar crotal"
+              className="h-12 w-full rounded-lg border border-linea pr-4 pl-10 text-lg outline-none focus:border-marca focus:ring-2 focus:ring-marca/25"
             />
-          )}
+          </div>
+        </div>
 
+        <div className="flex flex-col gap-3 overflow-y-auto px-4 pt-3 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {lista.length === 0 ? (
-            <p className="py-4 text-center text-base text-gris">
-              {libres.length === 0 ? 'No te quedan crotales sin asignar.' : `Ningún crotal acaba en ${cifras}.`}
-            </p>
+            <p className="py-4 text-center text-base text-gris">{elementos.length === 0 ? vacio : 'No hay ninguno con esa búsqueda.'}</p>
           ) : (
-            <ul className="grid grid-cols-3 gap-x-2 gap-y-1">
-              {lista.map((c) => (
-                <li key={c}>
+            <ul className="grid grid-cols-3 gap-x-2 gap-y-2">
+              {lista.map((e) => (
+                <li key={e.crotal}>
                   <button
                     type="button"
-                    onClick={() => onElegir(c)}
-                    aria-pressed={c === seleccionado}
-                    className={`flex w-full flex-col items-center rounded-xl py-1 active:bg-marca-claro ${c === seleccionado ? 'bg-marca-claro' : ''}`}
+                    onClick={() => onElegir(e.crotal)}
+                    aria-pressed={e.crotal === seleccionado}
+                    className={`flex w-full flex-col items-center rounded-xl py-1 active:bg-marca-claro ${e.crotal === seleccionado ? 'bg-marca-claro' : ''}`}
                   >
-                    <CrotalDibujo crotal={c} className="h-auto w-full max-w-28" marcado={c === seleccionado} />
+                    <CrotalDibujo crotal={e.crotal} className="h-auto w-full max-w-28" marcado={e.crotal === seleccionado} />
+                    {e.nombre && <span className="w-full truncate px-1 text-center text-sm font-bold">{e.nombre}</span>}
+                    {e.detalle && <span className="w-full truncate px-1 text-center text-xs text-gris">{e.detalle}</span>}
                   </button>
                 </li>
               ))}
@@ -200,8 +229,89 @@ export function CampoCrotalLibre({
 
       {buscando && (
         <ElegirCrotal
-          libres={libres}
+          titulo="Crotales sin asignar"
+          subtitulo={`${libres.length} en el cajón · toca uno para elegirlo`}
+          elementos={libres.map((crotal) => ({ crotal }))}
+          vacio="No te quedan crotales sin asignar."
           seleccionado={valor}
+          onCerrar={() => setBuscando(false)}
+          onElegir={(c) => {
+            onCambio(c);
+            setBuscando(false);
+          }}
+        />
+      )}
+    </Campo>
+  );
+}
+
+/**
+ * Madre del ternero: hueco con la vaca elegida y «Buscar» para elegirla entre las hembras activas
+ * de la ganadería (matriz de crotales con su nombre, buscador por cifras o por nombre).
+ */
+export function CampoMadre({ valor, onCambio }: { valor: string; onCambio: (v: string) => void }) {
+  const { animales } = useCenso();
+  const [buscando, setBuscando] = useState(false);
+  const hembras = activos(animales)
+    .filter((a) => a.sexo !== 'Macho')
+    .sort((a, b) => a.crotal.slice(-4).localeCompare(b.crotal.slice(-4)));
+  const elegida = crotalValido(valor) ? animales.find((a) => a.crotal === valor) : undefined;
+  const elementos: ElementoCrotal[] = hembras.map((a) => ({
+    crotal: a.crotal,
+    nombre: a.nombre ?? 'Ternera',
+    detalle: [a.raza, edadTexto(a.nacimiento)].filter(Boolean).join(' · '),
+  }));
+  // Cifras dictadas sin resolver (p. ej. dos vacas acaban igual): se abre la búsqueda con ellas.
+  const cifrasPendientes = !crotalValido(valor) ? soloCifras(valor) : '';
+
+  return (
+    <Campo titulo="Madre">
+      {crotalValido(valor) ? (
+        <div className="flex items-center gap-3 rounded-2xl border-2 border-marca bg-marca-claro p-3">
+          <CrotalDibujo crotal={valor} className="h-24 w-24 shrink-0" />
+          <div className="flex min-w-0 flex-1 flex-col gap-2">
+            <span className="flex flex-col leading-tight">
+              <span className="truncate text-lg font-bold">{elegida?.nombre ?? 'Madre'}</span>
+              <span className="truncate text-sm text-gris">
+                {elegida ? [elegida.raza, edadTexto(elegida.nacimiento)].filter(Boolean).join(' · ') : 'No está en tu ganadería'}
+              </span>
+              <span className="truncate font-mono text-xs text-gris">{valor}</span>
+            </span>
+            <button
+              type="button"
+              onClick={() => setBuscando(true)}
+              className="flex h-11 items-center justify-center gap-2 rounded-xl border border-marca text-base font-semibold text-marca active:bg-marca-claro"
+            >
+              <Icono nombre="desaparicion" className="h-5 w-5" /> Buscar otra
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button
+          type="button"
+          onClick={() => setBuscando(true)}
+          className="flex items-center gap-3 rounded-2xl border-2 border-dashed border-linea bg-white p-3 text-left active:bg-marca-claro"
+        >
+          <span className="flex h-24 w-24 shrink-0 items-center justify-center rounded-xl bg-fondo text-gris">
+            <Icono nombre="vaca" className="h-12 w-12" />
+          </span>
+          <span className="flex min-w-0 flex-1 flex-col gap-2">
+            <span className="text-base text-gris">{cifrasPendientes ? `Varias vacas acaban en ${cifrasPendientes}` : 'Sin elegir'}</span>
+            <span className="flex h-12 items-center justify-center gap-2 rounded-xl bg-marca text-base font-bold text-amarillo shadow-sm">
+              <Icono nombre="desaparicion" className="h-5 w-5" /> Buscar la madre
+            </span>
+          </span>
+        </button>
+      )}
+
+      {buscando && (
+        <ElegirCrotal
+          titulo="Vacas de tu ganadería"
+          subtitulo={`${hembras.length} hembras · toca la madre`}
+          elementos={elementos}
+          vacio="No hay hembras en tu ganadería."
+          seleccionado={valor}
+          busquedaInicial={cifrasPendientes}
           onCerrar={() => setBuscando(false)}
           onElegir={(c) => {
             onCambio(c);

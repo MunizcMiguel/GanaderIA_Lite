@@ -103,6 +103,8 @@ RemoWeb en «Sincronizar».
 - **Nacimiento:** en el hueco del crotal se propone el **siguiente crotal del cajón** (sin asignar), dibujado como un
   crotal amarillo con sus 4 últimas cifras; se pulsa **Validar** o **Buscar otro**, que abre todos los crotales sin
   asignar en una matriz de 3 columnas para elegir uno de un toque.
+- **Madre:** el mismo hueco, con **Buscar la madre**: matriz de crotales de las hembras de la ganadería con su nombre
+  debajo. En las dos ventanas hay un buscador por **las 4 últimas cifras o por el nombre** de la vaca.
 - Al guardar, el registro se actualiza solo: el ternero entra y su crotal deja de estar libre; matadero y desaparición
   dan de baja; la venta da de baja cuando el Principado confirma la baja. Borrar un registro lo deshace.
 

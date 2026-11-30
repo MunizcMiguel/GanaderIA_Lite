@@ -5,7 +5,8 @@ import { activos, resolverCrotal } from '../ganaderia';
 import { Icono } from '../iconos';
 import { BotonGuardar, Cabecera, Campo, CampoCalendario, Cuerpo, Opciones, Pantalla } from '../ui';
 import { crotalValido, hoyIso } from '../util';
-import { CampoAnimal, CampoCrotalLibre } from './CamposCrotal';
+import { CampoCrotalLibre } from './CamposCrotal';
+import { CampoMadre } from './CrotalLibre';
 import type { PropsFlujo } from './tipos';
 
 type Sexo = 'HEMBRA' | 'MACHO' | '';
@@ -107,7 +108,7 @@ export function Nacimiento({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo
           </>
         )}
 
-        <CampoAnimal titulo="Madre" valor={madre} onCambio={setMadre} soloHembras />
+        <CampoMadre valor={madre} onCambio={setMadre} />
         <Campo titulo="Raza">
           <Opciones valor={raza} onCambio={setRaza} opciones={RAZAS.map((r) => ({ valor: r as string, texto: r }))} />
         </Campo>
