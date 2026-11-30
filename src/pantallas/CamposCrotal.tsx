@@ -1,5 +1,5 @@
 import { useCenso, type AnimalCenso } from '../censo';
-import { buscarLibres, buscarPorCifras, edadTexto, soloCifras } from '../ganaderia';
+import { buscarPorCifras, edadTexto, soloCifras } from '../ganaderia';
 import { Icono } from '../iconos';
 import { Campo } from '../ui';
 import { crotalValido } from '../util';
@@ -174,81 +174,4 @@ export function CampoVariosAnimales({ valores, onCambio }: { valores: string[]; 
   );
 }
 
-/** Crotal del ternero: se elige entre los crotales comprados que aún no se han puesto. */
-export function CampoCrotalLibre({
-  titulo,
-  valor,
-  onCambio,
-  excluir = [],
-}: {
-  titulo: string;
-  valor: string;
-  onCambio: (v: string) => void;
-  /** Crotales ya elegidos en otro campo (gemelos). */
-  excluir?: string[];
-}) {
-  const { libres: todosLibres, animales } = useCenso();
-  const libres = todosLibres.filter((c) => !excluir.includes(c));
-
-  if (crotalValido(valor)) {
-    const libre = libres.includes(valor);
-    const usado = animales.some((a) => a.crotal === valor);
-    return (
-      <Campo titulo={titulo}>
-        <Elegido
-          crotal={valor}
-          detalle={libre ? 'Crotal sin asignar' : ''}
-          aviso={usado ? 'Este crotal ya lo tiene otro animal de tu ganadería.' : !libre ? 'Este crotal no está entre tus crotales sin asignar.' : undefined}
-          onCambiar={() => onCambio('')}
-        />
-      </Campo>
-    );
-  }
-
-  const cifras = soloCifras(valor);
-  const encontrados = buscarLibres(libres, cifras);
-  const escribir = (v: string) => {
-    const c = soloCifras(v).slice(0, 12);
-    if (c.length === 12) return onCambio('ES' + c);
-    const m = buscarLibres(libres, c);
-    onCambio(c.length >= 4 && m.length === 1 ? m[0] : c);
-  };
-
-  return (
-    <Campo
-      titulo={titulo}
-      ayuda={
-        libres.length === 0
-          ? 'No te quedan crotales sin asignar: escribe las 12 cifras del crotal.'
-          : `Tienes ${libres.length} crotales sin asignar. Toca el siguiente o escribe sus 4 últimas cifras.`
-      }
-    >
-      {!cifras && libres.length > 0 && (
-        <ul className="divide-y divide-linea rounded-lg border border-linea">
-          {libres.slice(0, 3).map((c, i) => (
-            <Opcion key={c} crotal={c} detalle={i === 0 ? 'Siguiente libre' : undefined} onClick={() => onCambio(c)} />
-          ))}
-        </ul>
-      )}
-      <input
-        type="text"
-        inputMode="numeric"
-        value={cifras}
-        onChange={(e) => escribir(e.target.value)}
-        placeholder="5401"
-        aria-label={`${titulo}: últimas 4 cifras`}
-        className={CAJA}
-      />
-      {cifras.length >= 2 && encontrados.length > 0 && (
-        <ul className="divide-y divide-linea rounded-lg border border-linea">
-          {encontrados.slice(0, 6).map((c) => (
-            <Opcion key={c} crotal={c} onClick={() => onCambio(c)} />
-          ))}
-        </ul>
-      )}
-      {cifras.length >= 4 && encontrados.length === 0 && (
-        <p className="text-sm text-alerta">Ningún crotal sin asignar acaba en {cifras}.</p>
-      )}
-    </Campo>
-  );
-}
+export { CampoCrotalLibre } from './CrotalLibre';

@@ -96,7 +96,13 @@ export function Nacimiento({ ajustes, onGuardar, onVolver, inicial }: PropsFlujo
             <Campo titulo="Sexo">
               <Opciones valor={sexo2} onCambio={setSexo2} opciones={OPCIONES_SEXO} />
             </Campo>
-            <CampoCrotalLibre titulo="Crotal del 2.º ternero" valor={crotal2} onCambio={setCrotal2} excluir={[crotal]} />
+            <CampoCrotalLibre
+              titulo="Crotal del 2.º ternero"
+              valor={crotal2}
+              onCambio={setCrotal2}
+              // Si el 1.º aún no está validado, al 2.º se le propone el siguiente del cajón.
+              excluir={[crotalValido(crotal) ? crotal : (libres[0] ?? '')]}
+            />
             <div className="border-t border-linea" />
           </>
         )}
