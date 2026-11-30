@@ -8,18 +8,18 @@ const CAJA_ENTRADA =
 
 export function Cabecera({ titulo, subtitulo, onVolver }: { titulo: string; subtitulo?: string; onVolver: () => void }) {
   return (
-    <header className="sticky top-0 z-10 flex items-center gap-2 bg-marca px-2 py-2 text-white">
+    <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-linea bg-white px-3 py-3">
       <button
         type="button"
         onClick={onVolver}
         aria-label="Volver"
-        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg active:bg-white/15"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marca text-amarillo shadow-sm active:bg-marca-oscuro"
       >
         <Icono nombre="atras" />
       </button>
       <div className="flex flex-col leading-tight">
-        <h1 className="text-xl font-semibold">{titulo}</h1>
-        {subtitulo && <span className="text-sm text-white/80">{subtitulo}</span>}
+        <h1 className="text-xl font-extrabold text-tinta">{titulo}</h1>
+        {subtitulo && <span className="text-sm font-medium text-ia">{subtitulo}</span>}
       </div>
     </header>
   );
@@ -68,7 +68,7 @@ export function Opciones<T extends string>({
             onClick={() => onCambio(o.valor)}
             className={`min-h-14 rounded-lg border px-3 py-2 text-lg leading-tight font-medium ${
               activo
-                ? 'border-marca bg-marca text-white'
+                ? 'border-marca bg-marca font-bold text-amarillo'
                 : 'border-linea bg-white text-tinta active:bg-marca-claro'
             }`}
           >
@@ -283,8 +283,8 @@ export function BotonGuardar({
           type="button"
           disabled={!habilitado}
           onClick={onGuardar}
-          className={`h-14 w-full rounded-lg text-lg font-semibold tracking-wide ${
-            habilitado ? 'bg-marca text-white active:bg-marca-oscuro' : 'bg-linea text-gris'
+          className={`h-14 w-full rounded-2xl text-lg font-bold tracking-wide ${
+            habilitado ? 'bg-marca text-amarillo shadow-md active:bg-marca-oscuro' : 'bg-linea text-gris'
           }`}
         >
           Guardar

@@ -1,14 +1,16 @@
 @import "tailwindcss";
 
-/* Paleta sobria: verde corporativo Caja Rural de Asturias (aprox. Pantone 341 C) + grises. */
+/* Paleta de GanaderIA (como la app principal): verde bosque + amarillo crotal, fondo blanco. */
 @theme {
-  --color-marca: #007a5e;
-  --color-marca-oscuro: #005a45;
-  --color-marca-claro: #e6f2ef;
-  --color-tinta: #1d2a26;
-  --color-gris: #5f6b67;
-  --color-linea: #d5dbd9;
-  --color-fondo: #f5f6f6;
+  --color-marca: #0f3d2e;
+  --color-marca-oscuro: #0a2a20;
+  --color-marca-claro: #e8f1ec;
+  --color-ia: #047857;
+  --color-amarillo: #facc15;
+  --color-tinta: #0f1f18;
+  --color-gris: #52655c;
+  --color-linea: #dfe6e1;
+  --color-fondo: #ffffff;
   --color-alerta: #b42318;
 }
 

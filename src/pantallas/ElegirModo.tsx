@@ -26,16 +26,14 @@ export function ElegirModo<T extends string>({
               key={o.valor}
               type="button"
               onClick={() => onElegir(o.valor)}
-              className="flex min-h-24 items-center gap-4 rounded-xl border border-linea bg-white px-5 py-4 text-left active:bg-marca-claro"
+              className="flex min-h-28 items-center gap-4 rounded-2xl bg-marca px-5 py-4 text-left text-amarillo shadow-md active:bg-marca-oscuro"
             >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-marca-claro text-marca">
-                <Icono nombre={o.icono} className="h-7 w-7" />
-              </span>
+              <Icono nombre={o.icono} className="h-12 w-12 shrink-0" />
               <span className="flex flex-1 flex-col">
-                <span className="text-2xl font-semibold">{o.texto}</span>
-                <span className="text-base text-gris">{o.detalle}</span>
+                <span className="text-2xl font-bold">{o.texto}</span>
+                <span className="text-base text-white/80">{o.detalle}</span>
               </span>
-              <Icono nombre="derecha" className="h-6 w-6 text-gris" />
+              <Icono nombre="derecha" className="h-6 w-6 shrink-0" />
             </button>
           ))}
         </div>

@@ -40,6 +40,10 @@ const TRAZOS = {
       <path d="M8 12.5l2.8 2.8L16 9.5" />
     </>
   ),
+  /** Brote: el mismo símbolo del logo de la app principal. */
+  brote: (
+    <path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z" />
+  ),
   derecha: <path d="M9 6l6 6-6 6" />,
   atras: <path d="M19 12H5M12 19l-7-7 7-7" />,
   ajustes: (
@@ -70,6 +74,24 @@ const TRAZOS = {
 } as const;
 
 export type NombreIcono = keyof typeof TRAZOS;
+
+/** Logo de GanaderIA: cuadrado verde bosque con el brote en amarillo. */
+export function Logo({ tamano = 'h-11 w-11' }: { tamano?: string }) {
+  return (
+    <span className={`flex ${tamano} shrink-0 items-center justify-center rounded-xl bg-marca text-amarillo shadow-sm`}>
+      <Icono nombre="brote" className="h-[60%] w-[60%]" />
+    </span>
+  );
+}
+
+/** «Ganader» en tinta y «IA» en verde, como en la app principal. */
+export function Marca({ className = 'text-2xl' }: { className?: string }) {
+  return (
+    <span className={`font-extrabold tracking-tight text-tinta ${className}`}>
+      Ganader<span className="text-ia">IA</span>
+    </span>
+  );
+}
 
 export function Icono({ nombre, className = 'h-6 w-6' }: { nombre: NombreIcono; className?: string }) {
   return (

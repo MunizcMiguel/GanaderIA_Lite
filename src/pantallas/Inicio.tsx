@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { PLAZO_NOTIFICAR_DIAS } from '../datos';
-import { Icono } from '../iconos';
+import { Icono, Logo, Marca } from '../iconos';
 import type { Registro, TipoRegistro } from '../storage';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
 import { ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
@@ -28,38 +28,39 @@ export function Inicio({
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-fondo">
-      <header className="flex items-center justify-between bg-marca py-3 pr-2 pl-4 text-white">
-        <h1 className="text-xl font-semibold tracking-tight">
-          GanaderIA <span className="font-normal text-white/75">Lite</span>
-        </h1>
+      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-linea bg-white py-3 pr-2 pl-4">
+        <div className="flex items-center gap-3">
+          <Logo />
+          <div className="flex flex-col leading-none">
+            <Marca />
+            <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Lite</span>
+          </div>
+        </div>
         <button
           type="button"
           onClick={onAjustes}
           aria-label="Ajustes"
-          className="flex h-12 w-12 items-center justify-center rounded-lg active:bg-white/15"
+          className="flex h-12 w-12 items-center justify-center rounded-xl border border-linea text-marca active:bg-marca-claro"
         >
           <Icono nombre="ajustes" />
         </button>
       </header>
 
       <main className="flex flex-col gap-8 px-4 pt-6 pb-32">
-        <section className="flex flex-col gap-3">
-          <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Registrar</h2>
-          <div className="grid grid-cols-2 gap-3">
-            {BOTONES.map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => onAbrir(t)}
-                className="flex aspect-[5/4] flex-col items-start justify-between rounded-xl border border-linea bg-white p-4 text-left shadow-[0_1px_2px_rgba(0,0,0,0.04)] active:bg-marca-claro"
-              >
-                <span className="flex h-12 w-12 items-center justify-center rounded-full bg-marca-claro text-marca">
-                  <Icono nombre={ICONO_TIPO[t]} className="h-7 w-7" />
-                </span>
-                <span className="text-lg font-semibold sm:text-xl">{NOMBRE_TIPO[t]}</span>
-              </button>
-            ))}
-          </div>
+        <section className="grid grid-cols-2 gap-3">
+          {BOTONES.map((t) => (
+            <button
+              key={t}
+              type="button"
+              onClick={() => onAbrir(t)}
+              className="flex aspect-square min-w-0 flex-col items-center justify-center gap-3 rounded-2xl bg-marca px-2 text-amarillo shadow-md active:bg-marca-oscuro"
+            >
+              <Icono nombre={ICONO_TIPO[t]} className="h-14 w-14" />
+              <span className="w-full text-center text-[clamp(1rem,4.6vw,1.35rem)] leading-tight font-bold">
+                {NOMBRE_TIPO[t]}
+              </span>
+            </button>
+          ))}
         </section>
 
         <section className="flex flex-col gap-3">
@@ -105,9 +106,9 @@ export function Inicio({
           <button
             type="button"
             onClick={onSincronizar}
-            className="flex h-16 flex-1 items-center justify-center gap-2 rounded-lg border border-marca px-3 text-base leading-tight font-semibold text-marca active:bg-marca-claro"
+            className="flex h-16 flex-1 items-center justify-center gap-2 rounded-2xl bg-marca px-3 text-base leading-tight font-bold text-white active:bg-marca-oscuro"
           >
-            <Icono nombre="sincronizar" className="h-6 w-6 shrink-0" />
+            <Icono nombre="sincronizar" className="h-6 w-6 shrink-0 text-amarillo" />
             Sincronizar con RemoWeb
           </button>
           <button
