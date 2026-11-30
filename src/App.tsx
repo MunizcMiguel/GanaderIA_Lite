@@ -244,7 +244,7 @@ export default function App() {
           <ContactarRemoweb
             telefonoOca={ajustes.telefonoOca ?? ''}
             onTelefonoOca={(t) => setAjustes((a) => ({ ...a, telefonoOca: t }))}
-            onVolver={() => setVista({ tipo: 'AJUSTES' })}
+            onVolver={irInicio}
           />
         );
       case 'CROTALES':
@@ -275,7 +275,6 @@ export default function App() {
         return (
           <Ajustes
             ajustes={ajustes}
-            onContactar={() => setVista({ tipo: 'CONTACTO' })}
             onVolver={irInicio}
             onGuardar={(a) => {
               setAjustes(a);

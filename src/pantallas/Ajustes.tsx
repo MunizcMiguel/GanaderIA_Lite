@@ -5,17 +5,15 @@ import { Icono } from '../iconos';
 import { cargarUbicacion, guardarUbicacion, pedirUbicacion, type Ubicacion } from '../mataderos';
 import { Cabecera, Campo, Cuerpo, Pantalla, Selector, Texto } from '../ui';
 
-/** Ajustes de la ganadería. La agenda, los crotales y «Mi ganadería» están en el menú superior del inicio. */
+/** Ajustes de la ganadería. La agenda, los crotales, «Mi ganadería» y «Contactar RemoWeb» están en el menú superior del inicio. */
 export function Ajustes({
   ajustes,
   onGuardar,
   onVolver,
-  onContactar,
 }: {
   ajustes: TAjustes;
   onGuardar: (a: TAjustes) => void;
   onVolver: () => void;
-  onContactar: () => void;
 }) {
   const [concejo, setConcejo] = useState(ajustes.concejo);
   const [prefijo, setPrefijo] = useState(ajustes.prefijoCrotal);
@@ -26,21 +24,6 @@ export function Ajustes({
     <Pantalla>
       <Cabecera titulo="Ajustes" onVolver={onVolver} />
       <Cuerpo>
-        <button
-          type="button"
-          onClick={onContactar}
-          className="flex items-center gap-4 rounded-2xl bg-marca px-5 py-4 text-left text-amarillo shadow-md active:bg-marca-oscuro"
-        >
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-amarillo text-marca">
-            <Icono nombre="telefono" className="h-7 w-7" />
-          </span>
-          <span className="flex flex-1 flex-col">
-            <span className="text-xl font-bold">Contactar RemoWeb</span>
-            <span className="text-sm text-white/80">Llamar o escribir una consulta</span>
-          </span>
-          <Icono nombre="derecha" className="h-6 w-6 shrink-0" />
-        </button>
-
         <Campo
           titulo="Ubicación de la ganadería"
           ayuda="Sirve para poner arriba los mataderos más cercanos. Pulsa el botón estando en la ganadería."

@@ -31,7 +31,8 @@ misma madre.
 | **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
 | **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») |
 | **Agendas** | Compradores, mercados y transportes: ver, añadir a mano y borrar |
-| **Ajustes** | Concejo, inicio de crotales y **Contactar RemoWeb**: llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
+| **Contactar RemoWeb** | Llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
+| **Ajustes** | Concejo, inicio de crotales y ubicación de la ganadería |
 
 Junto al logo, el botón **⚠** muestra con un círculo rojo cuántas cosas hay pendientes (trámites sin comunicar o
 fuera de plazo, ventas en marcha, crotales perdidos sin duplicado, pocos crotales libres). Al tocarlo, la lista con lo
