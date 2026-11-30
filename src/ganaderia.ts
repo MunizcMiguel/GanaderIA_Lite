@@ -185,7 +185,8 @@ export function efectoAlGuardar(
       censo: { ...g.censo, animales: [...nuevos, ...g.censo.animales.filter((a) => !r.crotales.includes(a.crotal))] },
     };
   }
-  if (r.tipo === 'MATADERO' || r.tipo === 'DESAPARICION' || r.tipo === 'SACRIFICIO') {
+  // El matadero, como la venta, da de baja al animal cuando la Consejería tramita la baja (efectoBajaConfirmada).
+  if (r.tipo === 'DESAPARICION' || r.tipo === 'SACRIFICIO') {
     return { ...g, censo: marcarEstado(g.censo, r.crotales, 'BAJA', MOTIVO[r.tipo]) };
   }
   return g;
@@ -206,20 +207,24 @@ export function efectoAlBorrar(
     return { ...g, censo: { ...g.censo, animales: g.censo.animales.filter((a) => !r.crotales.includes(a.crotal)) } };
   }
   if (
-    r.tipo === 'MATADERO' ||
     r.tipo === 'DESAPARICION' ||
     r.tipo === 'SACRIFICIO' ||
-    (r.tipo === 'VENTA' && r.hechoEnRemoWeb)
+    ((r.tipo === 'VENTA' || r.tipo === 'MATADERO') && r.hechoEnRemoWeb)
   ) {
     return { ...g, censo: marcarEstado(g.censo, r.crotales, 'ACTIVO') };
   }
   return g;
 }
 
-/** Venta con la baja confirmada (o deshecha): los animales salen (o vuelven) de la ganadería. */
-export const efectoVentaConfirmada = (g: EstadoGanaderia, crotales: string[], confirmada: boolean): EstadoGanaderia => ({
+/** Venta o matadero con la baja confirmada (o deshecha): los animales salen (o vuelven) de la ganadería. */
+export const efectoVentaConfirmada = (
+  g: EstadoGanaderia,
+  crotales: string[],
+  confirmada: boolean,
+  tipo: 'VENTA' | 'MATADERO' = 'VENTA',
+): EstadoGanaderia => ({
   ...g,
-  censo: marcarEstado(g.censo, crotales, confirmada ? 'BAJA' : 'ACTIVO', confirmada ? MOTIVO.VENTA : undefined),
+  censo: marcarEstado(g.censo, crotales, confirmada ? 'BAJA' : 'ACTIVO', confirmada ? MOTIVO[tipo] : undefined),
 });
 
 /** 4 ventas de ejemplo, una en cada estado, con vacas del registro de ejemplo. */
@@ -247,5 +252,28 @@ export function ventasEjemplo(): Registro[] {
     hechoEnRemoWeb: estados[i] === 'BAJA_CONFIRMADA',
     estadoVenta: estados[i],
     pasos: estados.slice(0, i + 1).map((estado) => ({ estado, fecha: hoy })),
+  }));
+}
+
+/** 2 bajas a matadero de ejemplo (guía aprobada y animal ya salido), para ver el seguimiento. */
+export function mataderoEjemplo(): Registro[] {
+  const vacas = ganaderiaEjemplo().animales.filter((a) => a.sexo === 'Hembra' && a.nombre);
+  const hoy = hoyIso();
+  const estados: EstadoVenta[] = ['GUIA_APROBADA', 'ENVIADA'];
+  return estados.map((estado, i) => ({
+    id: `ejemplo-matadero-${i + 1}`,
+    tipo: 'MATADERO',
+    modo: 'ASTURIAS',
+    fecha: hoy,
+    crotales: [vacas[10 + i].crotal],
+    datos: {
+      Matadero: 'Serincar 92 SL',
+      'Localidad matadero': 'Noreña',
+      'Código de movimiento': `MV00${54321 + i}`,
+    },
+    creado: new Date().toISOString(),
+    hechoEnRemoWeb: false,
+    estadoVenta: estado,
+    pasos: (['GUIA_TRAMITE', 'GUIA_APROBADA', 'ENVIADA'] as EstadoVenta[]).slice(0, i + 2).map((e) => ({ estado: e, fecha: hoy })),
   }));
 }

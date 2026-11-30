@@ -100,6 +100,10 @@ transporte), y con la baja tramitada, **«Archivar trámite»**, que la pasa a *
 RemoWeb / la Consejería, así que ahí la app solo muestra que se está esperando. **«Archivar todos los casos cerrados»**
 archiva de una vez todas las ventas con la baja tramitada. La app arranca con 4 ventas de ejemplo, una en cada estado.
 
+Las **bajas a matadero** siguen el mismo trámite (guía enviada → guía aprobada → animal ya salió → baja tramitada),
+con sus vacas en curso bajo Asturias / Fuera de Asturias, «Confirmar salida», «Archivar trámite» y «Archivar todos los
+casos cerrados». La vaca sigue en la ganadería hasta que se tramita la baja. Hay 2 bajas a matadero de ejemplo.
+
 ## Mataderos
 
 En **Bajas → Matadero**, «Elegir matadero» abre una ventana con los mataderos en una **matriz de 3 columnas**: arriba los

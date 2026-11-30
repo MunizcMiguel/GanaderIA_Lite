@@ -1,4 +1,4 @@
-import { ventasEjemplo } from './ganaderia';
+import { mataderoEjemplo, ventasEjemplo } from './ganaderia';
 
 export type TipoRegistro = 'NACIMIENTO' | 'COMPRA' | 'VENTA' | 'MATADERO' | 'DESAPARICION' | 'SACRIFICIO';
 
@@ -52,7 +52,19 @@ function escribir(clave: string, valor: unknown) {
 }
 
 /** La primera vez se empieza con 3 ventas de ejemplo (una en cada estado). */
-export const cargarRegistros = () => leer<Registro[]>(CLAVE_REGISTROS, ventasEjemplo());
+export const cargarRegistros = (): Registro[] => {
+  const registros = leer<Registro[]>(CLAVE_REGISTROS, [...ventasEjemplo(), ...mataderoEjemplo()]);
+  // Las bajas a matadero de ejemplo llegan una vez también a quien ya usaba la app.
+  const BANDERA = 'ganaderia-lite:matadero-ejemplo';
+  try {
+    if (localStorage.getItem(BANDERA)) return registros;
+    localStorage.setItem(BANDERA, '1');
+  } catch {
+    return registros;
+  }
+  const nuevos = mataderoEjemplo().filter((m) => !registros.some((r) => r.id === m.id));
+  return [...registros, ...nuevos];
+};
 export const guardarRegistros = (r: Registro[]) => escribir(CLAVE_REGISTROS, r);
 
 export const cargarAjustes = () =>

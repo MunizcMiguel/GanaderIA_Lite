@@ -3,7 +3,7 @@ import { Icono } from '../iconos';
 import { descargarArchivo } from '../remoweb';
 import type { Registro } from '../storage';
 import { fechaBonita, hoyIso } from '../util';
-import { estadoDe, infoEstado } from '../ventas';
+import { conTramite, estadoDe, infoEstado } from '../ventas';
 import { Cabecera, Cuerpo, Opciones, Pantalla } from '../ui';
 import { GRUPO_TIPO, ICONO_TIPO, NOMBRE_GRUPO, NOMBRE_MODO, NOMBRE_TIPO, type Grupo } from './textos';
 
@@ -30,7 +30,7 @@ export function detalleLibro(r: Registro): string {
 
 /** Situación del trámite con RemoWeb. */
 function situacion(r: Registro): string {
-  if (r.tipo === 'VENTA') return infoEstado(estadoDe(r)).corto;
+  if (conTramite(r)) return infoEstado(estadoDe(r)).corto;
   return r.hechoEnRemoWeb ? 'Comunicado' : 'Pendiente';
 }
 

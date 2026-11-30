@@ -44,7 +44,7 @@ import {
   type EstadoGanaderia,
 } from './ganaderia';
 import { hoyIso, nuevoId, prefijoDe } from './util';
-import { archivarVenta, avanzarVenta, estadoDe, retrocederVenta } from './ventas';
+import { archivarVenta, avanzarVenta, conTramite, estadoDe, retrocederVenta } from './ventas';
 import type { Interpretacion } from './voz';
 
 type Vista =
@@ -60,7 +60,7 @@ type Vista =
   | { tipo: 'CONTACTO' }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number; desde?: 'ALTAS' | 'BAJAS' }
-  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeVentas?: boolean; desdeLibro?: boolean };
+  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeFlujo?: 'VENTA' | 'MATADERO'; desdeLibro?: boolean };
 
 export default function App() {
   const [vista, setVista] = useState<Vista>({ tipo: 'INICIO' });
@@ -115,8 +115,8 @@ export default function App() {
       id: nuevoId(),
       creado: new Date().toISOString(),
       hechoEnRemoWeb: false,
-      // Una venta empieza con la guía enviada y en trámite.
-      ...(nuevo.tipo === 'VENTA'
+      // Una venta o una baja a matadero empieza con la guía enviada y en trámite.
+      ...(conTramite(nuevo)
         ? { estadoVenta: 'GUIA_TRAMITE' as const, pasos: [{ estado: 'GUIA_TRAMITE' as const, fecha: hoyIso() }] }
         : {}),
     };
@@ -142,12 +142,14 @@ export default function App() {
     const nueva = avanzarVenta(r);
     setRegistros((rs) => rs.map((x) => (x.id === id ? nueva : x)));
     // Baja confirmada por el Principado: los animales salen de la ganadería.
-    if (estadoDe(nueva) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, true));
+    if (estadoDe(nueva) === 'BAJA_CONFIRMADA')
+      cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, true, r.tipo === 'MATADERO' ? 'MATADERO' : 'VENTA'));
   };
   const retrocederVentaId = (id: string) => {
     const r = registros.find((x) => x.id === id);
     if (!r) return;
-    if (estadoDe(r) === 'BAJA_CONFIRMADA') cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, false));
+    if (estadoDe(r) === 'BAJA_CONFIRMADA')
+      cambiarGanaderia((g) => efectoVentaConfirmada(g, r.crotales, false, r.tipo === 'MATADERO' ? 'MATADERO' : 'VENTA'));
     setRegistros((rs) => rs.map((x) => (x.id === id ? retrocederVenta(x) : x)));
   };
   // Casos cerrados (baja tramitada) que el ganadero archiva: pasan a «Históricos».
@@ -303,7 +305,7 @@ export default function App() {
             }
             // Las ventas siguen su propio trámite (guía → envío → baja), no se marcan de golpe.
             onMarcarTodos={() =>
-              setRegistros((rs) => rs.map((x) => (x.tipo === 'VENTA' ? x : { ...x, hechoEnRemoWeb: true })))
+              setRegistros((rs) => rs.map((x) => (conTramite(x) ? x : { ...x, hechoEnRemoWeb: true })))
             }
             onVolver={irInicio}
           />
@@ -321,9 +323,9 @@ export default function App() {
           transportes,
           onCambiarTransportistas: setTransportes,
           onGuardarContacto: (c: Omit<Contacto, 'id' | 'usado'>) => setAgenda((a) => guardarContacto(a, c)),
-          onVerRegistro: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
+          onVerRegistro: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeFlujo: vista.flujo === 'MATADERO' ? 'MATADERO' : 'VENTA' }),
           accionesVenta: {
-            onVer: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeVentas: true }),
+            onVer: (id: string) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeFlujo: vista.flujo === 'MATADERO' ? 'MATADERO' : 'VENTA' }),
             onAvanzar: avanzarVentaId,
             onRetroceder: retrocederVentaId,
             onBorrar: borrarRegistro,
@@ -346,8 +348,8 @@ export default function App() {
             registro={r}
             recienGuardado={vista.recien}
             onVolver={
-              vista.desdeVentas
-                ? () => setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() })
+              vista.desdeFlujo
+                ? () => setVista({ tipo: 'FLUJO', flujo: vista.desdeFlujo!, clave: Date.now() })
                 : vista.desdeLibro
                   ? () => setVista({ tipo: 'LIBRO' })
                   : irInicio
@@ -360,7 +362,7 @@ export default function App() {
             }
             onBorrar={() => {
               borrarRegistro(r.id);
-              if (vista.desdeVentas) setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() });
+              if (vista.desdeFlujo) setVista({ tipo: 'FLUJO', flujo: vista.desdeFlujo, clave: Date.now() });
               else irInicio();
             }}
           />

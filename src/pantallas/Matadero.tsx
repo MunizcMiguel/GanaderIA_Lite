@@ -15,6 +15,7 @@ import { crotalValido, diasEntre, hoyIso } from '../util';
 import { CampoVariosAnimales } from './CamposCrotal';
 import { useTransporte } from './CampoTransporte';
 import { ElegirModo } from './ElegirModo';
+import { VentasEnMarcha } from './VentasEnMarcha';
 import { enModo, SelectorMatadero, todosLosMataderos } from './SelectorMatadero';
 import type { PropsFlujo } from './tipos';
 
@@ -34,7 +35,21 @@ export function Matadero(props: PropsFlujo) {
           { valor: 'ASTURIAS', texto: 'Asturias', detalle: 'Matadero dentro del Principado', icono: 'asturias' },
           { valor: 'FUERA', texto: 'Fuera de Asturias', detalle: 'Otra comunidad autónoma', icono: 'fuera' },
         ]}
-      />
+      >
+        <VentasEnMarcha
+          tipo="MATADERO"
+          registros={props.registros ?? []}
+          acciones={
+            props.accionesVenta ?? {
+              onVer: (id) => props.onVerRegistro?.(id),
+              onAvanzar: () => {},
+              onRetroceder: () => {},
+              onBorrar: () => {},
+              onArchivar: () => {},
+            }
+          }
+        />
+      </ElegirModo>
     );
   }
   return <FormularioMatadero {...props} modo={modo} onVolver={() => setModo(null)} />;

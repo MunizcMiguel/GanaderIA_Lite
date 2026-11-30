@@ -83,7 +83,7 @@ export function SeguimientoVenta({
 
   return (
     <section className="flex flex-col gap-4 rounded-xl border border-linea p-4">
-      <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Estado de la venta</h2>
+      <h2 className="text-base font-semibold tracking-wide text-gris uppercase">{registro.tipo === 'MATADERO' ? 'Estado de la baja a matadero' : 'Estado de la venta'}</h2>
 
       <ol className="flex flex-col">
         {ESTADOS_VENTA.map((e, i) => {

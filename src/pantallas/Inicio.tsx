@@ -4,7 +4,7 @@ import { Icono, Logo, Marca } from '../iconos';
 import type { NombreIcono } from '../iconos';
 import type { Registro } from '../storage';
 import { diasEntre, fechaBonita, hoyIso } from '../util';
-import { estadoDe, infoEstado } from '../ventas';
+import { conTramite, estadoDe, infoEstado } from '../ventas';
 import { CON_PLAZO, ICONO_TIPO, NOMBRE_MODO, NOMBRE_TIPO } from './textos';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
@@ -217,7 +217,7 @@ function Fila({ r, onClick }: { r: Registro; onClick: () => void }) {
             {fechaBonita(r.fecha)}
           </span>
         </span>
-        {r.tipo === 'VENTA' && !r.hechoEnRemoWeb && (
+        {conTramite(r) && !r.hechoEnRemoWeb && (
           <span
             className={`h-3.5 w-3.5 shrink-0 rounded-full ${infoEstado(estadoDe(r)).punto}`}
             title={infoEstado(estadoDe(r)).etiqueta}

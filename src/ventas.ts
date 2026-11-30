@@ -56,11 +56,14 @@ export function estadoDe(r: Registro): EstadoVenta {
   return r.estadoVenta ?? (r.hechoEnRemoWeb ? 'BAJA_CONFIRMADA' : 'GUIA_TRAMITE');
 }
 
+/** Registros que siguen el trámite guía → salida → baja: ventas y bajas a matadero. */
+export const conTramite = (r: { tipo: string }) => r.tipo === 'VENTA' || r.tipo === 'MATADERO';
+
 /** Venta archivada: está en «Históricos» y no en los movimientos en curso. */
-export const ventaArchivada = (r: Registro) => r.tipo === 'VENTA' && !!r.archivada;
+export const ventaArchivada = (r: Registro) => conTramite(r) && !!r.archivada;
 
 /** Caso cerrado: la Consejería ya tramitó la baja, solo falta archivarlo. */
-export const ventaCerrada = (r: Registro) => r.tipo === 'VENTA' && !r.archivada && estadoDe(r) === 'BAJA_CONFIRMADA';
+export const ventaCerrada = (r: Registro) => conTramite(r) && !r.archivada && estadoDe(r) === 'BAJA_CONFIRMADA';
 
 /** Lo único que hace el ganadero en la venta: confirmar la salida (guía aprobada) y archivar (baja tramitada). */
 export function accionGanadero(e: EstadoVenta): 'CONFIRMAR_SALIDA' | 'ARCHIVAR' | null {
@@ -107,7 +110,7 @@ const PALABRAS_VACIAS = new Set(['de', 'del', 'la', 'las', 'los', 'el', 'y', 'ca
  * «Casa Pepín» → PEPIN. Si solo hay CEA, sus 5 últimas cifras.
  */
 export function siglasDestino(r: Registro): string {
-  const nombre = r.datos.Mercado ?? r.datos.Comprador ?? '';
+  const nombre = r.datos.Mercado ?? r.datos.Comprador ?? r.datos['Localidad matadero'] ?? r.datos.Matadero ?? '';
   const palabras = nombre
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')

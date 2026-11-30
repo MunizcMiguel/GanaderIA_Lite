@@ -85,9 +85,9 @@ function MenuVenta({ r, acciones, onCerrar }: { r: Registro; acciones: AccionesV
 
         {confirmarBorrar ? (
           <div className="flex flex-col gap-3 rounded-xl border border-alerta/40 p-4">
-            <p className="text-lg font-semibold">¿Borrar esta venta y su guía?</p>
+            <p className="text-lg font-semibold">¿Borrar {r.tipo === 'MATADERO' ? 'esta baja' : 'esta venta'} y su guía?</p>
             <p className="text-base text-gris">
-              Desaparece de las ventas. No se
+              Desaparece de {r.tipo === 'MATADERO' ? 'las bajas a matadero' : 'las ventas'}. No se
               puede deshacer.
             </p>
             <div className="grid grid-cols-2 gap-2">
@@ -146,10 +146,19 @@ function Rejilla({ ventas, onElegir }: { ventas: Registro[]; onElegir: (r: Regis
 }
 
 /** Ventas en curso (vacas en círculos del color de su estado) y, plegado, «Históricos» con las archivadas. */
-export function VentasEnMarcha({ registros, acciones }: { registros: Registro[]; acciones: AccionesVenta }) {
+export function VentasEnMarcha({
+  registros,
+  acciones,
+  tipo = 'VENTA',
+}: {
+  registros: Registro[];
+  acciones: AccionesVenta;
+  tipo?: 'VENTA' | 'MATADERO';
+}) {
   const [verHistorico, setVerHistorico] = useState(false);
   const [abierta, setAbierta] = useState<string | null>(null);
-  const ventas = registros.filter((r) => r.tipo === 'VENTA');
+  const ventas = registros.filter((r) => r.tipo === tipo);
+  const titulo = tipo === 'MATADERO' ? 'Bajas a matadero en curso' : 'Ventas en curso';
   const enMarcha = ventas.filter((r) => !ventaArchivada(r));
   const historico = ventas.filter(ventaArchivada);
   const cerradas = ventas.filter(ventaCerrada);
@@ -158,9 +167,9 @@ export function VentasEnMarcha({ registros, acciones }: { registros: Registro[];
   return (
     <div className="flex flex-col gap-6">
       <section className="flex flex-col gap-3">
-        <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Ventas en curso</h2>
+        <h2 className="text-base font-semibold tracking-wide text-gris uppercase">{titulo}</h2>
         {enMarcha.length === 0 ? (
-          <p className="rounded-xl border border-linea p-4 text-base text-gris">No hay ventas en curso.</p>
+          <p className="rounded-xl border border-linea p-4 text-base text-gris">No hay {tipo === 'MATADERO' ? 'bajas a matadero' : 'ventas'} en curso.</p>
         ) : (
           <Rejilla ventas={enMarcha} onElegir={(r) => setAbierta(r.id)} />
         )}

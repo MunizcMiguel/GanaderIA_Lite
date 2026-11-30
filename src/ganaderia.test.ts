@@ -45,9 +45,13 @@ describe('registro de la ganadería', () => {
     expect(deshecho.censo.animales.find((a) => a.crotal === 'ES030041205401')).toBeUndefined();
   });
 
-  it('matadero y venta confirmada dan de baja; ya no aparecen al buscar', () => {
+  it('matadero y venta dan de baja cuando se tramita la baja; ya no aparecen al buscar', () => {
     const vaca = censo.animales[7];
-    const g = efectoAlGuardar({ censo, libres }, { tipo: 'MATADERO', fecha: '2026-11-30', crotales: [vaca.crotal], datos: {} });
+    // Al pedir la guía a matadero la vaca sigue en la ganadería; sale al tramitarse la baja.
+    const pedida = efectoAlGuardar({ censo, libres }, { tipo: 'MATADERO', fecha: '2026-11-30', crotales: [vaca.crotal], datos: {} });
+    expect(activos(pedida.censo.animales).some((a) => a.crotal === vaca.crotal)).toBe(true);
+    const g = efectoVentaConfirmada(pedida, [vaca.crotal], true, 'MATADERO');
+    expect(g.censo.animales.find((a) => a.crotal === vaca.crotal)).toMatchObject({ estado: 'BAJA', motivoBaja: 'Matadero' });
     expect(activos(g.censo.animales).some((a) => a.crotal === vaca.crotal)).toBe(false);
     expect(buscarPorCifras(g.censo.animales, vaca.crotal.slice(-4)).some((a) => a.crotal === vaca.crotal)).toBe(false);
 

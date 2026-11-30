@@ -5,7 +5,7 @@ import { descargarArchivo, paqueteRemoWeb, URL_AGROFICINA } from '../remoweb';
 import type { Registro } from '../storage';
 import { Aviso, Cabecera, Cuerpo, Pantalla } from '../ui';
 import { hoyIso } from '../util';
-import { estadoDe } from '../ventas';
+import { conTramite, estadoDe } from '../ventas';
 
 function Boton({
   icono,
@@ -64,7 +64,7 @@ export function Sincronizar({
 }) {
   // Las ventas solo se envían mientras la guía está en trámite; luego siguen su seguimiento en Venta.
   const pendientes = registros.filter(
-    (r) => !r.hechoEnRemoWeb && (r.tipo !== 'VENTA' || estadoDe(r) === 'GUIA_TRAMITE'),
+    (r) => !r.hechoEnRemoWeb && (!conTramite(r) || estadoDe(r) === 'GUIA_TRAMITE'),
   );
   const [mensaje, setMensaje] = useState('');
   const [error, setError] = useState('');

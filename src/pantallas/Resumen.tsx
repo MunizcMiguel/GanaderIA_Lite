@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { conTramite } from '../ventas';
 import { PLAZO_NOTIFICAR_DIAS } from '../datos';
 import { Icono } from '../iconos';
 import type { Registro } from '../storage';
@@ -57,7 +58,7 @@ export function Resumen({
   onRetrocederVenta: () => void;
   onArchivarVenta: () => void;
 }) {
-  const esVenta = registro.tipo === 'VENTA';
+  const esVenta = conTramite(registro);
   const [copiado, setCopiado] = useState(false);
   const [confirmarBorrar, setConfirmarBorrar] = useState(false);
   const plazo =
