@@ -72,8 +72,8 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 
 ## Cuaderno de explotación (Asturias)
 
-El 4.º botón del inicio. Portada con **«Lo que te toca»** (registro del ganado, anotar abonados, plan de abonado y
-tratamientos, según las parcelas), el botón grande **«Anotar abonado»** y seis apartados:
+El 4.º botón del inicio. Portada con
+el botón grande **«Anotar abonado»** y seis apartados:
 
 - **Mis parcelas**: nombre de uso diario, hectáreas, uso (prado, pasto o cultivo) y SIGPAC opcional.
 - **Abonados** (registro de fertilización): dónde, qué (purín, estiércol, abono de saco), cuánto en cubas, toneladas

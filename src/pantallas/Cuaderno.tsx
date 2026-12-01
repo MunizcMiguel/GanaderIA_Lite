@@ -165,35 +165,13 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   );
 }
 
-/** Portada del cuaderno: lo que te toca, el botón de abonar, los apartados y el nitrógeno de este año. */
+/** Portada del cuaderno: el botón de abonar, los apartados y el nitrógeno de este año. */
 function Portada({ c, ganado, ir }: { c: TCuaderno; ganado: number; ir: (v: Vista) => void }) {
   const o = obligaciones(c);
   const balance = balanceAnual(c, anioActual());
   const pendientesHoy = c.abonados.filter((a) => a.fecha === hoyIso()).length;
   return (
     <>
-      <section className="flex flex-col gap-2 rounded-2xl border border-linea bg-white p-4">
-        <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Lo que te toca</h2>
-        {[
-          { ok: true, t: 'Registro del ganado', d: 'Altas, bajas y movimientos: se anotan solos al usar la app.' },
-          { ok: o.registro.obligado, t: 'Anotar los abonados', d: o.registro.motivo },
-          { ok: o.plan.obligado, t: 'Plan de abonado', d: o.plan.motivo },
-          { ok: c.tratamientos.length > 0, t: 'Tratamientos fitosanitarios', d: 'Solo si echas herbicidas o insecticidas.' },
-        ].map((x) => (
-          <div key={x.t} className="flex gap-3">
-            <span
-              className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full ${x.ok ? 'bg-marca text-amarillo' : 'border-2 border-linea text-gris'}`}
-            >
-              {x.ok ? <Icono nombre="ok" className="h-4 w-4" /> : '–'}
-            </span>
-            <span className="flex flex-col">
-              <span className="text-base font-bold">{x.t}</span>
-              <span className="text-sm text-gris">{x.d}</span>
-            </span>
-          </div>
-        ))}
-      </section>
-
       <button
         type="button"
         onClick={() => ir({ tipo: 'ABONAR' })}
