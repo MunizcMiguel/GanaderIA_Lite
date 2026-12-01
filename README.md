@@ -90,6 +90,10 @@ Normativa: RD 1051/2022 de nutrición sostenible (registro de abonados desde el 
 SGA). Los umbrales y valores de nitrógeno son orientativos y hay que confirmarlos con la Consejería.
 La app trae 4 parcelas, 6 abonados y 1 tratamiento de ejemplo.
 
+Botones preparados para más adelante (por ahora solo explican lo que harán, marcados «Pronto»):
+**Cargar mis parcelas de la PAC** (solo las del usuario, con su Cl@ve o certificado) y **Conectar con SGA o
+Campoastur** (enviar el cuaderno a SGA y recibir los abonos comprados, solo los datos de su explotación).
+
 ## Tarjeta: compartir datos con QR o WhatsApp
 
 Arriba, junto al nombre, el botón con forma de **tarjeta** tiene dos opciones:

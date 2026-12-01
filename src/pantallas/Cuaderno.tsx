@@ -112,6 +112,50 @@ function Mosaico({ icono, texto, detalle, onClick }: { icono: NombreIcono; texto
   );
 }
 
+/**
+ * Botón de una conexión que aún no está hecha: se ve y se puede tocar, pero solo explica lo que hará.
+ * Solo traerá o enviará los datos del propio ganadero (con su Cl@ve, certificado o permiso).
+ */
+function BotonProximamente({ icono, texto, detalle, explicacion }: { icono: NombreIcono; texto: string; detalle: string; explicacion: string }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <div className="flex flex-col gap-2">
+      <button
+        type="button"
+        onClick={() => setAbierto((v) => !v)}
+        aria-expanded={abierto}
+        className="flex min-h-16 items-center gap-3 rounded-2xl border-2 border-marca bg-white px-4 py-2 text-left active:bg-marca-claro"
+      >
+        <Icono nombre={icono} className="h-8 w-8 shrink-0 text-marca" />
+        <span className="flex flex-1 flex-col">
+          <span className="text-lg leading-tight font-bold text-marca">{texto}</span>
+          <span className="text-sm text-gris">{detalle}</span>
+        </span>
+        <span className="shrink-0 rounded-full bg-amarillo px-2 py-0.5 text-xs font-bold text-marca">Pronto</span>
+      </button>
+      {abierto && <Aviso>{explicacion}</Aviso>}
+    </div>
+  );
+}
+
+const BOTON_PAC = (
+  <BotonProximamente
+    icono="parcela"
+    texto="Cargar mis parcelas de la PAC"
+    detalle="Solo las parcelas de tu explotación"
+    explicacion="Muy pronto: entrarás con tu Cl@ve o certificado y se cargarán solo tus parcelas (nombre, hectáreas, uso y SIGPAC). Mientras tanto, añádelas a mano."
+  />
+);
+
+const BOTON_SGA = (
+  <BotonProximamente
+    icono="sincronizar"
+    texto="Conectar con SGA o Campoastur"
+    detalle="Solo los datos de tu explotación"
+    explicacion="Muy pronto: con tu permiso, se enviará tu cuaderno a SGA (Principado) y se recibirán los abonos que compres en Campoastur, siempre solo los de tu explotación. Mientras tanto, descarga el Excel."
+  />
+);
+
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
@@ -168,6 +212,9 @@ function Portada({ c, ganado, ir }: { c: TCuaderno; ganado: number; ir: (v: Vist
         <Mosaico icono="libro" texto="Plan de abonado" detalle={o.plan.obligado ? 'Obligatorio' : 'No obligatorio'} onClick={() => ir({ tipo: 'PLAN' })} />
         <Mosaico icono="descargar" texto="Sacar cuaderno" detalle="Excel, imprimir, SGA" onClick={() => ir({ tipo: 'EXPORTAR' })} />
       </div>
+
+      {BOTON_PAC}
+      {BOTON_SGA}
 
       {balance.length > 0 && (
         <Seccion titulo={`Nitrógeno orgánico ${anioActual()} (kg N/ha)`}>
@@ -498,6 +545,7 @@ export function Cuaderno({
       return pantalla(
         'Mis parcelas',
         <>
+          {BOTON_PAC}
           <ul className="divide-y divide-linea rounded-xl border border-linea bg-white">
             {c.parcelas.map((p) => (
               <Fila
@@ -701,6 +749,7 @@ export function Cuaderno({
       return pantalla(
         'Sacar el cuaderno',
         <>
+          {BOTON_SGA}
           <button
             type="button"
             onClick={() => descargarArchivo(`cuaderno-explotacion-${hoyIso()}.csv`, cuadernoCsv(c), 'text/csv;charset=utf-8')}
