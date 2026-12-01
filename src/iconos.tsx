@@ -94,7 +94,11 @@ const TRAZOS = {
       <path d="M5.5 16.2c.7-1.5 1.8-2.2 3-2.2s2.3.7 3 2.2M14 10h4.5M14 13.5h3.5" />
     </>
   ),
-  qr: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M16 16h2v2" />,
+  parcela: <path d="M3 7l6-3 6 3 6-3v13l-6 3-6-3-6 3zM9 4v13M15 7v13" />,
+  abono: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" />,
+  fito: <path d="M8 21h6M11 21V11M7 11h8l-1-4H8zM10 7V4h2M15 9h2M17 6.5l2-1M17 11.5l2 1M19 9h2" />,
+  descargar: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+    qr: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M16 16h2v2" />,
   camara: <path d="M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z" />,
   libro: <path d="M2 5h7a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H2zM22 5h-7a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h8z" />,
   atras: <path d="M19 12H5M12 19l-7-7 7-7" />,

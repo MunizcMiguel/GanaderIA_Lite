@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { importarFichas, leerEnlace, type Ficha } from './compartir';
+import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './cuaderno';
+import { Cuaderno } from './pantallas/Cuaderno';
 import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
 import { cargarTransportistas, guardarTransportistas, type Transportista } from './transportes';
@@ -75,6 +77,8 @@ export default function App() {
   const [censo, setCenso] = useState<Censo | null>(cargarCenso);
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transportista[]>(cargarTransportistas);
+  const [cuaderno, setCuaderno] = useState<TCuaderno>(cargarCuaderno);
+  useEffect(() => guardarCuaderno(cuaderno), [cuaderno]);
 
   // Un enlace compartido (WhatsApp o QR leído con la cámara del móvil) abre la app con datos para la agenda.
   useEffect(() => {
@@ -218,9 +222,11 @@ export default function App() {
       }
       case 'LIBRO':
         return (
-          <LibroCampo
+          <Cuaderno
+            cuaderno={cuaderno}
+            onCambiar={setCuaderno}
             registros={registros}
-            onVer={(id) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeLibro: true })}
+            onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeLibro: true })}
             onVolver={irInicio}
           />
         );

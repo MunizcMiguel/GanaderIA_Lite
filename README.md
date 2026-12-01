@@ -18,7 +18,7 @@ También: `npm install` y luego `npm run dev` dentro de esta carpeta (puerto 518
 |  | Desaparición | Animal · fecha · concejo · lugar · ¿denuncia? |
 |  | Sacrificio de urgencia | Animal · fecha · C.E.A. del matadero · motivo opcional |
 | **Movimientos** | Venta a mercado / particular | Animal(es) · mercado o comprador · (código de movimiento a particular) · transporte · día de salida |
-| **Libro de campo** | — | Todo lo anotado por fecha, con filtro Altas/Bajas/Movimientos y descarga para Excel |
+| **Cuaderno de explotación** | — | Todo lo anotado por fecha, con filtro Altas/Bajas/Movimientos y descarga para Excel |
 
 En **Nacimiento**, el botón **Gemelos** permite meter dos terneros (cada uno con su crotal libre y su sexo) de la
 misma madre.
@@ -69,6 +69,26 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
   descargar como archivo y abrir Agroficina Virtual.
 - **Traer de RemoWeb**: se carga el Excel de *Consultas → Censo → Buscar → Exportar*. Con el censo cargado basta con
   las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
+
+## Cuaderno de explotación (Asturias)
+
+El 4.º botón del inicio. Portada con **«Lo que te toca»** (registro del ganado, anotar abonados, plan de abonado y
+tratamientos, según las parcelas), el botón grande **«Anotar abonado»** y seis apartados:
+
+- **Mis parcelas**: nombre de uso diario, hectáreas, uso (prado, pasto o cultivo) y SIGPAC opcional.
+- **Abonados** (registro de fertilización): dónde, qué (purín, estiércol, abono de saco), cuánto en cubas, toneladas
+  o sacos, cómo y cuándo. La app calcula los **kg de nitrógeno por hectárea** y avisa del purín con abanico y de anotar
+  con más de un mes de retraso.
+- **Tratamientos** fitosanitarios: producto, nº de registro, dosis, motivo y carné de aplicador.
+- **Ganado**: el registro de altas, bajas y movimientos de siempre.
+- **Plan de abonado**: si te toca, y un borrador por parcela con lo que llevas y cuántas cubas caben.
+- **Sacar cuaderno**: Excel para la OCA o el técnico, imprimir o PDF, cómo pasarlo a SGA y los valores de cálculo
+  (m³ por cuba, kg por saco, nitrógeno del purín y del estiércol).
+
+Normativa: RD 1051/2022 de nutrición sostenible (registro de abonados desde el 1/1/2026 y plan de abonado desde el
+1/9/2026, con excepciones para explotaciones pequeñas y de pastos) y RD 1054/2022 (cuaderno digital; en Asturias, por
+SGA). Los umbrales y valores de nitrógeno son orientativos y hay que confirmarlos con la Consejería.
+La app trae 4 parcelas, 6 abonados y 1 tratamiento de ejemplo.
 
 ## Tarjeta: compartir datos con QR o WhatsApp
 

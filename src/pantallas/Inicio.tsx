@@ -20,7 +20,7 @@ const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [
   { id: 'ALTAS', texto: 'Altas', icono: 'altas' },
   { id: 'BAJAS', texto: 'Bajas', icono: 'bajas' },
   { id: 'MOVIMIENTOS', texto: 'Movimientos', icono: 'venta' },
-  { id: 'LIBRO', texto: 'Libro de campo', icono: 'libro' },
+  { id: 'LIBRO', texto: 'Cuaderno de explotación', icono: 'libro' },
 ];
 
 export function Inicio({
