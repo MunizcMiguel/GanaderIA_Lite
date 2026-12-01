@@ -165,23 +165,12 @@ function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) 
   );
 }
 
-/** Portada del cuaderno: el botón de abonar, los apartados y el nitrógeno de este año. */
+/** Portada del cuaderno: los apartados y el nitrógeno de este año. */
 function Portada({ c, ganado, ir }: { c: TCuaderno; ganado: number; ir: (v: Vista) => void }) {
   const o = obligaciones(c);
   const balance = balanceAnual(c, anioActual());
-  const pendientesHoy = c.abonados.filter((a) => a.fecha === hoyIso()).length;
   return (
     <>
-      <button
-        type="button"
-        onClick={() => ir({ tipo: 'ABONAR' })}
-        className="flex min-h-20 items-center justify-center gap-3 rounded-2xl bg-amarillo px-4 text-2xl font-extrabold text-marca shadow-md active:opacity-85"
-      >
-        <Icono nombre="abono" className="h-9 w-9" />
-        Anotar abonado
-        {pendientesHoy > 0 && <span className="text-base font-semibold">({pendientesHoy} hoy)</span>}
-      </button>
-
       <div className="grid grid-cols-2 gap-3">
         <Mosaico icono="parcela" texto="Mis parcelas" detalle={`${c.parcelas.length} · ${fmt(o.hectareas, 1)} ha`} onClick={() => ir({ tipo: 'PARCELAS' })} />
         <Mosaico icono="abono" texto="Abonados" detalle={`${c.abonados.length} anotados`} onClick={() => ir({ tipo: 'ABONADOS' })} />
@@ -483,7 +472,7 @@ function Fila({ icono, titulo, detalle, derecha, onClick }: { icono: NombreIcono
 }
 
 /**
- * Cuaderno de explotación (Asturias): portada con lo que te toca y «Anotar abonado», parcelas, abonados,
+ * Cuaderno de explotación (Asturias): portada con los apartados: parcelas, abonados (y dentro «Anotar abonado»),
  * tratamientos, registro del ganado, plan de abonado y sacar el cuaderno (Excel / imprimir / SGA).
  */
 export function Cuaderno({
@@ -565,7 +554,7 @@ export function Cuaderno({
     }
     case 'ABONAR': {
       const previo = c.abonados.find((a) => a.id === vista.id);
-      const volver = previo ? () => ir({ tipo: 'ABONADOS' }) : portada;
+      const volver = () => ir({ tipo: 'ABONADOS' });
       return pantalla(
         previo ? 'Editar abonado' : 'Anotar abonado',
         <FormAbonado

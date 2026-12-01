@@ -73,7 +73,7 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 ## Cuaderno de explotación (Asturias)
 
 El 4.º botón del inicio. Portada con
-el botón grande **«Anotar abonado»** y seis apartados:
+seis apartados (el botón «Anotar abonado» está dentro de Abonados):
 
 - **Mis parcelas**: nombre de uso diario, hectáreas, uso (prado, pasto o cultivo) y SIGPAC opcional.
 - **Abonados** (registro de fertilización): dónde, qué (purín, estiércol, abono de saco), cuánto en cubas, toneladas
