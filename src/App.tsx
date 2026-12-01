@@ -1,4 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+import { importarFichas, leerEnlace, type Ficha } from './compartir';
+import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
 import { cargarTransportistas, guardarTransportistas, type Transportista } from './transportes';
 import { CensoContext, cargarCenso, guardarCenso, type Censo } from './censo';
@@ -58,6 +60,9 @@ type Vista =
   | { tipo: 'AGENDAS' }
   | { tipo: 'AVISOS' }
   | { tipo: 'CONTACTO' }
+  | { tipo: 'LEER_TARJETA' }
+  | { tipo: 'MI_TARJETA' }
+  | { tipo: 'IMPORTAR'; fichas: Ficha[] }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number; desde?: 'ALTAS' | 'BAJAS' }
   | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeFlujo?: 'VENTA' | 'MATADERO'; desdeLibro?: boolean };
@@ -70,6 +75,19 @@ export default function App() {
   const [censo, setCenso] = useState<Censo | null>(cargarCenso);
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transportista[]>(cargarTransportistas);
+
+  // Un enlace compartido (WhatsApp o QR leído con la cámara del móvil) abre la app con datos para la agenda.
+  useEffect(() => {
+    const revisar = () => {
+      const fichas = leerEnlace(location.hash);
+      if (!fichas.length) return;
+      history.replaceState(null, '', location.pathname + location.search);
+      setVista({ tipo: 'IMPORTAR', fichas });
+    };
+    revisar();
+    window.addEventListener('hashchange', revisar);
+    return () => window.removeEventListener('hashchange', revisar);
+  }, []);
   const [libres, setLibres] = useState<string[]>(cargarCrotalesLibres);
   const [gestion, setGestion] = useState<GestionCrotales>(cargarGestion);
   const datosGanaderia = useMemo(() => ({ animales: censo?.animales ?? [], libres }), [censo, libres]);
@@ -107,6 +125,8 @@ export default function App() {
   }, [vista]);
 
   const irInicio = () => setVista({ tipo: 'INICIO' });
+  // Estable para que la cámara no se reinicie en cada pintado.
+  const leidoTarjeta = useCallback((fichas: Ficha[]) => setVista({ tipo: 'IMPORTAR', fichas }), []);
   const avisos = useMemo(() => calcularAvisos(registros, gestion, libres.length), [registros, gestion, libres]);
 
   const guardar = (nuevo: NuevoRegistro) => {
@@ -239,6 +259,23 @@ export default function App() {
             onVolver={irInicio}
           />
         );
+      case 'LEER_TARJETA':
+        return <LeerTarjeta onLeido={leidoTarjeta} onVolver={irInicio} />;
+      case 'MI_TARJETA':
+        return <MostrarMiTarjeta ajustes={ajustes} onGuardarAjustes={setAjustes} onVolver={irInicio} />;
+      case 'IMPORTAR':
+        return (
+          <ImportarFichas
+            fichas={vista.fichas}
+            onVolver={irInicio}
+            onGuardar={() => {
+              const r = importarFichas(vista.fichas, { agenda, transportes });
+              setAgenda(r.agenda);
+              setTransportes(r.transportes);
+              setVista({ tipo: 'AGENDAS' });
+            }}
+          />
+        );
       case 'CONTACTO':
         return (
           <ContactarRemoweb
@@ -267,6 +304,7 @@ export default function App() {
             transportes={transportes}
             onGuardarContacto={(c) => setAgenda((a) => guardarContacto(a, c))}
             onBorrarContacto={(id) => setAgenda((a) => a.filter((c) => c.id !== id))}
+            onEditarContacto={(id, cambios) => setAgenda((a) => a.map((c) => (c.id === id ? { ...c, ...cambios } : c)))}
             onCambiarTransportistas={setTransportes}
             onVolver={irInicio}
           />
@@ -380,8 +418,8 @@ export default function App() {
             }
             onAjustes={() => setVista({ tipo: 'AJUSTES' })}
             onMenu={(m) => setVista({ tipo: m })}
-            pendientes={avisos.length}
-            onAvisos={() => setVista({ tipo: 'AVISOS' })}
+            onLeerTarjeta={() => setVista({ tipo: 'LEER_TARJETA' })}
+            onMostrarTarjeta={() => setVista({ tipo: 'MI_TARJETA' })}
             onDictar={() => setDictando(true)}
             onSincronizar={() => setVista({ tipo: 'SINCRONIZAR' })}
             accionesTramite={{

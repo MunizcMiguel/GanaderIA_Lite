@@ -17,6 +17,8 @@ import {
 } from '../transportes';
 import { Campo, Texto } from '../ui';
 import { LogoCamion } from './LogoCamion';
+import { fichaDeTransportista } from '../compartir';
+import { CompartirFichas } from './Tarjeta';
 
 /** Casilla «Guardar … para la próxima vez». */
 export function CasillaGuardar({ marcada, onCambio, texto }: { marcada: boolean; onCambio: (v: boolean) => void; texto: string }) {
@@ -67,11 +69,22 @@ function BotonAnadir({ texto, onClick }: { texto: string; onClick: () => void })
   );
 }
 
-function FormTransportista({ numero, onGuardar, onCancelar }: { numero: number; onGuardar: (t: Transportista) => void; onCancelar: () => void }) {
-  const [nombre, setNombre] = useState('');
-  const [sirentra, setSirentra] = useState('');
-  const [telefono, setTelefono] = useState('');
-  const [tipo, setTipo] = useState<TipoCamion>(TIPOS_CAMION[numero % TIPOS_CAMION.length]);
+function FormTransportista({
+  numero,
+  inicial,
+  onGuardar,
+  onCancelar,
+}: {
+  numero: number;
+  /** Al editar: el transportista que se corrige (conserva sus camiones). */
+  inicial?: Transportista;
+  onGuardar: (t: Transportista) => void;
+  onCancelar: () => void;
+}) {
+  const [nombre, setNombre] = useState(inicial?.nombre ?? '');
+  const [sirentra, setSirentra] = useState(inicial?.sirentra ?? '');
+  const [telefono, setTelefono] = useState(inicial?.telefono ?? '');
+  const [tipo, setTipo] = useState<TipoCamion>(inicial?.tipo ?? TIPOS_CAMION[numero % TIPOS_CAMION.length]);
   const [matricula, setMatricula] = useState('');
   const [descripcion, setDescripcion] = useState('');
   const sirentraMal = sirentra.trim() !== '' && !sirentraValido(sirentra);
@@ -104,12 +117,12 @@ function FormTransportista({ numero, onGuardar, onCancelar }: { numero: number; 
           ))}
         </div>
       </Campo>
-      <Campo titulo="Primer camión (opcional)">
+      {!inicial && <Campo titulo="Primer camión (opcional)">
         <div className="grid grid-cols-2 gap-2">
           <Texto valor={matricula} onCambio={(v) => setMatricula(v.toUpperCase())} placeholder="Matrícula" />
           <Texto valor={descripcion} onCambio={setDescripcion} placeholder="Ej. 2 pisos" />
         </div>
-      </Campo>
+      </Campo>}
       <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={onCancelar} className={BOTON_SEC}>
           Cancelar
@@ -119,15 +132,17 @@ function FormTransportista({ numero, onGuardar, onCancelar }: { numero: number; 
           disabled={!nombre.trim() || sirentraMal}
           onClick={() =>
             onGuardar({
-              id: nuevoIdTransporte(),
+              id: inicial?.id ?? nuevoIdTransporte(),
               nombre: nombre.trim(),
               sirentra: normalizarSirentra(sirentra),
               telefono: telefono.trim(),
               tipo,
-              camiones: matricula.trim()
+              camiones: inicial
+                ? inicial.camiones
+                : matricula.trim()
                 ? [{ id: nuevoIdTransporte(), matricula: normalizarMatricula(matricula), bastidor: '', descripcion: descripcion.trim() }]
                 : [],
-              usado: new Date().toISOString(),
+              usado: inicial?.usado ?? new Date().toISOString(),
             })
           }
           className={BOTON}
@@ -139,10 +154,10 @@ function FormTransportista({ numero, onGuardar, onCancelar }: { numero: number; 
   );
 }
 
-function FormCamion({ onGuardar, onCancelar }: { onGuardar: (c: Camion) => void; onCancelar: () => void }) {
-  const [matricula, setMatricula] = useState('');
-  const [bastidor, setBastidor] = useState('');
-  const [descripcion, setDescripcion] = useState('');
+function FormCamion({ inicial, onGuardar, onCancelar }: { inicial?: Camion; onGuardar: (c: Camion) => void; onCancelar: () => void }) {
+  const [matricula, setMatricula] = useState(inicial?.matricula ?? '');
+  const [bastidor, setBastidor] = useState(inicial?.bastidor ?? '');
+  const [descripcion, setDescripcion] = useState(inicial?.descripcion ?? '');
   return (
     <div className="flex flex-col gap-4">
       <Campo titulo="Matrícula">
@@ -163,7 +178,7 @@ function FormCamion({ onGuardar, onCancelar }: { onGuardar: (c: Camion) => void;
           disabled={!matricula.trim()}
           onClick={() =>
             onGuardar({
-              id: nuevoIdTransporte(),
+              id: inicial?.id ?? nuevoIdTransporte(),
               matricula: normalizarMatricula(matricula),
               bastidor: bastidor.replace(/\s/g, ''),
               descripcion: descripcion.trim(),
@@ -178,7 +193,13 @@ function FormCamion({ onGuardar, onCancelar }: { onGuardar: (c: Camion) => void;
   );
 }
 
-type Vista = { tipo: 'LISTA' } | { tipo: 'NUEVO' } | { tipo: 'FICHA'; id: string } | { tipo: 'CAMION'; id: string };
+type Vista =
+  | { tipo: 'LISTA' }
+  | { tipo: 'NUEVO' }
+  | { tipo: 'FICHA'; id: string }
+  | { tipo: 'EDITAR'; id: string }
+  | { tipo: 'COMPARTIR'; id: string }
+  | { tipo: 'CAMION'; id: string; camion?: string };
 
 /**
  * Agenda de transportistas: matriz de 3 columnas con el logo (tipo de camión) y el nombre;
@@ -219,19 +240,56 @@ export function PanelTransportistas({
   }
 
   // Si el transportista ya no existe (borrado), se vuelve a la lista.
-  const t = vista.tipo === 'FICHA' || vista.tipo === 'CAMION' ? lista.find((x) => x.id === vista.id) : undefined;
+  const t = vista.tipo !== 'LISTA' ? lista.find((x) => x.id === vista.id) : undefined;
   if (t) {
-    if (vista.tipo === 'CAMION') {
+    const volverFicha = () => setVista({ tipo: 'FICHA', id: t.id });
+    if (vista.tipo === 'EDITAR') {
       return (
         <>
-          <Cabecera titulo={`Nuevo camión · ${t.nombre}`} onAtras={() => setVista({ tipo: 'FICHA', id: t.id })} onCerrar={onCerrar} />
+          <Cabecera titulo={`Editar · ${t.nombre}`} onAtras={volverFicha} onCerrar={onCerrar} />
+          <div className="overflow-y-auto px-4 py-4">
+            <FormTransportista
+              numero={0}
+              inicial={t}
+              onCancelar={volverFicha}
+              onGuardar={(n) => {
+                onCambiarLista(lista.map((x) => (x.id === t.id ? n : x)));
+                volverFicha();
+              }}
+            />
+          </div>
+        </>
+      );
+    }
+    if (vista.tipo === 'COMPARTIR') {
+      return (
+        <>
+          <Cabecera titulo={`Compartir · ${t.nombre}`} onAtras={volverFicha} onCerrar={onCerrar} />
+          <div className="overflow-y-auto px-4 py-4">
+            <CompartirFichas fichas={[fichaDeTransportista(t)]} />
+          </div>
+        </>
+      );
+    }
+    if (vista.tipo === 'CAMION') {
+      const previo = t.camiones.find((c) => c.id === vista.camion);
+      return (
+        <>
+          <Cabecera titulo={`${previo ? 'Editar camión' : 'Nuevo camión'} · ${t.nombre}`} onAtras={volverFicha} onCerrar={onCerrar} />
           <div className="overflow-y-auto px-4 py-4">
             <FormCamion
-              onCancelar={() => setVista({ tipo: 'FICHA', id: t.id })}
+              inicial={previo}
+              onCancelar={volverFicha}
               onGuardar={(c) => {
-                onCambiarLista(lista.map((x) => (x.id === t.id ? { ...x, camiones: [...x.camiones, c] } : x)));
-                if (onElegir) onElegir(t, c);
-                else setVista({ tipo: 'FICHA', id: t.id });
+                onCambiarLista(
+                  lista.map((x) =>
+                    x.id === t.id
+                      ? { ...x, camiones: previo ? x.camiones.map((y) => (y.id === c.id ? c : y)) : [...x.camiones, c] }
+                      : x,
+                  ),
+                );
+                if (onElegir && !previo) onElegir(t, c);
+                else volverFicha();
               }}
             />
           </div>
@@ -268,8 +326,7 @@ export function PanelTransportistas({
                 <li key={c.id} className="flex items-center">
                   <button
                     type="button"
-                    disabled={!onElegir}
-                    onClick={() => onElegir?.(t, c)}
+                    onClick={() => (onElegir ? onElegir(t, c) : setVista({ tipo: 'CAMION', id: t.id, camion: c.id }))}
                     className="flex min-w-0 flex-1 items-center gap-3 px-3 py-3 text-left active:bg-marca-claro disabled:active:bg-transparent"
                   >
                     <LogoCamion tipo={t.tipo} className="h-10 w-16 shrink-0" />
@@ -299,6 +356,16 @@ export function PanelTransportistas({
             <button type="button" onClick={() => onElegir(t, null)} className={BOTON_SEC}>
               Sin indicar el camión
             </button>
+          )}
+          {!onElegir && (
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" onClick={() => setVista({ tipo: 'EDITAR', id: t.id })} className={BOTON_SEC}>
+                Editar datos
+              </button>
+              <button type="button" onClick={() => setVista({ tipo: 'COMPARTIR', id: t.id })} className={BOTON_SEC}>
+                Compartir
+              </button>
+            </div>
           )}
           {!onElegir &&
             (confirmarBorrar ? (

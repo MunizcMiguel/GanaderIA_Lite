@@ -1,3 +1,4 @@
+import { MERCADOS } from './datos';
 import { MATADEROS_ESPANA } from './mataderosEspana';
 
 /**
@@ -82,6 +83,67 @@ export function registrarUso(agenda: 'mataderos' | 'mercados' | 'compradores', n
 /** Mercados añadidos por el ganadero (con + Añadir). */
 export const cargarMercadosPropios = () => leer<MataderoInfo[]>('ganaderia-lite:mercados-propios', []);
 export const guardarMercadosPropios = (l: MataderoInfo[]) => escribir('ganaderia-lite:mercados-propios', l);
+
+/** Mercados de ganado de la lista (con su ubicación) en el formato común de lugares. */
+export const MERCADOS_LUGAR: MataderoInfo[] = MERCADOS.map((m, i) => ({
+  id: `mercado-${i}`,
+  nombre: m.nombre,
+  localidad: m.localidad,
+  provincia: m.provincia,
+  lat: m.lat,
+  lon: m.lon,
+  ...(m.nota ? { nota: m.nota } : {}),
+}));
+
+export type AgendaLugares = 'mataderos' | 'mercados';
+
+/** Cambios del ganadero sobre los lugares de las listas oficiales: datos corregidos y lugares quitados. */
+interface CambiosLugares {
+  editados: Record<string, MataderoInfo>;
+  ocultos: string[];
+}
+const claveCambios = (a: AgendaLugares) => `ganaderia-lite:${a}-cambios`;
+const cargarCambios = (a: AgendaLugares) => leer<CambiosLugares>(claveCambios(a), { editados: {}, ocultos: [] });
+const propiosDe = (a: AgendaLugares) => (a === 'mataderos' ? cargarMataderosPropios() : cargarMercadosPropios());
+const guardarPropiosDe = (a: AgendaLugares, l: MataderoInfo[]) =>
+  a === 'mataderos' ? guardarMataderosPropios(l) : guardarMercadosPropios(l);
+
+/** Lista completa de una agenda: la oficial (con los cambios del ganadero) y la añadida por él. */
+export function listaLugares(a: AgendaLugares): MataderoInfo[] {
+  const c = cargarCambios(a);
+  const base = a === 'mataderos' ? MATADEROS_BASE : MERCADOS_LUGAR;
+  return [...base, ...propiosDe(a)].filter((l) => !c.ocultos.includes(l.id)).map((l) => c.editados[l.id] ?? l);
+}
+export const listaMataderos = () => listaLugares('mataderos');
+export const listaMercados = () => listaLugares('mercados');
+
+/** Añade un lugar nuevo (o lo sustituye si ya existe uno igual por nombre y localidad). */
+export function anadirLugar(a: AgendaLugares, l: MataderoInfo) {
+  const propios = propiosDe(a).filter((p) => !(p.nombre === l.nombre && p.localidad === l.localidad));
+  guardarPropiosDe(a, [...propios, l]);
+}
+
+/** Corrige los datos de cualquier lugar de la agenda (oficial o añadido). */
+export function editarLugar(a: AgendaLugares, l: MataderoInfo) {
+  const propios = propiosDe(a);
+  if (propios.some((p) => p.id === l.id)) {
+    guardarPropiosDe(a, propios.map((p) => (p.id === l.id ? l : p)));
+    return;
+  }
+  const c = cargarCambios(a);
+  escribir(claveCambios(a), { ...c, editados: { ...c.editados, [l.id]: l } });
+}
+
+/** Quita un lugar de la agenda (los oficiales se ocultan; los añadidos se borran). */
+export function borrarLugar(a: AgendaLugares, id: string) {
+  const propios = propiosDe(a);
+  if (propios.some((p) => p.id === id)) {
+    guardarPropiosDe(a, propios.filter((p) => p.id !== id));
+    return;
+  }
+  const c = cargarCambios(a);
+  escribir(claveCambios(a), { ...c, ocultos: [...new Set([...c.ocultos, id])] });
+}
 
 /** Distancia en línea recta (km). */
 export function distanciaKm(a: Ubicacion, b: Ubicacion): number {

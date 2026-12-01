@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { MenuTarjeta } from './Tarjeta';
 import { VentasEnMarcha, type AccionesVenta } from './VentasEnMarcha';
 import { Icono, Logo, Marca } from '../iconos';
 import type { NombreIcono } from '../iconos';
@@ -27,8 +28,8 @@ export function Inicio({
   onAbrir,
   onMenu,
   onAjustes,
-  pendientes: totalPendientes,
-  onAvisos,
+  onLeerTarjeta,
+  onMostrarTarjeta,
   onDictar,
   onSincronizar,
   accionesTramite,
@@ -37,13 +38,14 @@ export function Inicio({
   onAbrir: (b: BotonInicio) => void;
   onMenu: (m: MenuSuperior) => void;
   onAjustes: () => void;
-  pendientes: number;
-  onAvisos: () => void;
+  onLeerTarjeta: () => void;
+  onMostrarTarjeta: () => void;
   onDictar: () => void;
   onSincronizar: () => void;
   accionesTramite: AccionesVenta;
 }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
+  const [tarjeta, setTarjeta] = useState(false);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-fondo">
@@ -54,20 +56,16 @@ export function Inicio({
             <Marca />
             <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Lite</span>
           </div>
-          {/* Solo aparece si hay algo pendiente; con todo al día no se muestra. */}
-          {totalPendientes > 0 && (
-            <button
-              type="button"
-              onClick={onAvisos}
-              aria-label={`${totalPendientes} cosas pendientes`}
-              className="relative ml-1 flex h-12 w-12 items-center justify-center rounded-xl border border-amarillo bg-amarillo text-tinta shadow-sm active:opacity-80"
-            >
-              <Icono nombre="urgencia" className="h-7 w-7" />
-              <span className="absolute -top-2 -right-2 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-alerta px-1 text-xs font-bold text-white">
-                {totalPendientes > 99 ? '99+' : totalPendientes}
-              </span>
-            </button>
-          )}
+          {/* Tarjeta: leer el QR de otro o mostrar el de mi ganadería. */}
+          <button
+            type="button"
+            onClick={() => setTarjeta(true)}
+            aria-label="Tarjeta: leer o mostrar QR"
+            className="ml-1 flex h-12 w-12 items-center justify-center rounded-xl border border-amarillo bg-amarillo text-marca shadow-sm active:opacity-80"
+          >
+            <Icono nombre="tarjeta" className="h-8 w-8" />
+          </button>
+
         </div>
         <button
           type="button"
@@ -153,6 +151,20 @@ export function Inicio({
           <VentasEnMarcha tipo="VENTA" titulo="Ventas" registros={registros} acciones={accionesTramite} resumen />
         </section>
       </main>
+
+      {tarjeta && (
+        <MenuTarjeta
+          onCerrar={() => setTarjeta(false)}
+          onLeer={() => {
+            setTarjeta(false);
+            onLeerTarjeta();
+          }}
+          onMostrar={() => {
+            setTarjeta(false);
+            onMostrarTarjeta();
+          }}
+        />
+      )}
 
       {/* Micrófono flotante abajo a la derecha (Sincronizar con RemoWeb está en el menú ☰). */}
       <button

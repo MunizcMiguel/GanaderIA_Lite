@@ -29,6 +29,10 @@ export interface Ajustes {
   ultimaRaza: string;
   /** Teléfono de la Oficina Comarcal Agraria (OCA) para llamar desde «Contactar RemoWeb». */
   telefonoOca?: string;
+  /** Datos de la propia ganadería para compartirlos (tarjeta con QR o enlace). */
+  nombreGanaderia?: string;
+  ceaGanaderia?: string;
+  telefonoGanaderia?: string;
 }
 
 const CLAVE_REGISTROS = 'ganaderia-lite:registros';

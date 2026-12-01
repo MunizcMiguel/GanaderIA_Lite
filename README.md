@@ -30,7 +30,7 @@ misma madre.
 | **Últimos movimientos** | Las 20 anotaciones más recientes |
 | **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
 | **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») |
-| **Agendas** | Compradores, **mercados** (37: los 9 nacionales y ferias de vacuno), **mataderos** (182 oficiales) y transportes: buscar, ver en el mapa, añadir y borrar los añadidos |
+| **Agendas** | Compradores, **mercados** (37: los 9 nacionales y ferias de vacuno), **mataderos** (182 oficiales) y transportes. Al tocar cualquiera se puede **editar, compartir (QR o WhatsApp) o quitar**, también los de las listas oficiales |
 | **Contactar RemoWeb** | Llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
 | **Ajustes** | Concejo, inicio de crotales y ubicación de la ganadería |
 
@@ -69,6 +69,20 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
   descargar como archivo y abrir Agroficina Virtual.
 - **Traer de RemoWeb**: se carga el Excel de *Consultas → Censo → Buscar → Exportar*. Con el censo cargado basta con
   las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
+
+## Tarjeta: compartir datos con QR o WhatsApp
+
+Arriba, junto al nombre, el botón con forma de **tarjeta** tiene dos opciones:
+
+- **Leer**: abre la cámara y lee el QR de otro ganadero, matadero, transportista… y lo guarda en la agenda
+  (una ganadería va a compradores; un mercado, matadero o transportista, a su agenda). Si no hay cámara, se puede
+  pegar el enlace.
+- **Mostrar**: el QR con los datos de tu ganadería (nombre, CEA, teléfono, concejo y ubicación), y los botones
+  **Enviar por WhatsApp**, compartir por otra app o copiar el enlace.
+
+El QR lleva un **enlace** a la app con los datos dentro (`…#importar=…`): quien lo toque en WhatsApp, o lo lea con
+la cámara normal del móvil, abre GanaderIA Lite y ve «Guardar en mi agenda». Los datos van en el propio enlace;
+no pasan por ningún servidor. Cada elemento de la agenda también se puede compartir así.
 
 ## Mercados y compradores
 
