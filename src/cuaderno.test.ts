@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { avisosAbonado, balanceAnual, cuadernoCsv, cuadernoEjemplo, nitrogenoDe, obligaciones, CONFIG_POR_DEFECTO } from './cuaderno';
+import { avisosAbonado, balanceAnual, cuadernoCsv, cuadernoEjemplo, nitrogenoDe, obligaciones, queda, CONFIG_POR_DEFECTO } from './cuaderno';
 
 describe('cuaderno de explotación', () => {
   it('pasa cubas, toneladas y sacos a kg de nitrógeno', () => {
@@ -41,5 +41,18 @@ describe('cuaderno de explotación', () => {
     expect(csv).toContain('"Prao Grande"');
     expect(csv).toContain('ABONADOS');
     expect(csv).toContain('TRATAMIENTOS');
+  });
+});
+
+describe('catálogo de productos', () => {
+  it('lo que queda baja con cada uso y vuelve al borrarlo', () => {
+    const c = cuadernoEjemplo();
+    const nac = c.productos.find((p) => p.id === 'c-nac')!;
+    expect(queda(c, nac)).toBe(12); // 20 sacos comprados, 8 echados
+    c.abonados.push({ id: 'n', fecha: '2026-11-30', parcelas: ['p-maiz'], producto: 'MINERAL', productoId: 'c-nac', cantidad: 100, unidad: 'kg', metodo: 'ABONADORA', riquezaN: 27 });
+    expect(queda(c, nac)).toBe(10); // 100 kg = 2 sacos de 50
+    expect(queda(c, nac, 'n')).toBe(12); // al editar ese abonado no se cuenta
+    const herbi = c.productos.find((p) => p.id === 'c-herbi')!;
+    expect(queda(c, herbi)).toBeCloseTo(2.5);
   });
 });

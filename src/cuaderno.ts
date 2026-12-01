@@ -25,8 +25,32 @@ export interface Parcela {
   cultivo?: string;
 }
 
+/** Producto comprado (abono de saco o fitosanitario) en el catálogo del ganadero. */
+export interface ProductoCatalogo {
+  id: string;
+  tipo: 'ABONO' | 'FITO';
+  nombre: string;
+  /** Cómo se cuenta: sacos de abono, litros o kg de fitosanitario. */
+  unidad: 'sacos' | 'l' | 'kg';
+  /** Cuánto se ha comprado en total (en su unidad). */
+  comprado: number;
+  /** Abono: riqueza en nitrógeno (%) y peso del saco. */
+  riquezaN?: number;
+  kgPorSaco?: number;
+  /** Fitosanitario: nº de registro y dosis de la etiqueta. */
+  registro?: string;
+  dosis?: string;
+  /** De dónde viene: sincronizado de Campoastur, foto de la etiqueta o a mano. */
+  origen: 'CAMPOASTUR' | 'FOTO' | 'MANUAL';
+  /** Foto de la etiqueta o del saco (reducida). */
+  foto?: string;
+  fechaCompra?: string;
+}
+
 export interface Abonado {
   id: string;
+  /** Producto del catálogo del que sale (se descuenta de lo que queda). */
+  productoId?: string;
   fecha: string;
   parcelas: string[];
   producto: Producto;
@@ -42,6 +66,9 @@ export interface Abonado {
 
 export interface Tratamiento {
   id: string;
+  /** Producto del catálogo y cantidad gastada (en su unidad), que se descuenta. */
+  productoId?: string;
+  cantidadUsada?: number;
   fecha: string;
   parcelas: string[];
   producto: string;
@@ -66,6 +93,7 @@ export interface ConfigCuaderno {
 
 export interface Cuaderno {
   parcelas: Parcela[];
+  productos: ProductoCatalogo[];
   abonados: Abonado[];
   tratamientos: Tratamiento[];
   config: ConfigCuaderno;
@@ -133,6 +161,21 @@ export function cuadernoEjemplo(hoy = new Date()): Cuaderno {
       { id: 'p-maiz', nombre: 'La Vega (maíz)', hectareas: 2.5, uso: 'CULTIVO', cultivo: 'Maíz forrajero', sigpac: '33:26:9:33:1' },
       { id: 'p-monte', nombre: 'El Monte', hectareas: 6, uso: 'PASTO', sigpac: '33:26:3:210:1' },
     ],
+    productos: [
+      { id: 'c-nac', tipo: 'ABONO', nombre: 'NAC 27 %', unidad: 'sacos', comprado: 20, riquezaN: 27, kgPorSaco: 50, origen: 'CAMPOASTUR', fechaCompra: fecha(160) },
+      { id: 'c-151515', tipo: 'ABONO', nombre: 'Complejo 15-15-15', unidad: 'sacos', comprado: 10, riquezaN: 15, kgPorSaco: 50, origen: 'CAMPOASTUR', fechaCompra: fecha(160) },
+      {
+        id: 'c-herbi',
+        tipo: 'FITO',
+        nombre: 'Herbicida de preemergencia (ejemplo)',
+        unidad: 'l',
+        comprado: 10,
+        registro: 'ES-00000',
+        dosis: '3 l/ha',
+        origen: 'CAMPOASTUR',
+        fechaCompra: fecha(165),
+      },
+    ],
     abonados: [
       { id: 'a1', fecha: fecha(200), parcelas: ['p-grande'], producto: 'PURIN', cantidad: 6, unidad: 'cubas', metodo: 'TUBOS' },
       { id: 'a2', fecha: fecha(200), parcelas: ['p-llosa'], producto: 'PURIN', cantidad: 3, unidad: 'cubas', metodo: 'TUBOS' },
@@ -142,6 +185,7 @@ export function cuadernoEjemplo(hoy = new Date()): Cuaderno {
         fecha: fecha(150),
         parcelas: ['p-maiz'],
         producto: 'MINERAL',
+        productoId: 'c-nac',
         nombreProducto: 'NAC 27 %',
         riquezaN: 27,
         cantidad: 8,
@@ -156,6 +200,8 @@ export function cuadernoEjemplo(hoy = new Date()): Cuaderno {
         id: 't1',
         fecha: fecha(160),
         parcelas: ['p-maiz'],
+        productoId: 'c-herbi',
+        cantidadUsada: 7.5,
         producto: 'Herbicida de preemergencia (ejemplo)',
         registro: 'ES-00000',
         dosis: '3 l/ha',
@@ -167,7 +213,7 @@ export function cuadernoEjemplo(hoy = new Date()): Cuaderno {
   };
 }
 
-const vacio = (): Cuaderno => ({ parcelas: [], abonados: [], tratamientos: [], config: CONFIG_POR_DEFECTO });
+const vacio = (): Cuaderno => ({ parcelas: [], productos: [], abonados: [], tratamientos: [], config: CONFIG_POR_DEFECTO });
 
 /** La primera vez se carga el cuaderno de ejemplo para ver cómo funciona. */
 export function cargarCuaderno(): Cuaderno {
@@ -175,6 +221,13 @@ export function cargarCuaderno(): Cuaderno {
     const crudo = localStorage.getItem(CLAVE);
     if (crudo) {
       const c = JSON.parse(crudo) as Cuaderno;
+      // Quien ya tenía el cuaderno de ejemplo recibe también el catálogo de ejemplo (una vez).
+      if (!c.productos && localStorage.getItem(CLAVE_EJEMPLO)) {
+        const ej = cuadernoEjemplo();
+        c.productos = ej.productos;
+        c.abonados = (c.abonados ?? []).map((a) => (a.id === 'a4' ? { ...a, productoId: 'c-nac' } : a));
+        c.tratamientos = (c.tratamientos ?? []).map((t) => (t.id === 't1' ? { ...t, productoId: 'c-herbi', cantidadUsada: 7.5 } : t));
+      }
       return { ...vacio(), ...c, config: { ...CONFIG_POR_DEFECTO, ...c.config } };
     }
     if (!localStorage.getItem(CLAVE_EJEMPLO)) {
@@ -194,6 +247,23 @@ export function guardarCuaderno(c: Cuaderno) {
     /* sin almacenamiento */
   }
 }
+
+/** Cuánto se ha gastado de un producto del catálogo (en su unidad). */
+export function gastado(c: Cuaderno, p: ProductoCatalogo, sinContar?: string): number {
+  let total = 0;
+  for (const a of c.abonados) {
+    if (a.productoId !== p.id || a.id === sinContar) continue;
+    if (p.unidad === 'sacos') total += a.unidad === 'kg' ? a.cantidad / (p.kgPorSaco || c.config.kgPorSaco) : a.cantidad;
+    else total += a.cantidad;
+  }
+  for (const t of c.tratamientos) {
+    if (t.productoId === p.id && t.id !== sinContar) total += t.cantidadUsada ?? 0;
+  }
+  return total;
+}
+
+/** Lo que queda de un producto (no baja de 0). `sinContar`: un uso que se está editando. */
+export const queda = (c: Cuaderno, p: ProductoCatalogo, sinContar?: string) => Math.max(0, p.comprado - gastado(c, p, sinContar));
 
 /** Cantidad en la unidad «real» (m³ de purín, t de estiércol, kg de abono). */
 export function cantidadReal(a: Abonado, cfg: ConfigCuaderno): number {

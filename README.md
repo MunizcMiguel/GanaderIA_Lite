@@ -80,6 +80,11 @@ seis apartados (el botón «Anotar abonado» está dentro de Abonados):
   o sacos, cómo y cuándo. La app calcula los **kg de nitrógeno por hectárea** y avisa del purín con abanico y de anotar
   con más de un mes de retraso.
 - **Tratamientos** fitosanitarios: producto, nº de registro, dosis, motivo y carné de aplicador.
+- **Mis productos**: catálogo de abonos de saco y fitosanitarios comprados, con lo que **queda** de cada uno
+  («Quedan 8 de 20 sacos»). Se llenará solo al **sincronizar con Campoastur** (pronto); mientras, basta con **sacar una
+  foto** al saco o a la etiqueta y decir cuánto se compró (los datos de la etiqueta son opcionales). Al anotar un abonado
+  de saco o un tratamiento se **elige del catálogo** (nombre, riqueza, nº de registro y dosis se rellenan solos) y se
+  **descuenta** lo gastado; si se edita o borra el uso, vuelve al catálogo.
 - **Ganado**: el registro de altas, bajas y movimientos de siempre.
 - **Plan de abonado**: si te toca, y un borrador por parcela con lo que llevas y cuántas cubas caben.
 - **Sacar cuaderno**: Excel para la OCA o el técnico, imprimir o PDF, cómo pasarlo a SGA y los valores de cálculo

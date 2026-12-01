@@ -16,6 +16,7 @@ import {
   type Abonado,
   type Cuaderno as TCuaderno,
   type Parcela,
+  type ProductoCatalogo,
   type Producto,
   type Tratamiento,
   type UsoParcela,
@@ -25,6 +26,7 @@ import { descargarArchivo } from '../remoweb';
 import type { Registro } from '../storage';
 import { Aviso, Cabecera, Campo, CampoFecha, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
 import { fechaBonita, hoyIso } from '../util';
+import { ElegirDelCatalogo, Existencias, FormProducto, MisProductos, productoNuevo } from './Catalogo';
 import { LibroCampo } from './LibroCampo';
 
 type Vista =
@@ -37,7 +39,9 @@ type Vista =
   | { tipo: 'TRATAMIENTO'; id?: string }
   | { tipo: 'PLAN' }
   | { tipo: 'GANADO' }
-  | { tipo: 'EXPORTAR' };
+  | { tipo: 'EXPORTAR' }
+  | { tipo: 'PRODUCTOS' }
+  | { tipo: 'PRODUCTO'; id?: string; foto?: string };
 
 const BOTON =
   'flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-marca px-4 text-lg font-bold text-amarillo shadow-md active:bg-marca-oscuro disabled:bg-linea disabled:text-gris disabled:shadow-none';
@@ -98,12 +102,24 @@ function BarraN({ valor, limite = LIMITE_N_ORGANICO }: { valor: number; limite?:
   );
 }
 
-function Mosaico({ icono, texto, detalle, onClick }: { icono: NombreIcono; texto: string; detalle: string; onClick: () => void }) {
+function Mosaico({
+  icono,
+  texto,
+  detalle,
+  onClick,
+  ancho,
+}: {
+  icono: NombreIcono;
+  texto: string;
+  detalle: string;
+  onClick: () => void;
+  ancho?: boolean;
+}) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl bg-marca px-2 py-3 text-amarillo shadow-md active:bg-marca-oscuro"
+      className={`${ancho ? 'col-span-2 ' : ''}flex min-h-32 flex-col items-center justify-center gap-2 rounded-2xl bg-marca px-2 py-3 text-amarillo shadow-md active:bg-marca-oscuro`}
     >
       <Icono nombre={icono} className="h-10 w-10" />
       <span className="text-center text-lg leading-tight font-bold">{texto}</span>
@@ -156,6 +172,15 @@ const BOTON_SGA = (
   />
 );
 
+const BOTON_CAMPOASTUR = (
+  <BotonProximamente
+    icono="sincronizar"
+    texto="Sincronizar con Campoastur"
+    detalle="Tus compras pasan solas a tu catálogo"
+    explicacion="Muy pronto: al sincronizar, los abonos y fitosanitarios que compres en Campoastur se añadirán solos a «Mis productos», con su etiqueta, nº de registro y cantidad. Solo los de tu explotación."
+  />
+);
+
 function Seccion({ titulo, children }: { titulo: string; children: ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
@@ -175,9 +200,10 @@ function Portada({ c, ganado, ir }: { c: TCuaderno; ganado: number; ir: (v: Vist
         <Mosaico icono="parcela" texto="Mis parcelas" detalle={`${c.parcelas.length} · ${fmt(o.hectareas, 1)} ha`} onClick={() => ir({ tipo: 'PARCELAS' })} />
         <Mosaico icono="abono" texto="Abonados" detalle={`${c.abonados.length} anotados`} onClick={() => ir({ tipo: 'ABONADOS' })} />
         <Mosaico icono="fito" texto="Tratamientos" detalle={`${c.tratamientos.length} anotados`} onClick={() => ir({ tipo: 'TRATAMIENTOS' })} />
+        <Mosaico icono="camara" texto="Mis productos" detalle={`${c.productos.length} comprados`} onClick={() => ir({ tipo: 'PRODUCTOS' })} />
         <Mosaico icono="vaca" texto="Ganado" detalle={`${ganado} anotaciones`} onClick={() => ir({ tipo: 'GANADO' })} />
         <Mosaico icono="libro" texto="Plan de abonado" detalle={o.plan.obligado ? 'Obligatorio' : 'No obligatorio'} onClick={() => ir({ tipo: 'PLAN' })} />
-        <Mosaico icono="descargar" texto="Sacar cuaderno" detalle="Excel, imprimir, SGA" onClick={() => ir({ tipo: 'EXPORTAR' })} />
+        <Mosaico icono="descargar" texto="Sacar cuaderno" detalle="Excel, imprimir, SGA" onClick={() => ir({ tipo: 'EXPORTAR' })} ancho />
       </div>
 
       {BOTON_PAC}
@@ -283,13 +309,16 @@ function FormAbonado({
   inicial,
   onGuardar,
   onBorrar,
+  onIrCatalogo,
 }: {
   c: TCuaderno;
   inicial?: Abonado;
   onGuardar: (a: Abonado) => void;
   onBorrar?: () => void;
+  onIrCatalogo: () => void;
 }) {
   const [parcelas, setParcelas] = useState<string[]>(inicial?.parcelas ?? []);
+  const [productoId, setProductoId] = useState(inicial?.productoId);
   const [producto, setProductoEstado] = useState<Producto>(inicial?.producto ?? 'PURIN');
   const [cantidad, setCantidad] = useState(inicial ? String(inicial.cantidad).replace('.', ',') : '');
   const [unidad, setUnidad] = useState(inicial?.unidad ?? UNIDADES.PURIN[0]);
@@ -309,6 +338,7 @@ function FormAbonado({
     fecha,
     parcelas,
     producto,
+    productoId: producto === 'MINERAL' ? productoId : undefined,
     nombreProducto: producto === 'MINERAL' || producto === 'OTRO' ? nombreProducto.trim() || undefined : undefined,
     cantidad: num(cantidad),
     unidad,
@@ -318,7 +348,10 @@ function FormAbonado({
   const n = nitrogenoDe(borrador, c.config);
   const ha = parcelas.reduce((s, id) => s + (c.parcelas.find((p) => p.id === id)?.hectareas ?? 0), 0);
   const avisos = avisosAbonado(borrador, hoyIso());
-  const valido = parcelas.length > 0 && num(cantidad) > 0;
+  const elegido = c.productos.find((p) => p.id === productoId);
+  const valido = parcelas.length > 0 && num(cantidad) > 0 && (producto !== 'MINERAL' || Boolean(elegido));
+  // Lo que se gasta del producto elegido, en su unidad (sacos).
+  const gasto = elegido ? (unidad === 'kg' ? num(cantidad) / (elegido.kgPorSaco || c.config.kgPorSaco) : num(cantidad)) || 0 : 0;
   const textoUnidad: Record<string, string> = { cubas: `Cubas (${fmt(c.config.m3PorCuba)} m³)`, m3: 'm³', t: 'Toneladas', sacos: `Sacos (${c.config.kgPorSaco} kg)`, kg: 'kg' };
 
   return (
@@ -334,17 +367,31 @@ function FormAbonado({
           opciones={(['PURIN', 'ESTIERCOL', 'MINERAL', 'OTRO'] as Producto[]).map((p) => ({ valor: p, texto: NOMBRE_PRODUCTO[p] }))}
         />
       </Campo>
-      {(producto === 'MINERAL' || producto === 'OTRO') && (
-        <div className="grid grid-cols-2 gap-2">
-          <Campo titulo="Producto">
-            <Texto valor={nombreProducto} onCambio={setNombreProducto} placeholder={producto === 'MINERAL' ? 'NAC 27 %' : 'Nombre'} />
-          </Campo>
-          {producto === 'MINERAL' && (
-            <Campo titulo="% nitrógeno">
+      {producto === 'MINERAL' && (
+        <Campo titulo="¿Cuál? (de tus productos)">
+          <ElegirDelCatalogo
+            c={c}
+            tipo="ABONO"
+            valor={productoId}
+            sinContar={inicial?.id}
+            onIrCatalogo={onIrCatalogo}
+            onElegir={(p) => {
+              setProductoId(p.id);
+              setNombreProducto(p.nombre);
+              setRiqueza(p.riquezaN ? String(p.riquezaN) : '');
+            }}
+          />
+          {elegido && !elegido.riquezaN && (
+            <Campo titulo="% de nitrógeno (mira el saco)">
               <Numero valor={riqueza} onCambio={setRiqueza} placeholder="27" />
             </Campo>
           )}
-        </div>
+        </Campo>
+      )}
+      {producto === 'OTRO' && (
+        <Campo titulo="Producto">
+          <Texto valor={nombreProducto} onCambio={setNombreProducto} placeholder="Nombre" />
+        </Campo>
       )}
       <Campo titulo="¿Cuánto?">
         <Numero valor={cantidad} onCambio={setCantidad} placeholder="Ej.: 4" />
@@ -373,6 +420,12 @@ function FormAbonado({
           <span className="text-xl font-bold">
             ≈ {fmt(n.organico + n.mineral)} kg de nitrógeno · {fmt((n.organico + n.mineral) / (ha || 1))} kg N/ha
           </span>
+        </div>
+      )}
+      {elegido && gasto > 0 && (
+        <div className="rounded-2xl border border-linea bg-white px-4 py-3">
+          <span className="text-base font-semibold">Después de esto, de {elegido.nombre}:</span>
+          <Existencias c={c} p={elegido} sinContar={inicial?.id} gastar={gasto} />
         </div>
       )}
       {avisos.map((a) => (
@@ -408,33 +461,85 @@ function FormTratamiento({
   inicial,
   onGuardar,
   onBorrar,
+  onIrCatalogo,
 }: {
   c: TCuaderno;
   inicial?: Tratamiento;
   onGuardar: (t: Tratamiento) => void;
   onBorrar?: () => void;
+  onIrCatalogo: () => void;
 }) {
+  // El carné de aplicador se recuerda del último tratamiento.
+  const ultimoAplicador = [...c.tratamientos].sort((a, b) => b.fecha.localeCompare(a.fecha))[0]?.aplicador ?? '';
   const [t, setT] = useState<Tratamiento>(
-    inicial ?? { id: nuevoIdCuaderno(), fecha: hoyIso(), parcelas: [], producto: '', registro: '', dosis: '', motivo: '', aplicador: '' },
+    inicial ?? { id: nuevoIdCuaderno(), fecha: hoyIso(), parcelas: [], producto: '', registro: '', dosis: '', motivo: '', aplicador: ultimoAplicador },
   );
+  const [usado, setUsado] = useState(inicial?.cantidadUsada ? String(inicial.cantidadUsada).replace('.', ',') : '');
+  const [aMano, setAMano] = useState(Boolean(inicial && !inicial.productoId));
   const cambio = (k: keyof Tratamiento) => (v: string) => setT((x) => ({ ...x, [k]: v }));
-  const valido = t.parcelas.length > 0 && t.producto.trim() !== '' && t.registro.trim() !== '';
+  const elegido = c.productos.find((p) => p.id === t.productoId);
+  const ha = t.parcelas.reduce((s, id) => s + (c.parcelas.find((p) => p.id === id)?.hectareas ?? 0), 0);
+  // «3 l/ha» × hectáreas = lo que se gasta, como sugerencia.
+  const dosisHa = num((elegido?.dosis ?? '').match(/[\d.,]+/)?.[0] ?? '');
+  const sugerido = dosisHa > 0 && ha > 0 ? Math.round(dosisHa * ha * 10) / 10 : 0;
+  const valido = t.parcelas.length > 0 && t.producto.trim() !== '' && (Boolean(elegido) ? num(usado) > 0 || sugerido > 0 : t.registro.trim() !== '');
+  const guardar = () =>
+    onGuardar({ ...t, cantidadUsada: elegido ? num(usado) || sugerido : undefined, productoId: elegido ? t.productoId : undefined });
   return (
     <>
       <Campo titulo="¿Dónde?">
         <ElegirParcelas parcelas={c.parcelas} valor={t.parcelas} onCambio={(p) => setT((x) => ({ ...x, parcelas: p }))} />
       </Campo>
-      <Campo titulo="Producto">
-        <Texto valor={t.producto} onCambio={cambio('producto')} placeholder="Nombre comercial" />
-      </Campo>
-      <div className="grid grid-cols-2 gap-2">
-        <Campo titulo="Nº de registro">
-          <Texto valor={t.registro} onCambio={cambio('registro')} placeholder="ES-00000" />
+      {!aMano ? (
+        <Campo titulo="¿Qué producto? (de tus productos)">
+          <ElegirDelCatalogo
+            c={c}
+            tipo="FITO"
+            valor={t.productoId}
+            sinContar={inicial?.id}
+            onIrCatalogo={onIrCatalogo}
+            onElegir={(p: ProductoCatalogo) =>
+              setT((x) => ({ ...x, productoId: p.id, producto: p.nombre, registro: p.registro ?? '', dosis: p.dosis ?? '' }))
+            }
+          />
+          {elegido && (
+            <>
+              <p className="text-sm text-gris">
+                {[elegido.registro && `Registro ${elegido.registro}`, elegido.dosis && `Dosis ${elegido.dosis}`].filter(Boolean).join(' · ') ||
+                  'Sin datos de etiqueta todavía'}
+              </p>
+              <Campo titulo={`¿Cuánto gastaste? (${elegido.unidad === 'l' ? 'litros' : 'kg'})`}>
+                <Numero valor={usado} onCambio={setUsado} placeholder={sugerido ? `${fmt(sugerido, 1)} (según la dosis)` : 'Ej.: 3'} />
+              </Campo>
+              <Existencias c={c} p={elegido} sinContar={inicial?.id} gastar={num(usado) || sugerido} />
+            </>
+          )}
+          <button
+            type="button"
+            onClick={() => {
+              setAMano(true);
+              setT((x) => ({ ...x, productoId: undefined }));
+            }}
+            className="self-start text-base font-medium text-marca underline"
+          >
+            Es otro producto: escribirlo
+          </button>
         </Campo>
-        <Campo titulo="Dosis">
-          <Texto valor={t.dosis} onCambio={cambio('dosis')} placeholder="3 l/ha" />
-        </Campo>
-      </div>
+      ) : (
+        <>
+          <Campo titulo="Producto">
+            <Texto valor={t.producto} onCambio={cambio('producto')} placeholder="Nombre comercial" />
+          </Campo>
+          <div className="grid grid-cols-2 gap-2">
+            <Campo titulo="Nº de registro">
+              <Texto valor={t.registro} onCambio={cambio('registro')} placeholder="ES-00000" />
+            </Campo>
+            <Campo titulo="Dosis">
+              <Texto valor={t.dosis} onCambio={cambio('dosis')} placeholder="3 l/ha" />
+            </Campo>
+          </div>
+        </>
+      )}
       <Campo titulo="¿Para qué?">
         <Texto valor={t.motivo} onCambio={cambio('motivo')} placeholder="Ej.: malas hierbas, ortigas…" />
       </Campo>
@@ -442,7 +547,7 @@ function FormTratamiento({
         <Texto valor={t.aplicador} onCambio={cambio('aplicador')} placeholder="Nº de carné o empresa" />
       </Campo>
       <CampoFecha titulo="¿Cuándo?" valor={t.fecha} onCambio={cambio('fecha')} />
-      <button type="button" disabled={!valido} onClick={() => onGuardar(t)} className={BOTON}>
+      <button type="button" disabled={!valido} onClick={guardar} className={BOTON}>
         <Icono nombre="ok" /> Guardar tratamiento
       </button>
       {onBorrar && (
@@ -561,6 +666,7 @@ export function Cuaderno({
           key={vista.id ?? 'nuevo'}
           c={c}
           inicial={previo}
+          onIrCatalogo={() => ir({ tipo: 'PRODUCTOS' })}
           onGuardar={(a) => {
             onCambiar({ ...c, abonados: previo ? c.abonados.map((x) => (x.id === a.id ? a : x)) : [...c.abonados, a] });
             ir({ tipo: 'ABONADOS' });
@@ -646,6 +752,7 @@ export function Cuaderno({
         <FormTratamiento
           c={c}
           inicial={previo}
+          onIrCatalogo={() => ir({ tipo: 'PRODUCTOS' })}
           onGuardar={(t) => {
             onCambiar({ ...c, tratamientos: previo ? c.tratamientos.map((x) => (x.id === t.id ? t : x)) : [...c.tratamientos, t] });
             ir({ tipo: 'TRATAMIENTOS' });
@@ -710,6 +817,42 @@ export function Cuaderno({
             <Icono nombre="descargar" /> Pasar los datos al técnico
           </button>
         </>,
+      );
+    }
+    case 'PRODUCTOS':
+      return pantalla(
+        'Mis productos',
+        <MisProductos
+          c={c}
+          botonCampoastur={BOTON_CAMPOASTUR}
+          onAbrir={(p) => ir({ tipo: 'PRODUCTO', id: p.id })}
+          onFoto={(foto) => ir({ tipo: 'PRODUCTO', foto })}
+          onNuevo={() => ir({ tipo: 'PRODUCTO' })}
+        />,
+        portada,
+        'Abonos y fitosanitarios comprados',
+      );
+    case 'PRODUCTO': {
+      const previo = c.productos.find((p) => p.id === vista.id);
+      return pantalla(
+        previo ? previo.nombre : vista.foto ? 'Producto de la foto' : 'Nuevo producto',
+        <FormProducto
+          key={vista.id ?? vista.foto ?? 'nuevo'}
+          inicial={previo ?? productoNuevo(vista.foto)}
+          onGuardar={(p) => {
+            onCambiar({ ...c, productos: previo ? c.productos.map((x) => (x.id === p.id ? p : x)) : [...c.productos, p] });
+            ir({ tipo: 'PRODUCTOS' });
+          }}
+          onBorrar={
+            previo
+              ? () => {
+                  onCambiar({ ...c, productos: c.productos.filter((x) => x.id !== previo.id) });
+                  ir({ tipo: 'PRODUCTOS' });
+                }
+              : undefined
+          }
+        />,
+        () => ir({ tipo: 'PRODUCTOS' }),
       );
     }
     case 'EXPORTAR':
