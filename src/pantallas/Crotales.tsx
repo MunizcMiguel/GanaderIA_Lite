@@ -13,7 +13,7 @@ import {
 } from '../crotales';
 import { soloCifras } from '../ganaderia';
 import { Icono } from '../iconos';
-import { Aviso, Cabecera, Campo, CampoFecha, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
+import { Aviso, Cabecera, Campo, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
 import { crotalValido, fechaBonita, hoyIso } from '../util';
 import { CampoAnimal } from './CamposCrotal';
 
@@ -24,6 +24,41 @@ const BOTON =
 
 function Tarjeta({ children }: { children: ReactNode }) {
   return <section className="flex flex-col gap-4 rounded-xl border border-linea p-4">{children}</section>;
+}
+
+/** Ventana que anuncia la futura plataforma de pago (aún no hay enlace ni pago). */
+function AvisoPago({ onCerrar }: { onCerrar: () => void }) {
+  return (
+    <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-label="Pedido online" onClick={onCerrar}>
+      <div onClick={(e) => e.stopPropagation()} className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white p-5 text-center shadow-xl">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-amarillo text-marca">
+          <Icono nombre="crotal" className="h-8 w-8" />
+        </span>
+        <p className="text-xl font-bold">Pedido online</p>
+        <p className="text-base">Aquí habrá una plataforma de pago para realizar el pedido online.</p>
+        <button type="button" onClick={onCerrar} className={BOTON}>
+          Entendido
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/** Botón «Pedir online» que abre el aviso de la plataforma de pago. */
+function BotonPedirOnline({ texto }: { texto: string }) {
+  const [abierto, setAbierto] = useState(false);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setAbierto(true)}
+        className="flex h-14 items-center justify-center gap-2 rounded-2xl border-2 border-marca bg-white text-lg font-bold text-marca active:bg-marca-claro"
+      >
+        <Icono nombre="crotal" className="h-6 w-6" /> {texto}
+      </button>
+      {abierto && <AvisoPago onCerrar={() => setAbierto(false)} />}
+    </>
+  );
 }
 
 function Pedir({
@@ -76,6 +111,7 @@ function Pedir({
           Anotar pedido de {cantidad} crotales
         </button>
         <p className="text-sm text-gris">Anota aquí lo que pides a tu proveedor para llevar la cuenta.</p>
+        <BotonPedirOnline texto="Pedir crotales online" />
       </Tarjeta>
 
       {gestion.pedidos.length > 0 && (
@@ -118,7 +154,6 @@ function Pedir({
 function Perdidos({ gestion, onGestion }: { gestion: GestionCrotales; onGestion: (g: GestionCrotales) => void }) {
   const [crotal, setCrotal] = useState('');
   const [oreja, setOreja] = useState<Oreja | ''>('');
-  const [fecha, setFecha] = useState(hoyIso());
   const [clave, setClave] = useState(0);
 
   const cambiar = (id: string, f: (p: Perdido) => Perdido | null) =>
@@ -154,7 +189,6 @@ function Perdidos({ gestion, onGestion }: { gestion: GestionCrotales; onGestion:
             ]}
           />
         </Campo>
-        <CampoFecha titulo="¿Cuándo se vio?" valor={fecha} onCambio={setFecha} />
         <button
           type="button"
           className={BOTON}
@@ -163,7 +197,7 @@ function Perdidos({ gestion, onGestion }: { gestion: GestionCrotales; onGestion:
             if (!oreja) return;
             onGestion({
               ...gestion,
-              perdidos: [{ id: nuevoIdCrotal(), crotal, oreja, fecha, estado: 'PENDIENTE' }, ...gestion.perdidos],
+              perdidos: [{ id: nuevoIdCrotal(), crotal, oreja, fecha: hoyIso(), estado: 'PENDIENTE' }, ...gestion.perdidos],
             });
             setCrotal('');
             setOreja('');
@@ -173,6 +207,7 @@ function Perdidos({ gestion, onGestion }: { gestion: GestionCrotales; onGestion:
           Anotar crotal perdido
         </button>
         <p className="text-sm text-gris">El duplicado se pide a tu proveedor (AZASA / Datamars) o en RemoWeb.</p>
+        <BotonPedirOnline texto="Pedir duplicados online" />
       </Tarjeta>
 
       {gestion.perdidos.length > 0 && (
@@ -185,7 +220,7 @@ function Perdidos({ gestion, onGestion }: { gestion: GestionCrotales; onGestion:
                   <span className="flex min-w-0 flex-1 flex-col">
                     <span className="font-mono text-xl font-bold">…{p.crotal.slice(-4)}</span>
                     <span className="text-sm text-gris">
-                      Oreja {p.oreja.toLowerCase()} · {fechaBonita(p.fecha)}
+                      Oreja {p.oreja.toLowerCase()} · anotado el {fechaBonita(p.fecha)}
                     </span>
                     <span className={`text-sm font-semibold ${p.estado === 'PENDIENTE' ? 'text-alerta' : 'text-marca'}`}>
                       {ESTADO_PERDIDO[p.estado]}

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import { importarFichas, leerEnlace, type Ficha } from './compartir';
 import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './cuaderno';
 import { Cuaderno } from './pantallas/Cuaderno';
+import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
 import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
 import { cargarTransportistas, guardarTransportistas, type Transportista } from './transportes';
@@ -62,12 +63,13 @@ type Vista =
   | { tipo: 'AGENDAS' }
   | { tipo: 'AVISOS' }
   | { tipo: 'CONTACTO' }
+  | { tipo: 'ARCHIVOS' }
   | { tipo: 'LEER_TARJETA' }
   | { tipo: 'MI_TARJETA' }
   | { tipo: 'IMPORTAR'; fichas: Ficha[] }
   | { tipo: 'SINCRONIZAR' }
   | { tipo: 'FLUJO'; flujo: TipoRegistro; inicial?: Interpretacion; clave: number; desde?: 'ALTAS' | 'BAJAS' }
-  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeFlujo?: 'VENTA' | 'MATADERO'; desdeLibro?: boolean };
+  | { tipo: 'RESUMEN'; id: string; recien: boolean; preguntarVenta?: boolean; desdeFlujo?: 'VENTA' | 'MATADERO'; desdeArchivos?: boolean; desdeLibro?: boolean };
 
 export default function App() {
   const [vista, setVista] = useState<Vista>({ tipo: 'INICIO' });
@@ -282,6 +284,14 @@ export default function App() {
             }}
           />
         );
+      case 'ARCHIVOS':
+        return (
+          <ArchivosRemoweb
+            registros={registros}
+            onVer={(id) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeArchivos: true })}
+            onVolver={irInicio}
+          />
+        );
       case 'CONTACTO':
         return (
           <ContactarRemoweb
@@ -391,7 +401,9 @@ export default function App() {
             registro={r}
             recienGuardado={vista.recien}
             onVolver={
-              vista.desdeFlujo
+              vista.desdeArchivos
+                ? () => setVista({ tipo: 'ARCHIVOS' })
+                : vista.desdeFlujo
                 ? () => setVista({ tipo: 'FLUJO', flujo: vista.desdeFlujo!, clave: Date.now() })
                 : vista.desdeLibro
                   ? () => setVista({ tipo: 'LIBRO' })

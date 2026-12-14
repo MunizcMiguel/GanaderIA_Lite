@@ -6,13 +6,14 @@ import type { NombreIcono } from '../iconos';
 import type { Registro } from '../storage';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
-export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'CONTACTO';
+export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'ARCHIVOS' | 'CONTACTO';
 
 const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'RECIENTES', texto: 'Últimos movimientos', icono: 'reloj' },
   { id: 'GANADERIA', texto: 'Mi ganadería', icono: 'vaca' },
   { id: 'CROTALES', texto: 'Crotales', icono: 'crotal' },
   { id: 'AGENDAS', texto: 'Agendas', icono: 'agenda' },
+  { id: 'ARCHIVOS', texto: 'Archivos RemoWeb', icono: 'carpeta' },
   { id: 'CONTACTO', texto: 'Contactar RemoWeb', icono: 'telefono' },
 ];
 

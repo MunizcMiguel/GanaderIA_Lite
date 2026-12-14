@@ -29,8 +29,9 @@ misma madre.
 | --- | --- |
 | **Últimos movimientos** | Las 20 anotaciones más recientes |
 | **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
-| **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») |
+| **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») Los crotales perdidos se anotan sin fecha de «cuándo se vio». «Pedir crotales online» y «Pedir duplicados online» avisan de que ahí irá la plataforma de pago |
 | **Agendas** | Compradores, **mercados** (37: los 9 nacionales y ferias de vacuno), **mataderos** (182 oficiales) y transportes. Al tocar cualquiera se puede **editar, compartir (QR o WhatsApp) o quitar**, también los de las listas oficiales |
+| **Archivos RemoWeb** | Histórico de expedientes (uno por trámite, con su nº RW-año-código) agrupados por trámite y filtrables por estado. Un buscador general encuentra por crotal o sus 4 últimas cifras, nº de expediente, CEA, mercado, comprador, matadero o código de movimiento, y marca dónde coincide. Cada expediente lista sus documentos (comunicación, solicitud de guía, guía aprobada, salida, justificante de baja), descargables como resumen mientras no se descarguen los oficiales |
 | **Contactar RemoWeb** | Llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
 | **Ajustes** | Concejo, inicio de crotales y ubicación de la ganadería |
 
