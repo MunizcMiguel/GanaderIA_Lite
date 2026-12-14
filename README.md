@@ -13,7 +13,7 @@ También: `npm install` y luego `npm run dev` dentro de esta carpeta (puerto 518
 | Botón | Dentro | Campos principales |
 | --- | --- | --- |
 | **Altas** | Nacimiento | Macho/Hembra · crotal libre · madre · raza · fecha (calendario) |
-|  | Compra | **Compras en trámite**: las guías que el vendedor ya registró en origen aparecen solas; se aprueban o rechazan **vaca a vaca**, por guía, las seleccionadas o todas, y al aprobar se hace el alta por compra con los datos de la guía (procedencia, CEA, código de movimiento, sexo y raza de cada animal). Debajo, **Registrar compra manualmente** (crotales de 12 cifras, mercado o ganadería con CEA, fecha, guía, sexo y raza) para lo que no aparezca. Trae 3 compras de ejemplo |
+|  | Compra | **Compras en trámite**: las guías que el vendedor ya registró en origen aparecen solas; al tocar una guía o una vaca se abre la **ficha de la guía** (nº de guía, salida, procedencia, CEA de origen, código de movimiento y animales) con su botón **Aprobar**; se aprueban o rechazan **vaca a vaca**, por guía, las seleccionadas o todas, y al aprobar se hace el alta por compra con los datos de la guía (procedencia, CEA, código de movimiento, sexo y raza de cada animal). Debajo, **Registrar compra manualmente** (crotales de 12 cifras, mercado o ganadería con CEA, fecha, guía, sexo y raza) para lo que no aparezca. Trae 3 compras de ejemplo |
 | **Bajas** | Matadero (Asturias / fuera) | Animal(es) · matadero · código de movimiento · transporte opcional · día de salida |
 |  | Desaparición | Animal · fecha · concejo · lugar · ¿denuncia? |
 |  | Sacrificio de urgencia | Animal · fecha · C.E.A. del matadero · motivo opcional |
