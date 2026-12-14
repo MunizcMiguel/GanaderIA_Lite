@@ -10,6 +10,7 @@ import { BuscarAgenda } from './BuscarAgenda';
 import { CasillaGuardar } from './CampoTransporte';
 import { SelectorMercado } from './SelectorMercado';
 import type { PropsFlujo } from './tipos';
+import { ComprasEnTramite } from './ComprasEnTramite';
 
 type Origen = 'MERCADO' | 'PARTICULAR';
 
@@ -62,8 +63,26 @@ function CrotalesNuevos({ valores, onCambio }: { valores: string[]; onCambio: (v
   );
 }
 
-/** Alta por compra: animales que llegan de un mercado o de otra ganadería. */
-export function Compra({ onGuardar, onVolver, inicial, agenda = [], onGuardarContacto }: PropsFlujo) {
+/**
+ * Compras: primero las «Compras en trámite» (guías que el vendedor ya registró en origen, para confirmar una,
+ * varias o todas) y debajo «Registrar compra manualmente» para lo que no aparezca.
+ */
+export function Compra(props: PropsFlujo) {
+  const [manual, setManual] = useState(Boolean(props.inicial));
+  if (manual) return <FormularioCompra {...props} onVolver={props.inicial ? props.onVolver : () => setManual(false)} />;
+  return (
+    <ComprasEnTramite
+      guias={props.guiasEntrada ?? []}
+      onConfirmar={(sel) => props.onConfirmarGuias?.(sel)}
+      onRechazar={(sel) => props.onRechazarGuia?.(sel)}
+      onManual={() => setManual(true)}
+      onVolver={props.onVolver}
+    />
+  );
+}
+
+/** Alta por compra a mano: animales que llegan de un mercado o de otra ganadería. */
+function FormularioCompra({ onGuardar, onVolver, inicial, agenda = [], onGuardarContacto }: PropsFlujo) {
   const [crotales, setCrotales] = useState<string[]>(() =>
     inicial?.crotales.filter((c) => soloCifras(c).length >= 12).map((c) => soloCifras(c).slice(-12)) ?? [''],
   );

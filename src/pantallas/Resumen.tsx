@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { conTramite } from '../ventas';
+import { conTramite, estadoDe } from '../ventas';
 import { PLAZO_NOTIFICAR_DIAS } from '../datos';
 import { Icono } from '../iconos';
 import type { Registro } from '../storage';
@@ -39,6 +39,56 @@ export function textoParaCopiar(r: Registro): string {
 const BOTON_SECUNDARIO =
   'flex h-14 items-center justify-center gap-2 rounded-lg border border-linea bg-white text-lg font-medium active:bg-fondo';
 
+/** Vacas de una guía de varias: se puede anular la de una sola sin tocar las demás. */
+function VacasDeLaGuia({ crotales, onAnular }: { crotales: string[]; onAnular: (crotal: string) => void }) {
+  const [anulando, setAnulando] = useState<string | null>(null);
+  return (
+    <section className="flex flex-col gap-2 rounded-xl border border-linea p-4">
+      <h2 className="text-base font-semibold tracking-wide text-gris uppercase">Vacas de esta guía ({crotales.length})</h2>
+      <p className="text-sm text-gris">Si una no va a salir, anula su guía: las demás siguen igual.</p>
+      <ul className="flex flex-col gap-2">
+        {crotales.map((c) => (
+          <li key={c} className="flex flex-col gap-2 rounded-lg border border-linea p-2">
+            <div className="flex items-center gap-2">
+              <Icono nombre="vaca" className="h-6 w-6 shrink-0 text-marca" />
+              <span className="flex-1 font-mono text-base font-bold">{c}</span>
+              {anulando !== c && (
+                <button
+                  type="button"
+                  onClick={() => setAnulando(c)}
+                  className="min-h-11 rounded-xl border-2 border-alerta/50 px-3 text-sm font-bold text-alerta"
+                >
+                  Anular esta
+                </button>
+              )}
+            </div>
+            {anulando === c && (
+              <div className="flex flex-col gap-2 rounded-lg bg-red-50 p-2">
+                <span className="text-sm font-semibold text-alerta">¿Anular la guía de …{c.slice(-4)}? Recuerda anularla también en RemoWeb.</span>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onAnular(c);
+                      setAnulando(null);
+                    }}
+                    className="min-h-11 rounded-xl bg-alerta text-sm font-bold text-white"
+                  >
+                    Sí, anular
+                  </button>
+                  <button type="button" onClick={() => setAnulando(null)} className="min-h-11 rounded-xl border border-linea bg-white text-sm">
+                    No
+                  </button>
+                </div>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
 export function Resumen({
   registro,
   recienGuardado,
@@ -48,6 +98,7 @@ export function Resumen({
   onAvanzarVenta,
   onRetrocederVenta,
   onArchivarVenta,
+  onAnularAnimal,
 }: {
   registro: Registro;
   recienGuardado: boolean;
@@ -57,6 +108,8 @@ export function Resumen({
   onAvanzarVenta: () => void;
   onRetrocederVenta: () => void;
   onArchivarVenta: () => void;
+  /** Anular la guía de una sola vaca en una venta o baja a matadero de varias. */
+  onAnularAnimal?: (crotal: string) => void;
 }) {
   const esVenta = conTramite(registro);
   const [copiado, setCopiado] = useState(false);
@@ -104,6 +157,9 @@ export function Resumen({
 
         {esVenta && (
           <SeguimientoVenta registro={registro} onAvanzar={onAvanzarVenta} onRetroceder={onRetrocederVenta} onArchivar={onArchivarVenta} />
+        )}
+        {esVenta && onAnularAnimal && registro.crotales.length > 1 && !registro.archivada && estadoDe(registro) !== 'BAJA_CONFIRMADA' && (
+          <VacasDeLaGuia crotales={registro.crotales} onAnular={onAnularAnimal} />
         )}
 
         {!registro.hechoEnRemoWeb && !esVenta && (

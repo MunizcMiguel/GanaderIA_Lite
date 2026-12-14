@@ -3,6 +3,7 @@ import type { Contacto } from '../agenda';
 import type { Transportista } from '../transportes';
 import type { Interpretacion } from '../voz';
 import type { AccionesVenta } from './VentasEnMarcha';
+import type { GuiaEntrada, SeleccionGuia } from '../entradas';
 
 export type NuevoRegistro = Omit<Registro, 'id' | 'creado' | 'hechoEnRemoWeb'>;
 
@@ -23,4 +24,8 @@ export interface PropsFlujo {
   onCambiarTransportistas?: (l: Transportista[]) => void;
   /** Pasar de estado, deshacer, ver o borrar una venta desde la lista de ventas en marcha. */
   accionesVenta?: AccionesVenta;
+  /** Compras con guía en origen pendientes de confirmar y su confirmación (una, varias o todas). */
+  guiasEntrada?: GuiaEntrada[];
+  onConfirmarGuias?: (sel: SeleccionGuia[]) => void;
+  onRechazarGuia?: (sel: SeleccionGuia) => void;
 }

@@ -1,5 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { importarFichas, leerEnlace, type Ficha } from './compartir';
+import {
+  cargarGuiasEntrada,
+  compraDeGuia,
+  guardarGuiasEntrada,
+  quitarDeGuias,
+  soloAnimales,
+  type GuiaEntrada,
+  type SeleccionGuia,
+} from './entradas';
 import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './cuaderno';
 import { Cuaderno } from './pantallas/Cuaderno';
 import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
@@ -80,6 +89,8 @@ export default function App() {
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transportista[]>(cargarTransportistas);
   const [cuaderno, setCuaderno] = useState<TCuaderno>(cargarCuaderno);
+  const [guiasEntrada, setGuiasEntrada] = useState<GuiaEntrada[]>(cargarGuiasEntrada);
+  useEffect(() => guardarGuiasEntrada(guiasEntrada), [guiasEntrada]);
   useEffect(() => guardarCuaderno(cuaderno), [cuaderno]);
 
   // Un enlace compartido (WhatsApp o QR leído con la cámara del móvil) abre la app con datos para la agenda.
@@ -181,6 +192,40 @@ export default function App() {
   // Casos cerrados (baja tramitada) que el ganadero archiva: pasan a «Históricos».
   const archivarVentas = (ids: string[]) =>
     setRegistros((rs) => rs.map((x) => (ids.includes(x.id) ? archivarVenta(x) : x)));
+  // Confirmar compras con guía en origen: cada guía es un alta por compra con los datos del vendedor.
+  const confirmarGuias = (sel: SeleccionGuia[]) => {
+    const guias = sel
+      .map((s) => {
+        const g = guiasEntrada.find((x) => x.id === s.id);
+        return g ? soloAnimales(g, s.crotales) : null;
+      })
+      .filter((g): g is GuiaEntrada => Boolean(g && g.animales.length));
+    if (!guias.length) return;
+    const creado = new Date().toISOString();
+    const nuevos: Registro[] = guias.map((g) => ({ ...compraDeGuia(g), id: nuevoId(), creado, hechoEnRemoWeb: false }));
+    // Sexo y raza de cada animal, tal como vienen en la guía.
+    const porCrotal = new Map(guias.flatMap((g) => g.animales.map((a) => [a.crotal, a] as const)));
+    setRegistros((rs) => [...nuevos, ...rs]);
+    cambiarGanaderia((g) => {
+      const n = nuevos.reduce(efectoAlGuardar, g);
+      return {
+        ...n,
+        censo: {
+          ...n.censo,
+          animales: n.censo.animales.map((a) => {
+            const de = porCrotal.get(a.crotal);
+            return de ? { ...a, sexo: de.sexo ?? a.sexo, raza: de.raza ?? a.raza } : a;
+          }),
+        },
+      };
+    });
+    setGuiasEntrada((gs) => quitarDeGuias(gs, sel));
+  };
+  // Rechazar una guía entera o solo algunas vacas: no entran en la ganadería.
+  const rechazarGuia = (sel: SeleccionGuia) => setGuiasEntrada((gs) => quitarDeGuias(gs, [sel]));
+  // Anular la guía de una vaca concreta en una venta o baja a matadero de varias vacas.
+  const anularAnimal = (id: string, crotal: string) =>
+    setRegistros((rs) => rs.map((x) => (x.id === id && x.crotales.length > 1 ? { ...x, crotales: x.crotales.filter((c) => c !== crotal) } : x)));
   const borrarRegistro = (id: string) => {
     const r = registros.find((x) => x.id === id);
     if (!r) return;
@@ -384,6 +429,9 @@ export default function App() {
             onBorrar: borrarRegistro,
             onArchivar: archivarVentas,
           },
+          guiasEntrada,
+          onConfirmarGuias: confirmarGuias,
+          onRechazarGuia: rechazarGuia,
         };
         const k = vista.clave;
         if (vista.flujo === 'NACIMIENTO') return <Nacimiento key={k} {...props} />;
@@ -412,6 +460,7 @@ export default function App() {
             onAvanzarVenta={() => avanzarVentaId(r.id)}
             onRetrocederVenta={() => retrocederVentaId(r.id)}
             onArchivarVenta={() => archivarVentas([r.id])}
+            onAnularAnimal={(crotal) => anularAnimal(r.id, crotal)}
             onMarcarHecho={() =>
               setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
             }
