@@ -6,7 +6,7 @@ import type { NombreIcono } from '../iconos';
 import type { Registro } from '../storage';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
-export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'ARCHIVOS' | 'CONTACTO';
+export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'ARCHIVOS' | 'CONTACTO' | 'APOYO';
 
 const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'RECIENTES', texto: 'Últimos movimientos', icono: 'reloj' },
@@ -15,6 +15,7 @@ const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'AGENDAS', texto: 'Agendas', icono: 'agenda' },
   { id: 'ARCHIVOS', texto: 'Archivos RemoWeb', icono: 'carpeta' },
   { id: 'CONTACTO', texto: 'Contactar RemoWeb', icono: 'telefono' },
+  { id: 'APOYO', texto: 'Apoyar el proyecto', icono: 'ok' },
 ];
 
 const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [

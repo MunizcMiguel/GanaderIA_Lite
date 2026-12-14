@@ -71,6 +71,23 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 - **Traer de RemoWeb**: se carga el Excel de *Consultas → Censo → Buscar → Exportar*. Con el censo cargado basta con
   las últimas cifras del crotal y la app avisa si un animal no figura en la explotación.
 
+## Demo y apoyo al proyecto
+
+Al entrar por primera vez sale una ventana: es una **DEMO** para enseñar a ganaderos, transportistas, mataderos, mercados y
+Administración el alcance de la aplicación; si se financia a través de «IA en el Territorio» de la Cátedra Caja Rural,
+un grupo de investigación de la Universidad de Oviedo la hará realidad, y para eso importa el apoyo de sus futuros
+usuarios. Botones **Apoyar el proyecto** y **Ver la demo**. Dentro de la app, un botón flotante **«Apoyar»** (y la
+opción del menú ☰) lleva siempre al formulario.
+
+**Formulario de apoyo**: nombre, NIF (se comprueba la letra), quién es (Ganadería por defecto, Administración,
+Transportista, Matadero, Mercado u Otro) y CEA (ganadería) o empresa/entidad; un texto corto de apoyo; casilla de
+consentimiento con la cláusula de protección de datos; **Firmar** abre un recuadro para firmar con el dedo y, al aceptar,
+se descarga un **PDF** con el texto, los datos, la firma y una referencia con fecha y hora UTC.
+
+**Copia para el equipo**: se envía a un repositorio **privado** (`MunizcMiguel/GanaderIA_Apoyos`) a través de un Worker de
+Cloudflare que guarda la clave; ver `servidor/LEEME.md`. Mientras `ENVIO_APOYO_URL` (en `src/apoyo.ts`) esté vacía, solo
+se descarga el PDF y se avisa de que la copia no se ha enviado.
+
 ## Cuaderno de explotación (Asturias)
 
 El 4.º botón del inicio. Portada con

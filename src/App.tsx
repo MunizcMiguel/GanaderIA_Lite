@@ -11,6 +11,7 @@ import {
 } from './entradas';
 import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './cuaderno';
 import { Cuaderno } from './pantallas/Cuaderno';
+import { ApoyarProyecto, BienvenidaDemo, BotonApoyarFlotante, bienvenidaVista, marcarBienvenidaVista } from './pantallas/Apoyo';
 import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
 import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
@@ -73,6 +74,7 @@ type Vista =
   | { tipo: 'AVISOS' }
   | { tipo: 'CONTACTO' }
   | { tipo: 'ARCHIVOS' }
+  | { tipo: 'APOYO' }
   | { tipo: 'LEER_TARJETA' }
   | { tipo: 'MI_TARJETA' }
   | { tipo: 'IMPORTAR'; fichas: Ficha[] }
@@ -89,6 +91,13 @@ export default function App() {
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transportista[]>(cargarTransportistas);
   const [cuaderno, setCuaderno] = useState<TCuaderno>(cargarCuaderno);
+  // Al entrar por primera vez: ventana que explica la demo y pide apoyo (salvo si se llega con datos para importar).
+  const [bienvenida, setBienvenida] = useState(() => !bienvenidaVista() && !location.hash.includes('importar='));
+  const cerrarBienvenida = (apoyar: boolean) => {
+    marcarBienvenidaVista();
+    setBienvenida(false);
+    if (apoyar) setVista({ tipo: 'APOYO' });
+  };
   const [guiasEntrada, setGuiasEntrada] = useState<GuiaEntrada[]>(cargarGuiasEntrada);
   useEffect(() => guardarGuiasEntrada(guiasEntrada), [guiasEntrada]);
   useEffect(() => guardarCuaderno(cuaderno), [cuaderno]);
@@ -329,6 +338,8 @@ export default function App() {
             }}
           />
         );
+      case 'APOYO':
+        return <ApoyarProyecto onVolver={irInicio} onVerDemo={irInicio} />;
       case 'ARCHIVOS':
         return (
           <ArchivosRemoweb
@@ -503,7 +514,9 @@ export default function App() {
 
   return (
     <CensoContext.Provider value={datosGanaderia}>
+      {bienvenida && <BienvenidaDemo onApoyar={() => cerrarBienvenida(true)} onVerDemo={() => cerrarBienvenida(false)} />}
       {pantalla}
+      {!bienvenida && vista.tipo !== 'APOYO' && <BotonApoyarFlotante onClick={() => setVista({ tipo: 'APOYO' })} />}
       {vista.tipo === 'RESUMEN' && vista.preguntarVenta && (
         <PreguntaVenta
           crotal={registros.find((x) => x.id === vista.id)?.crotales[0] ?? ''}
