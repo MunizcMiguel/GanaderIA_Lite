@@ -9,7 +9,7 @@ import {
   type DatosApoyo,
   type TipoEntidad,
 } from '../apoyo';
-import { Icono, Logo, Marca } from '../iconos';
+import { Icono } from '../iconos';
 import { Aviso, Cabecera, Campo, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
 
 const BOTON =
@@ -19,41 +19,75 @@ const BOTON_SEC = 'flex min-h-14 items-center justify-center gap-2 rounded-2xl b
 
 /** Ventana al entrar por el enlace: qué es esta demo, quién la hará realidad y por qué importa el apoyo. */
 /**
- * Reel de presentación (marketing/reel, «python generar_reel.py app»): empieza solo y sin sonido, en bucle,
- * para llamar la atención nada más entrar. Botones para activar el sonido y para pausarlo.
+ * Reel de presentación (marketing/reel, «python generar_reel.py app»): empieza solo, con sonido y en bucle.
+ * Si el navegador no deja arrancar con sonido (casi todos lo impiden hasta que se toca la pantalla), arranca
+ * sin sonido y el primer toque en cualquier sitio lo activa. Los botones salen al tocar el vídeo, como en YouTube.
  */
 function ReelDemo() {
   const video = useRef<HTMLVideoElement>(null);
-  const [mudo, setMudo] = useState(true);
+  const temporizador = useRef<number | undefined>(undefined);
+  const [mudo, setMudo] = useState(false);
   const [parado, setParado] = useState(false);
+  const [controles, setControles] = useState(false);
   const base = import.meta.env.BASE_URL;
-  const sonido = () => {
+
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    let activar: (() => void) | undefined;
+    v.muted = false;
+    v.play().catch(() => {
+      // Sin permiso para sonar: se reproduce sin sonido y se activa con el primer toque.
+      v.muted = true;
+      setMudo(true);
+      void v.play().catch(() => undefined);
+      activar = () => {
+        v.muted = false;
+        setMudo(false);
+        void v.play().catch(() => undefined);
+      };
+      document.addEventListener('pointerdown', activar, { once: true, capture: true });
+    });
+    return () => {
+      if (activar) document.removeEventListener('pointerdown', activar, { capture: true });
+      window.clearTimeout(temporizador.current);
+    };
+  }, []);
+
+  const mostrar = () => {
+    setControles(true);
+    window.clearTimeout(temporizador.current);
+    temporizador.current = window.setTimeout(() => setControles(false), 2500);
+  };
+  const sonido = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const v = video.current;
     if (!v) return;
     v.muted = !mudo;
-    if (mudo) {
-      v.currentTime = 0; // al activar el sonido, desde el principio
-      void v.play().catch(() => undefined);
-    }
     setMudo(!mudo);
+    mostrar();
   };
-  const pausa = () => {
+  const pausa = (e: React.MouseEvent) => {
+    e.stopPropagation();
     const v = video.current;
     if (!v) return;
     if (v.paused) void v.play().catch(() => undefined);
     else v.pause();
+    mostrar();
   };
+  const verControles = controles || parado;
   const BOTON_VIDEO =
-    'flex min-h-11 items-center gap-1.5 rounded-full bg-black/60 px-3 text-sm font-bold text-white backdrop-blur active:bg-black/75';
+    'flex min-h-12 items-center gap-1.5 rounded-full bg-black/60 px-4 text-base font-bold text-white backdrop-blur active:bg-black/75';
   return (
-    <div className="relative mx-auto aspect-[9/16] h-[min(52dvh,30rem)] shrink-0 overflow-hidden rounded-2xl bg-marca shadow-lg">
+    <div
+      className="relative mx-auto aspect-[9/16] h-[min(68dvh,40rem)] max-w-full shrink-0 overflow-hidden rounded-2xl bg-marca shadow-lg"
+      onClick={mostrar}
+    >
       <video
         ref={video}
         src={`${base}reel-demo.mp4`}
         poster={`${base}reel-demo.jpg`}
         className="h-full w-full object-cover"
-        autoPlay
-        muted
         loop
         playsInline
         preload="auto"
@@ -61,14 +95,21 @@ function ReelDemo() {
         onPause={() => setParado(true)}
         aria-label="Vídeo de presentación de GanaderIA"
       />
-      <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
-        <button type="button" onClick={pausa} className={BOTON_VIDEO} aria-label={parado ? 'Reproducir el vídeo' : 'Pausar el vídeo'}>
-          {parado ? '▶' : '❚❚'}
-        </button>
-        <button type="button" onClick={sonido} className={BOTON_VIDEO}>
-          {mudo ? '🔊 Sonido' : '🔇 Silenciar'}
-        </button>
-      </div>
+      {verControles && (
+        <div className="absolute inset-0 flex items-center justify-center gap-4 bg-black/25">
+          <button type="button" onClick={pausa} className={BOTON_VIDEO} aria-label={parado ? 'Reproducir el vídeo' : 'Pausar el vídeo'}>
+            {parado ? '▶' : '❚❚'}
+          </button>
+          <button type="button" onClick={sonido} className={BOTON_VIDEO}>
+            {mudo ? '🔊 Sonido' : '🔇 Silenciar'}
+          </button>
+        </div>
+      )}
+      {mudo && !verControles && (
+        <span className="pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 rounded-full bg-black/60 px-3 py-1.5 text-sm font-bold whitespace-nowrap text-white">
+          🔇 Toca para oír el sonido
+        </span>
+      )}
     </div>
   );
 }
@@ -76,14 +117,7 @@ function ReelDemo() {
 export function BienvenidaDemo({ onApoyar, onVerDemo }: { onApoyar: () => void; onVerDemo: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-demo">
-      <div className="flex max-h-[94dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white px-5 pt-6 shadow-2xl sm:rounded-3xl">
-        <div className="flex items-center gap-3">
-          <Logo />
-          <div className="flex flex-col leading-none">
-            <Marca />
-            <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Demo</span>
-          </div>
-        </div>
+      <div className="flex max-h-[96dvh] w-full max-w-lg flex-col gap-4 overflow-y-auto rounded-t-3xl bg-white px-5 pt-4 shadow-2xl sm:rounded-3xl">
         <ReelDemo />
         <h2 id="titulo-demo" className="text-2xl leading-tight font-extrabold">
           Esto es una <span className="rounded-md bg-amarillo px-1.5 text-marca">DEMO</span>
