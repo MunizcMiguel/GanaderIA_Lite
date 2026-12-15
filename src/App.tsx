@@ -379,6 +379,7 @@ export default function App() {
             estado={estadoPac}
             onCambiarEstado={setEstadoPac}
             onVerCuaderno={() => setVista({ tipo: 'LIBRO' })}
+            onIr={(d) => (d === 'BAJAS' ? irDesdeMensaje('BAJAS') : setVista({ tipo: 'MENSAJES' }))}
             onVolver={irInicio}
           />
         );

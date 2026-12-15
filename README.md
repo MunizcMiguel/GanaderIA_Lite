@@ -238,18 +238,29 @@ la demo son inventados (`src/mensajes.ts`) y se fechan respecto a hoy; lo leído
 
 Menú ☰ → **PAC y ayudas** (también desde el mensaje del plazo en el chat «Ayudas y PAC» y desde una tarjeta en el
 inicio que solo aparece desde 60 días antes de abrirse el plazo, el 1 de febrero, hasta que se cierra, el 30 de abril).
-La app **prepara** la Solicitud Única con lo que ya sabe; la tramita **Caja Rural de Asturias**, entidad colaboradora autorizada. Todo es **orientativo**
+La app **prepara** la Solicitud Única con lo que ya sabe; la tramita **tu entidad colaboradora**, entidad colaboradora autorizada. Todo es **orientativo**
 y sin importes (`src/pac.ts`):
 
 - **Mi solicitud**: estado (sin empezar, preparada, presentada, cobrada) y días de plazo.
-- **Canal con los técnicos PAC de Caja Rural de Asturias**: sus mensajes (de ejemplo), la cita que proponen (confirmar o pedir otra fecha), mensajes escritos por el ganadero y documentos adjuntos.
+- **Canal con los técnicos PAC de tu entidad colaboradora**: sus mensajes (de ejemplo), la cita que proponen (confirmar o pedir otra fecha), mensajes escritos por el ganadero y documentos adjuntos.
 - **Lo que la app ya sabe**: animales, UGM, posibles vacas nodrizas (hembras de carne de 2 años o más; con parto
   registrado en los últimos 20 meses), parcelas del cuaderno + pastos comunales asignados y carga ganadera.
 - **Ayudas que podrías pedir**: básica, ecorrégimen de pastoreo, vaca nodriza, razas autóctonas, agroambientales y
   jóvenes, cada una con «Cumples», «Revisa» o «No aplica».
 - **Avisos de monitorización** por satélite con botón para hacer la foto (guarda fecha, hora y posición GPS).
-- **Documentación para Caja Rural de Asturias**: cada documento con «Adjuntar» (foto o PDF) y su fecha de envío; el
+- **Documentación para tu entidad colaboradora**: cada documento con «Adjuntar» (foto o PDF) y su fecha de envío; el
   resumen de GanaderIA en PDF se envía con un botón o se descarga. En la demo los archivos no salen del móvil.
 - **Calendario** de la campaña.
-- La tarjeta del inicio tiene una **papelera**: avisa de que se quita y de cómo recuperarla (menú ☰ → PAC y ayudas →
+- La tarjeta del inicio tiene una **papelera**: avisa de que se quita y de cómo recuperarla (menú ☰ → Mi entidad colaboradora → PAC →
   «Mostrar el aviso de la PAC en el inicio»).
+
+
+## Mi entidad colaboradora
+
+Menú ☰ → **Mi entidad colaboradora**, con tres pestañas:
+
+- **💬 Técnicos**: chat con los técnicos de la entidad colaboradora autorizada (banco, cooperativa u organización agraria): mensajes, cita y documentos.
+- **€ PAC**: la preparación de la Solicitud Única.
+- **📋 Trámites**: fichas de otros trámites con los que suelen ayudar (cesión de derechos, alegaciones SIGPAC, subsanaciones, desarrollo rural, LEADER, ayudas extraordinarias, gasóleo agrícola, seguros, domiciliaciones). Cada una dice qué suele hacer falta y tiene «Pedir ayuda a un técnico», que abre el chat con el trámite indicado. Al final, lo que **no** lleva la entidad (movimientos de ganado, saneamiento).
+
+No nombra ninguna entidad concreta; en una versión real podría vincularse por defecto a las entidades que presten el servicio. En la demo nada sale del móvil.

@@ -14,7 +14,7 @@ const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'CROTALES', texto: 'Crotales', icono: 'crotal' },
   { id: 'AGENDAS', texto: 'Agendas', icono: 'agenda' },
   { id: 'REMOWEB', texto: 'RemoWeb', icono: 'carpeta' },
-  { id: 'PAC', texto: 'PAC y ayudas', icono: 'ayudas' },
+  { id: 'PAC', texto: 'Mi entidad colaboradora', icono: 'ayudas' },
 ];
 
 const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [
@@ -201,7 +201,7 @@ export function Inicio({
                 hayas preparado.
               </p>
               <p className="rounded-xl bg-marca-claro px-4 py-3 text-base leading-relaxed text-marca-oscuro">
-                <b>Para volver a verlo aquí:</b> menú <b>☰</b> → <b>PAC y ayudas</b> → marca <b>«Mostrar el aviso de la PAC en el
+                <b>Para volver a verlo aquí:</b> menú <b>☰</b> → <b>Mi entidad colaboradora</b> → pestaña <b>PAC</b> → marca <b>«Mostrar el aviso de la PAC en el
                 inicio»</b> (al final de la pantalla).
               </p>
               <button

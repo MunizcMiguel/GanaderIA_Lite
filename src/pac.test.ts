@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { AnimalCenso } from './censo';
 import type { Parcela } from './cuaderno';
 import { avisoPlazo, ayudasPac, campanaVigente, datosPac, ENTIDAD_PAC, mensajesTecnico, ugm } from './pac';
+import { GRUPOS_TRAMITES } from './entidad';
 import type { Registro } from './storage';
 
 const hoy = '2027-03-01';
@@ -43,11 +44,18 @@ describe('PAC y ayudas', () => {
     expect(ayudas).toMatchObject({ basica: 'CUMPLE', 'eco-pastoreo': 'CUMPLE', nodriza: 'CUMPLE', autoctonas: 'CUMPLE', jovenes: 'REVISA' });
   });
 
-  it('los técnicos de Caja Rural de Asturias saludan y proponen cita dentro de la campaña', () => {
-    expect(ENTIDAD_PAC).toBe('Caja Rural de Asturias');
+  it('los técnicos de la entidad colaboradora saludan y proponen cita dentro de la campaña', () => {
+    expect(ENTIDAD_PAC).not.toMatch(/caja|banco/i);
     const [saludo, cita] = mensajesTecnico('2026-12-15');
-    expect(saludo.texto).toContain('Caja Rural de Asturias');
+    expect(saludo.texto).toContain('entidad colaboradora');
     expect(cita.cita).toBe('2027-02-08');
     expect(mensajesTecnico('2027-03-01')[1].cita! > '2027-03-01').toBe(true);
+  });
+
+  it('los otros trámites de la entidad tienen ids únicos, documentos y no nombran a ninguna entidad concreta', () => {
+    const t = GRUPOS_TRAMITES.flatMap((g) => g.tramites);
+    expect(new Set(t.map((x) => x.id)).size).toBe(t.length);
+    for (const x of t) expect(x.documentos.length).toBeGreaterThan(0);
+    expect(JSON.stringify(GRUPOS_TRAMITES)).not.toMatch(/caja rural/i);
   });
 });

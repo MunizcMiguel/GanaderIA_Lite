@@ -23,6 +23,7 @@ import {
 } from '../pac';
 import type { Ajustes, Registro } from '../storage';
 import { Cabecera, Campo, Opciones, Pantalla } from '../ui';
+import { OtrosTramites } from './OtrosTramites';
 import { hoyIso } from '../util';
 
 const fmt = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
@@ -55,7 +56,7 @@ function Dato({ valor, texto }: { valor: string; texto: string }) {
   );
 }
 
-/** PAC y ayudas: la app prepara la Solicitud Única con lo que ya sabe; la tramita Caja Rural de Asturias. */
+/** Mi entidad colaboradora: chat con sus técnicos, la Solicitud Única (PAC) y otros trámites con los que suele ayudar. */
 export function Pac({
   animales,
   parcelas,
@@ -64,6 +65,7 @@ export function Pac({
   estado,
   onCambiarEstado,
   onVerCuaderno,
+  onIr,
   onVolver,
 }: {
   animales: AnimalCenso[];
@@ -73,8 +75,10 @@ export function Pac({
   estado: EstadoPac;
   onCambiarEstado: (e: EstadoPac) => void;
   onVerCuaderno: () => void;
+  onIr: (destino: 'BAJAS' | 'MENSAJES') => void;
   onVolver: () => void;
 }) {
+  const [pestana, setPestana] = useState<'CHAT' | 'PAC' | 'TRAMITES'>('PAC');
   const hoy = hoyIso();
   const campana = campanaVigente(hoy);
   const plazo = plazoSolicitud(campana);
@@ -115,8 +119,45 @@ export function Pac({
 
   return (
     <Pantalla>
-      <Cabecera titulo="PAC y ayudas" subtitulo={`Solicitud Única ${campana} · orientativo`} onVolver={onVolver} />
+      <Cabecera titulo="Mi entidad colaboradora" subtitulo="PAC y otros trámites · demo" onVolver={onVolver} />
       <main className="flex flex-1 flex-col gap-7 px-4 pt-5 pb-36">
+        <Opciones<'CHAT' | 'PAC' | 'TRAMITES'>
+          valor={pestana}
+          onCambio={setPestana}
+          columnas={3}
+          opciones={[
+            { valor: 'CHAT', texto: '💬 Técnicos' },
+            { valor: 'PAC', texto: '€ PAC' },
+            { valor: 'TRAMITES', texto: '📋 Trámites' },
+          ]}
+        />
+        {pestana === 'CHAT' && (
+          <>
+            <CanalEntidad estado={estado} onCambiar={cambia} onAdjuntar={enviar} />
+            <p className="text-sm text-gris">
+              Puede ser tu banco, cooperativa u organización agraria, si está autorizada. Demo: los mensajes y archivos no salen de
+              este móvil.
+            </p>
+          </>
+        )}
+        {pestana === 'TRAMITES' && (
+          <OtrosTramites
+            onPedir={(t) => {
+              cambia({
+                notas: [
+                  ...estado.notas,
+                  nota(`📌 Quiero ayuda con: ${t}`),
+                  { ...nota(`Recibido. Te ayudamos con «${t}». Envíanos por aquí la documentación y te decimos si falta algo.`), tecnico: true },
+                ],
+              });
+              setPestana('CHAT');
+              window.scrollTo(0, 0);
+            }}
+            onIr={(d) => (d === 'PAC' ? setPestana('PAC') : onIr(d))}
+          />
+        )}
+        {pestana === 'PAC' && (
+          <>
         {/* Mi solicitud */}
         <section className="flex flex-col gap-3 rounded-2xl bg-marca p-4 text-white shadow-md">
           <div className="flex items-start justify-between gap-3">
@@ -145,8 +186,8 @@ export function Pac({
             </span>
           </div>
           <p className="text-sm text-white/85">
-            Plazo: del {fechaLarga(plazo.inicio)} al {fechaLarga(plazo.fin)}. La tramita <b>{ENTIDAD_PAC}</b>, entidad
-            colaboradora autorizada: aquí la preparas y envías la documentación a sus técnicos.
+            Plazo: del {fechaLarga(plazo.inicio)} al {fechaLarga(plazo.fin)}. La tramita {ENTIDAD_PAC} autorizada (o la oficina
+            comarcal): aquí la preparas y envías la documentación a sus técnicos.
           </p>
         </section>
 
@@ -157,7 +198,13 @@ export function Pac({
             opciones={(Object.keys(NOMBRE_ESTADO) as EstadoSolicitud[]).map((v) => ({ valor: v, texto: NOMBRE_ESTADO[v] }))}
           />
         </Campo>
-        <CanalCajaRural estado={estado} onCambiar={cambia} onAdjuntar={enviar} />
+        <button
+          type="button"
+          onClick={() => setPestana('CHAT')}
+          className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 border-marca bg-white px-4 text-lg font-bold text-marca active:bg-marca-claro"
+        >
+          💬 Hablar con los técnicos{estado.cita ? ` · cita el ${fechaLarga(estado.cita)}` : ''}
+        </button>
 
         {/* Lo que la app ya sabe */}
         <Bloque titulo="Lo que la app ya sabe">
@@ -243,7 +290,7 @@ export function Pac({
 
         {/* Documentación para los técnicos */}
         <Bloque
-          titulo={`Documentación para ${ENTIDAD_PAC}`}
+          titulo="Documentación para tu entidad"
           extra={<span className="text-sm font-bold text-ia">{estado.documentos.length}/{DOCUMENTOS_CITA.length}</span>}
         >
           <ul className="flex flex-col divide-y divide-linea rounded-xl border border-linea bg-white">
@@ -321,6 +368,8 @@ export function Pac({
             <span className="text-sm text-gris">Sale desde 60 días antes de abrirse el plazo hasta que se cierra.</span>
           </span>
         </label>
+          </>
+        )}
       </main>
     </Pantalla>
   );
@@ -346,8 +395,8 @@ function BotonAdjuntar({ texto, onArchivo }: { texto: string; onArchivo: (f: Fil
   );
 }
 
-/** Canal con los técnicos PAC de Caja Rural de Asturias: sus mensajes, la cita y lo que el ganadero envía. */
-function CanalCajaRural({
+/** Canal con los técnicos de la entidad colaboradora: sus mensajes, la cita y lo que el ganadero envía. */
+function CanalEntidad({
   estado,
   onCambiar,
   onAdjuntar,
@@ -371,7 +420,7 @@ function CanalCajaRural({
           <p>{t.texto}</p>
           {t.cita && (
             <div className="mt-2 flex flex-col gap-2 rounded-lg bg-marca-claro p-2">
-              <span className="font-bold text-marca">📅 {fechaLarga(t.cita)} a las 10:00 · oficina de {ENTIDAD_PAC}</span>
+              <span className="font-bold text-marca">📅 {fechaLarga(t.cita)} a las 10:00 · en la oficina</span>
               {estado.cita === t.cita ? (
                 <span className="text-sm font-bold text-emerald-700">✓ Cita confirmada</span>
               ) : (
@@ -410,7 +459,7 @@ function CanalCajaRural({
         </p>
       ),
     })),
-    ...estado.notas.map((n, i) => ({ clave: `n${i}`, fecha: n.fecha, hora: n.hora, mio: true, contenido: <p>{n.texto}</p> })),
+    ...estado.notas.map((n, i) => ({ clave: `n${i}`, fecha: n.fecha, hora: n.hora, mio: !n.tecnico, contenido: <p>{n.texto}</p> })),
   ].sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
 
   const mandar = () => {
@@ -428,8 +477,8 @@ function CanalCajaRural({
           🏦
         </span>
         <span className="flex flex-col leading-tight">
-          <span className="font-extrabold">{ENTIDAD_PAC}</span>
-          <span className="text-sm text-white/80">Técnicos PAC · entidad colaboradora autorizada</span>
+          <span className="font-extrabold">Mi entidad colaboradora</span>
+          <span className="text-sm text-white/80">Técnicos · entidad autorizada</span>
         </span>
       </div>
       <div ref={caja} className="flex max-h-[26rem] flex-col gap-2 overflow-y-auto bg-[#efeae2] p-3">

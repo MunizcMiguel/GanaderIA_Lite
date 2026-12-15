@@ -137,7 +137,7 @@ export function mensajesEjemplo(): Mensaje[] {
     m('ay-1', 'AYUDAS', 3, '09:00', {
       tipo: 'ANUNCIO',
       titulo: 'Abierto el plazo de la Solicitud Única (PAC)',
-      texto: 'Del 1 de febrero al 30 de abril. Tu entidad colaboradora es Caja Rural de Asturias: desde «PAC y ayudas» puedes enviar la documentación a sus técnicos y confirmar la cita. Ten el cuaderno al día: lo necesitarás para los ecorregímenes.',
+      texto: 'Del 1 de febrero al 30 de abril. Desde «Mi entidad colaboradora» puedes enviar la documentación a sus técnicos y confirmar la cita. Ten el cuaderno al día: lo necesitarás para los ecorregímenes.',
       accion: { texto: 'Preparar mi PAC', destino: 'PAC' },
     }),
     m('ay-2', 'AYUDAS', 21, '14:30', {

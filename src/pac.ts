@@ -221,8 +221,8 @@ export const NOMBRE_ESTADO: Record<EstadoSolicitud, string> = {
   PAGADA: 'Cobrada',
 };
 
-/** Entidad colaboradora autorizada que tramita la Solicitud Única. */
-export const ENTIDAD_PAC = 'Caja Rural de Asturias';
+/** Nombre genérico de la entidad colaboradora autorizada que tramita la Solicitud Única. */
+export const ENTIDAD_PAC = 'tu entidad colaboradora';
 
 /** Mensajes de ejemplo de los técnicos PAC de la entidad: saludo y cita propuesta. */
 export function mensajesTecnico(hoy = hoyIso()): { id: string; fecha: string; hora: string; texto: string; cita?: string }[] {
@@ -238,7 +238,7 @@ export function mensajesTecnico(hoy = hoyIso()): { id: string; fecha: string; ho
       id: 't-1',
       fecha: mas(-3),
       hora: '09:15',
-      texto: `Hola, somos el equipo técnico de la PAC de ${ENTIDAD_PAC} en tu oficina. Vamos a preparar tu Solicitud Única ${campana}. Envíanos por aquí la documentación de la lista y, si algo cambió desde el año pasado (parcelas, arrendamientos, animales), cuéntanoslo.`,
+      texto: `Hola, somos el equipo técnico de ${ENTIDAD_PAC}. Vamos a preparar tu Solicitud Única ${campana}. Envíanos por aquí la documentación de la lista y, si algo cambió desde el año pasado (parcelas, arrendamientos, animales), cuéntanoslo.`,
     },
     {
       id: 't-2',
@@ -271,20 +271,22 @@ export interface EnvioPac {
 
 export interface NotaPac {
   texto: string;
+  /** Respuesta automática de los técnicos (demo). */
+  tecnico?: boolean;
   fecha: string;
   hora: string;
 }
 
 export interface EstadoPac {
   estado: EstadoSolicitud;
-  /** (Versión anterior: entidad escrita a mano; ahora es siempre Caja Rural de Asturias.) */
+  /** (Versión anterior: entidad escrita a mano.) */
   entidad?: string;
   /** Fecha de la cita confirmada con los técnicos. */
   cita: string;
   /** Documentos enviados a los técnicos y mensajes escritos por el ganadero (en la demo no salen del móvil). */
   envios: EnvioPac[];
   notas: NotaPac[];
-  /** El ganadero quitó la tarjeta de la PAC del inicio (se recupera desde PAC y ayudas). */
+  /** El ganadero quitó la tarjeta de la PAC del inicio (se recupera desde Mi entidad colaboradora → PAC). */
   tarjetaOculta: boolean;
   /** Hectáreas de pastos comunales asignados a la explotación. */
   comunales: number;
@@ -352,7 +354,6 @@ export async function pdfPac(d: DatosPac, ayudas: Ayuda[], e: EstadoPac, campana
   titulo('Explotación');
   if (ganaderia.titular) linea('Titular', ganaderia.titular);
   if (ganaderia.cea) linea('CEA', ganaderia.cea);
-  linea('Entidad colaboradora', ENTIDAD_PAC);
   linea('Cita', e.cita || '—');
 
   titulo('Ganado');
