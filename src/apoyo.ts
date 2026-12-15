@@ -20,7 +20,7 @@ export function clausulaDatos(): string[] {
     'Datos: nombre y apellidos, tipo de usuario, nombre de la ganadería o entidad, concejo y firma. No pedimos DNI ni otros números de identificación.',
     'Base jurídica: tu consentimiento, que puedes retirar en cualquier momento.',
     'Conservación: hasta que se resuelva la convocatoria y termine su justificación; después se borran.',
-    'Destinatarios: solo la Cátedra Caja Rural, como parte de la solicitud. Las copias se guardan en Google Drive.',
+    'Destinatarios: solo la Cátedra Caja Rural, como parte de la solicitud.',
     `Derechos: para pedir acceso, rectificación o borrado de tus datos, o retirar tu apoyo, escribe a ${CONTACTO_DATOS} indicando la referencia de tu declaración. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
   ];
 }
