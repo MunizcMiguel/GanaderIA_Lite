@@ -73,7 +73,7 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 
 ## Demo y apoyo al proyecto
 
-Cada vez que se entra sale una ventana: es una **DEMO** para enseñar a ganaderos, transportistas, mataderos, mercados y
+Cada vez que se entra sale una ventana con el **reel de presentación** (`public/reel-demo.mp4`, empieza solo y sin sonido): es una **DEMO** para enseñar a ganaderos, transportistas, mataderos, mercados y
 Administración el alcance de la aplicación; si se financia a través de «IA en el Territorio» de la Cátedra Caja Rural,
 un grupo de investigación de la Universidad de Oviedo la hará realidad, y para eso importa el apoyo de sus futuros
 usuarios. Botones **Apoyar el proyecto** y **Ver la demo**. Dentro de la app, un botón flotante **«Apoyar»** (y la

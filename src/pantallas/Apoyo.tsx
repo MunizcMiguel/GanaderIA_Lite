@@ -18,6 +18,61 @@ const BOTON_SEC = 'flex min-h-14 items-center justify-center gap-2 rounded-2xl b
 
 
 /** Ventana al entrar por el enlace: qué es esta demo, quién la hará realidad y por qué importa el apoyo. */
+/**
+ * Reel de presentación (marketing/reel, «python generar_reel.py app»): empieza solo y sin sonido, en bucle,
+ * para llamar la atención nada más entrar. Botones para activar el sonido y para pausarlo.
+ */
+function ReelDemo() {
+  const video = useRef<HTMLVideoElement>(null);
+  const [mudo, setMudo] = useState(true);
+  const [parado, setParado] = useState(false);
+  const base = import.meta.env.BASE_URL;
+  const sonido = () => {
+    const v = video.current;
+    if (!v) return;
+    v.muted = !mudo;
+    if (mudo) {
+      v.currentTime = 0; // al activar el sonido, desde el principio
+      void v.play().catch(() => undefined);
+    }
+    setMudo(!mudo);
+  };
+  const pausa = () => {
+    const v = video.current;
+    if (!v) return;
+    if (v.paused) void v.play().catch(() => undefined);
+    else v.pause();
+  };
+  const BOTON_VIDEO =
+    'flex min-h-11 items-center gap-1.5 rounded-full bg-black/60 px-3 text-sm font-bold text-white backdrop-blur active:bg-black/75';
+  return (
+    <div className="relative mx-auto aspect-[9/16] h-[min(52dvh,30rem)] shrink-0 overflow-hidden rounded-2xl bg-marca shadow-lg">
+      <video
+        ref={video}
+        src={`${base}reel-demo.mp4`}
+        poster={`${base}reel-demo.jpg`}
+        className="h-full w-full object-cover"
+        autoPlay
+        muted
+        loop
+        playsInline
+        preload="auto"
+        onPlay={() => setParado(false)}
+        onPause={() => setParado(true)}
+        aria-label="Vídeo de presentación de GanaderIA"
+      />
+      <div className="absolute inset-x-2 bottom-2 flex justify-between gap-2">
+        <button type="button" onClick={pausa} className={BOTON_VIDEO} aria-label={parado ? 'Reproducir el vídeo' : 'Pausar el vídeo'}>
+          {parado ? '▶' : '❚❚'}
+        </button>
+        <button type="button" onClick={sonido} className={BOTON_VIDEO}>
+          {mudo ? '🔊 Sonido' : '🔇 Silenciar'}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function BienvenidaDemo({ onApoyar, onVerDemo }: { onApoyar: () => void; onVerDemo: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-demo">
@@ -29,6 +84,7 @@ export function BienvenidaDemo({ onApoyar, onVerDemo }: { onApoyar: () => void; 
             <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Demo</span>
           </div>
         </div>
+        <ReelDemo />
         <h2 id="titulo-demo" className="text-2xl leading-tight font-extrabold">
           Esto es una <span className="rounded-md bg-amarillo px-1.5 text-marca">DEMO</span>
         </h2>
