@@ -7,7 +7,7 @@
 export const ENVIO_APOYO_URL = 'https://script.google.com/macros/s/AKfycbw-z68prsXvZj_f8xTkgVKk0_Ig5ta7H7z7OX_UvmoHZA9sdQrEw4PypUhK6HVJFYhF/exec';
 
 /** Responsable del tratamiento de los datos: lo debe confirmar el delegado de protección de datos. */
-export const RESPONSABLE_DATOS = 'Grupo de investigación de la Universidad de Oviedo responsable de GanaderIA (por confirmar)';
+export const RESPONSABLE_DATOS = 'Grupo DyMaSt de la Universidad de Oviedo';
 
 export type TipoEntidad = 'GANADERIA' | 'ADMINISTRACION' | 'TRANSPORTISTA' | 'MATADERO' | 'MERCADO' | 'OTRO';
 
