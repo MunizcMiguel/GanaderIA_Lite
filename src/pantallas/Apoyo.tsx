@@ -16,23 +16,6 @@ const BOTON =
   'flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-marca px-4 text-lg font-bold text-amarillo shadow-md active:bg-marca-oscuro disabled:bg-linea disabled:text-gris disabled:shadow-none';
 const BOTON_SEC = 'flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-linea bg-white px-4 text-lg font-semibold active:bg-fondo';
 
-export const CLAVE_BIENVENIDA = 'ganaderia-lite:bienvenida-demo';
-
-/** ¿Ya vio este navegador la ventana de la demo? */
-export function bienvenidaVista(): boolean {
-  try {
-    return localStorage.getItem(CLAVE_BIENVENIDA) === '1';
-  } catch {
-    return false;
-  }
-}
-export function marcarBienvenidaVista() {
-  try {
-    localStorage.setItem(CLAVE_BIENVENIDA, '1');
-  } catch {
-    /* sin almacenamiento */
-  }
-}
 
 /** Ventana al entrar por el enlace: qué es esta demo, quién la hará realidad y por qué importa el apoyo. */
 export function BienvenidaDemo({ onApoyar, onVerDemo }: { onApoyar: () => void; onVerDemo: () => void }) {

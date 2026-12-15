@@ -11,7 +11,7 @@ import {
 } from './entradas';
 import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './cuaderno';
 import { Cuaderno } from './pantallas/Cuaderno';
-import { ApoyarProyecto, BienvenidaDemo, BotonApoyarFlotante, bienvenidaVista, marcarBienvenidaVista } from './pantallas/Apoyo';
+import { ApoyarProyecto, BienvenidaDemo, BotonApoyarFlotante } from './pantallas/Apoyo';
 import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
 import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
@@ -91,10 +91,9 @@ export default function App() {
   const [agenda, setAgenda] = useState<Contacto[]>(cargarAgenda);
   const [transportes, setTransportes] = useState<Transportista[]>(cargarTransportistas);
   const [cuaderno, setCuaderno] = useState<TCuaderno>(cargarCuaderno);
-  // Al entrar por primera vez: ventana que explica la demo y pide apoyo (salvo si se llega con datos para importar).
-  const [bienvenida, setBienvenida] = useState(() => !bienvenidaVista() && !location.hash.includes('importar='));
+  // Cada vez que se entra: ventana que explica la demo y pide apoyo (salvo si se llega con datos para importar).
+  const [bienvenida, setBienvenida] = useState(() => !location.hash.includes('importar='));
   const cerrarBienvenida = (apoyar: boolean) => {
-    marcarBienvenidaVista();
     setBienvenida(false);
     if (apoyar) setVista({ tipo: 'APOYO' });
   };
