@@ -165,7 +165,10 @@ export async function enviarApoyo(d: DatosApoyo, ref: string, fechaUtc: string, 
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ ...d, nif: normalizarNif(d.nif), referencia: ref, fechaUtc, pdfBase64 }),
     });
-    return r.ok ? 'ENVIADO' : 'ERROR';
+    if (!r.ok) return 'ERROR';
+    // Apps Script responde 200 también cuando rechaza el envío: se mira el campo «ok» de su respuesta.
+    const j = await r.json().catch(() => null);
+    return j && j.ok === false ? 'ERROR' : 'ENVIADO';
   } catch {
     return 'ERROR';
   }
