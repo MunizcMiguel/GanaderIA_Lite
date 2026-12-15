@@ -80,7 +80,7 @@ usuarios. Botones **Apoyar el proyecto** y **Ver la demo**. Dentro de la app, un
 opción del menú ☰) lleva siempre al formulario.
 
 **Formulario de apoyo**: nombre, quién es (Ganadería por defecto, Administración,
-Transportista, Matadero, Mercado u Otro) nombre de la ganadería o empresa/entidad y concejo (opcionales, sin DNI ni CEA); un texto corto de apoyo; casilla de
+Transportista, Matadero, Mercado u Otro), nombre de la ganadería o empresa/entidad y concejo (opcionales, sin DNI ni CEA); un texto corto de apoyo; casilla de
 consentimiento con la cláusula de protección de datos; **Firmar** abre un recuadro para firmar con el dedo y, al aceptar,
 se descarga un **PDF** con el texto, los datos, la firma y una referencia con fecha y hora UTC.
 
