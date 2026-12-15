@@ -5,7 +5,18 @@ import { hoyIso } from './util';
 const CAJA_ENTRADA =
   'h-14 w-full rounded-lg border border-linea bg-white px-4 text-xl text-tinta outline-none focus:border-marca focus:ring-2 focus:ring-marca/25';
 
-export function Cabecera({ titulo, subtitulo, onVolver }: { titulo: string; subtitulo?: string; onVolver: () => void }) {
+export function Cabecera({
+  titulo,
+  subtitulo,
+  onVolver,
+  extra,
+}: {
+  titulo: string;
+  subtitulo?: string;
+  onVolver: () => void;
+  /** Botón opcional a la derecha. */
+  extra?: ReactNode;
+}) {
   return (
     <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-linea bg-white px-3 py-3">
       <button
@@ -16,10 +27,11 @@ export function Cabecera({ titulo, subtitulo, onVolver }: { titulo: string; subt
       >
         <Icono nombre="atras" />
       </button>
-      <div className="flex flex-col leading-tight">
+      <div className="flex min-w-0 flex-1 flex-col leading-tight">
         <h1 className="text-xl font-extrabold text-tinta">{titulo}</h1>
         {subtitulo && <span className="text-sm font-medium text-ia">{subtitulo}</span>}
       </div>
+      {extra}
     </header>
   );
 }

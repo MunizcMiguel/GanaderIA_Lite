@@ -31,9 +31,9 @@ misma madre.
 | **Mi ganadería** | Animales activos, bajas y crotales libres. Al tocar una vaca: su ficha con los datos del censo de RemoWeb, madre, crías e historial |
 | **Crotales** | **Pedir** (anotar pedidos a AZASA/Datamars), **Perdidos** (duplicados: pendiente → pedido → repuesto) y **Recibidos** (registrar un lote: primer crotal + cantidad → pasan a «sin asignar») Los crotales perdidos se anotan sin fecha de «cuándo se vio». «Pedir crotales online» y «Pedir duplicados online» avisan de que ahí irá la plataforma de pago |
 | **Agendas** | Compradores, **mercados** (37: los 9 nacionales y ferias de vacuno), **mataderos** (182 oficiales) y transportes. Al tocar cualquiera se puede **editar, compartir (QR o WhatsApp) o quitar**, también los de las listas oficiales |
-| **Archivos RemoWeb** | Histórico de expedientes (uno por trámite, con su nº RW-año-código) agrupados por trámite y filtrables por estado. Un buscador general encuentra por crotal o sus 4 últimas cifras, nº de expediente, CEA, mercado, comprador, matadero o código de movimiento, y marca dónde coincide. Cada expediente lista sus documentos (comunicación, solicitud de guía, guía aprobada, salida, justificante de baja), descargables como resumen mientras no se descarguen los oficiales |
-| **Contactar RemoWeb** | Llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
-| **Ajustes** | Concejo, inicio de crotales y ubicación de la ganadería |
+| **RemoWeb → Archivos** | Histórico de expedientes (uno por trámite, con su nº RW-año-código) agrupados por trámite y filtrables por estado. Un buscador general encuentra por crotal o sus 4 últimas cifras, nº de expediente, CEA, mercado, comprador, matadero o código de movimiento, y marca dónde coincide. Cada expediente lista sus documentos (comunicación, solicitud de guía, guía aprobada, salida, justificante de baja), descargables como resumen mientras no se descarguen los oficiales |
+| **RemoWeb → Contacto** | Llamar al 012 / 985 279 100 (Atención Ciudadana del Principado) o a tu OCA, o escribir una consulta que se copia al formulario oficial de contacto |
+| **Mi ganadería → GPS** | Ubicación de la ganadería, concejo e inicio de crotales (ya no hay «Ajustes» en el menú; «Apoyar» tiene su botón propio) |
 
 Junto al logo, el botón **⚠** muestra con un círculo rojo cuántas cosas hay pendientes (trámites sin comunicar o
 fuera de plazo, ventas en marcha, crotales perdidos sin duplicado, pocos crotales libres). Al tocarlo, la lista con lo
@@ -182,7 +182,7 @@ abre su estado y la lista de vacas. Hay 8 bajas a matadero de ejemplo, 2 en cada
 ## Mataderos
 
 En **Bajas → Matadero**, «Elegir matadero» abre una ventana con los mataderos en una **matriz de 3 columnas**: arriba los
-**más usados** y, después, los **más cercanos** a la ganadería (ubicación guardada en ⚙️ Ajustes o con el botón de la
+**más usados** y, después, los **más cercanos** a la ganadería (ubicación guardada con el botón GPS de Mi ganadería o con el botón de la
 ventana). Cada uno se muestra con el **nombre de su ciudad** o con su **logo** si se le puso. Hay **buscador** por nombre
 o ciudad, botón **Mapa** y **+ Añadir** (nombre, localidad, provincia, CEA, ubicación y logo), que se guarda en el móvil.
 De base viene la **lista oficial de mataderos autorizados para vacuno en España** (182, de ellos 8 en Asturias),
@@ -191,7 +191,7 @@ se ve su número sanitario (RGSEAA), que no es el CEA. Su posición en el mapa e
 
 ## Mi ganadería y crotales
 
-La app lleva un **registro de todos los animales** (⚙️ Ajustes → Mi ganadería). Viene con **100 animales de
+La app lleva un **registro de todos los animales** (menú ☰ → Mi ganadería). Viene con **100 animales de
 ejemplo** y **30 crotales sin asignar** (ES030041205401 … 5430) para probarla; se sustituyen cargando el censo de
 RemoWeb en «Sincronizar».
 
@@ -209,7 +209,7 @@ RemoWeb en «Sincronizar».
 ## Para escribir menos
 
 - **Crotal**: tras guardar el primer crotal completo (12 cifras), la app recuerda el inicio y
-  después basta con las **4 últimas cifras**. Se puede cambiar en ⚙️ Ajustes.
+  después basta con las **4 últimas cifras**. Se puede cambiar en Mi ganadería → GPS.
 - **Fecha**: botones *Hoy / Ayer* (o *Hoy / Mañana* en salidas).
 - **Raza** y **concejo**: se recuerdan para la próxima vez.
 

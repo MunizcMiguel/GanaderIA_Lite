@@ -31,6 +31,8 @@ import { registrarUso, registrarUsoMatadero } from './mataderos';
 import { Agendas } from './pantallas/Agendas';
 import { Avisos } from './pantallas/Avisos';
 import { ContactarRemoweb } from './pantallas/ContactarRemoweb';
+import { RemoWeb } from './pantallas/RemoWeb';
+import { buscarExpedientes } from './archivos';
 import { Compra } from './pantallas/Compra';
 import { Crotales } from './pantallas/Crotales';
 import { ElegirModo } from './pantallas/ElegirModo';
@@ -78,6 +80,7 @@ type Vista =
   | { tipo: 'AVISOS' }
   | { tipo: 'CONTACTO' }
   | { tipo: 'ARCHIVOS' }
+  | { tipo: 'REMOWEB' }
   | { tipo: 'APOYO' }
   | { tipo: 'MENSAJES' }
   | { tipo: 'PAC' }
@@ -312,6 +315,16 @@ export default function App() {
                 : 'sin censo cargado'
             }
             onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
+            onUbicacion={() => setVista({ tipo: 'AJUSTES' })}
+            onVolver={irInicio}
+          />
+        );
+      case 'REMOWEB':
+        return (
+          <RemoWeb
+            expedientes={buscarExpedientes(registros, '').length}
+            onArchivos={() => setVista({ tipo: 'ARCHIVOS' })}
+            onContacto={() => setVista({ tipo: 'CONTACTO' })}
             onVolver={irInicio}
           />
         );
@@ -384,7 +397,7 @@ export default function App() {
           <ArchivosRemoweb
             registros={registros}
             onVer={(id) => setVista({ tipo: 'RESUMEN', id, recien: false, desdeArchivos: true })}
-            onVolver={irInicio}
+            onVolver={() => setVista({ tipo: 'REMOWEB' })}
           />
         );
       case 'CONTACTO':
@@ -392,7 +405,7 @@ export default function App() {
           <ContactarRemoweb
             telefonoOca={ajustes.telefonoOca ?? ''}
             onTelefonoOca={(t) => setAjustes((a) => ({ ...a, telefonoOca: t }))}
-            onVolver={irInicio}
+            onVolver={() => setVista({ tipo: 'REMOWEB' })}
           />
         );
       case 'CROTALES':
@@ -424,10 +437,10 @@ export default function App() {
         return (
           <Ajustes
             ajustes={ajustes}
-            onVolver={irInicio}
+            onVolver={() => setVista({ tipo: 'GANADERIA' })}
             onGuardar={(a) => {
               setAjustes(a);
-              irInicio();
+              setVista({ tipo: 'GANADERIA' });
             }}
           />
         );
@@ -533,7 +546,6 @@ export default function App() {
                   ? setVista({ tipo: 'LIBRO' })
                   : setVista({ tipo: 'MENU', grupo: b })
             }
-            onAjustes={() => setVista({ tipo: 'AJUSTES' })}
             onMenu={(m) => setVista({ tipo: m })}
             onLeerTarjeta={() => setVista({ tipo: 'LEER_TARJETA' })}
             mensajesSinLeer={noLeidos(mensajes, estadoMensajes)}

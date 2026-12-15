@@ -162,11 +162,13 @@ export function MiGanaderia({
   registros,
   origenCenso,
   onVerRegistro,
+  onUbicacion,
   onVolver,
 }: {
   registros: Registro[];
   origenCenso: string;
   onVerRegistro: (id: string) => void;
+  onUbicacion: () => void;
   onVolver: () => void;
 }) {
   const { animales, libres } = useCenso();
@@ -183,7 +185,19 @@ export function MiGanaderia({
 
   return (
     <Pantalla>
-      <Cabecera titulo="Mi ganadería" subtitulo={`${vivos.length} animales · ${libres.length} crotales sin asignar`} onVolver={onVolver} />
+      <Cabecera titulo="Mi ganadería" subtitulo={`${vivos.length} animales · ${libres.length} crotales sin asignar`}
+        onVolver={onVolver}
+        extra={
+          <button
+            type="button"
+            onClick={onUbicacion}
+            aria-label="GPS: ubicación de la ganadería"
+            className="flex h-11 shrink-0 items-center gap-1.5 rounded-xl border-2 border-marca px-3 text-base font-extrabold text-marca active:bg-marca-claro"
+          >
+            <Icono nombre="asturias" className="h-5 w-5" /> GPS
+          </button>
+        }
+      />
       <Cuerpo>
         <Opciones
           columnas={3}

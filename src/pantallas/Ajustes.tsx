@@ -5,7 +5,7 @@ import { Icono } from '../iconos';
 import { cargarUbicacion, guardarUbicacion, pedirUbicacion, type Ubicacion } from '../mataderos';
 import { Cabecera, Campo, Cuerpo, Pantalla, Selector, Texto } from '../ui';
 
-/** Ajustes de la ganadería. La agenda, los crotales, «Mi ganadería» y «Contactar RemoWeb» están en el menú superior del inicio. */
+/** Ubicación (GPS) y datos de la ganadería; se abre con el botón «GPS» de «Mi ganadería». */
 export function Ajustes({
   ajustes,
   onGuardar,
@@ -22,7 +22,7 @@ export function Ajustes({
 
   return (
     <Pantalla>
-      <Cabecera titulo="Ajustes" onVolver={onVolver} />
+      <Cabecera titulo="GPS y datos" subtitulo="Mi ganadería" onVolver={onVolver} />
       <Cuerpo>
         <Campo
           titulo="Ubicación de la ganadería"

@@ -6,17 +6,15 @@ import type { NombreIcono } from '../iconos';
 import type { Registro } from '../storage';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
-export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'ARCHIVOS' | 'CONTACTO' | 'PAC' | 'APOYO';
+export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'REMOWEB' | 'PAC';
 
 const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'RECIENTES', texto: 'Últimos movimientos', icono: 'reloj' },
   { id: 'GANADERIA', texto: 'Mi ganadería', icono: 'vaca' },
   { id: 'CROTALES', texto: 'Crotales', icono: 'crotal' },
   { id: 'AGENDAS', texto: 'Agendas', icono: 'agenda' },
-  { id: 'ARCHIVOS', texto: 'Archivos RemoWeb', icono: 'carpeta' },
-  { id: 'CONTACTO', texto: 'Contactar RemoWeb', icono: 'telefono' },
+  { id: 'REMOWEB', texto: 'RemoWeb', icono: 'carpeta' },
   { id: 'PAC', texto: 'PAC y ayudas', icono: 'ayudas' },
-  { id: 'APOYO', texto: 'Apoyar el proyecto', icono: 'ok' },
 ];
 
 const BOTONES: { id: BotonInicio; texto: string; icono: NombreIcono }[] = [
@@ -30,7 +28,6 @@ export function Inicio({
   registros,
   onAbrir,
   onMenu,
-  onAjustes,
   onLeerTarjeta,
   mensajesSinLeer,
   avisoPac,
@@ -44,7 +41,6 @@ export function Inicio({
   registros: Registro[];
   onAbrir: (b: BotonInicio) => void;
   onMenu: (m: MenuSuperior) => void;
-  onAjustes: () => void;
   onLeerTarjeta: () => void;
   mensajesSinLeer: number;
   avisoPac: { abierto: boolean; dias: number; campana: number } | null;
@@ -115,14 +111,13 @@ export function Inicio({
             className="absolute top-[76px] right-2 w-[min(20rem,calc(100vw-1rem))] overflow-hidden rounded-2xl border border-linea bg-white shadow-xl"
           >
             <ul className="divide-y divide-linea">
-              {[...MENU, { id: 'AJUSTES' as const, texto: 'Ajustes', icono: 'ajustes' as NombreIcono }].map((m) => (
+              {MENU.map((m) => (
                 <li key={m.id}>
                   <button
                     type="button"
                     onClick={() => {
                       setMenuAbierto(false);
-                      if (m.id === 'AJUSTES') onAjustes();
-                      else onMenu(m.id);
+                      onMenu(m.id);
                     }}
                     className="flex w-full items-center gap-4 px-4 py-3 text-left active:bg-marca-claro"
                   >
