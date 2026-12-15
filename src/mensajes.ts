@@ -29,7 +29,7 @@ export const TEMAS: Tema[] = [
 export const TEMA: Record<IdTema, Tema> = Object.fromEntries(TEMAS.map((t) => [t.id, t])) as Record<IdTema, Tema>;
 
 /** A dónde lleva el botón de un mensaje que pide hacer algo. */
-export type DestinoMensaje = 'ALTAS' | 'BAJAS' | 'CROTALES' | 'LIBRO' | 'ARCHIVOS' | 'AGENDAS' | 'MOVIMIENTOS';
+export type DestinoMensaje = 'PAC' | 'ALTAS' | 'BAJAS' | 'CROTALES' | 'LIBRO' | 'ARCHIVOS' | 'AGENDAS' | 'MOVIMIENTOS';
 
 export interface Mensaje {
   id: string;
@@ -138,7 +138,7 @@ export function mensajesEjemplo(): Mensaje[] {
       tipo: 'ANUNCIO',
       titulo: 'Abierto el plazo de la Solicitud Única (PAC)',
       texto: 'Del 1 de febrero al 30 de abril. Pide cita en tu oficina comarcal o en tu entidad colaboradora. Lleva tu cuaderno de explotación al día: lo necesitarás para los ecorregímenes.',
-      accion: { texto: 'Abrir el cuaderno', destino: 'LIBRO' },
+      accion: { texto: 'Preparar mi PAC', destino: 'PAC' },
     }),
     m('ay-2', 'AYUDAS', 21, '14:30', {
       tipo: 'NOTIFICACION',

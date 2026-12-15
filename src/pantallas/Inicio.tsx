@@ -6,7 +6,7 @@ import type { NombreIcono } from '../iconos';
 import type { Registro } from '../storage';
 
 export type BotonInicio = 'ALTAS' | 'BAJAS' | 'MOVIMIENTOS' | 'LIBRO';
-export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'ARCHIVOS' | 'CONTACTO' | 'APOYO';
+export type MenuSuperior = 'RECIENTES' | 'GANADERIA' | 'CROTALES' | 'AGENDAS' | 'ARCHIVOS' | 'CONTACTO' | 'PAC' | 'APOYO';
 
 const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'RECIENTES', texto: 'Últimos movimientos', icono: 'reloj' },
@@ -15,6 +15,7 @@ const MENU: { id: MenuSuperior; texto: string; icono: NombreIcono }[] = [
   { id: 'AGENDAS', texto: 'Agendas', icono: 'agenda' },
   { id: 'ARCHIVOS', texto: 'Archivos RemoWeb', icono: 'carpeta' },
   { id: 'CONTACTO', texto: 'Contactar RemoWeb', icono: 'telefono' },
+  { id: 'PAC', texto: 'PAC y ayudas', icono: 'ayudas' },
   { id: 'APOYO', texto: 'Apoyar el proyecto', icono: 'ok' },
 ];
 
@@ -32,6 +33,7 @@ export function Inicio({
   onAjustes,
   onLeerTarjeta,
   mensajesSinLeer,
+  avisoPac,
   onMensajes,
   onMostrarTarjeta,
   onDictar,
@@ -44,6 +46,7 @@ export function Inicio({
   onAjustes: () => void;
   onLeerTarjeta: () => void;
   mensajesSinLeer: number;
+  avisoPac: { abierto: boolean; dias: number; campana: number } | null;
   onMensajes: () => void;
   onMostrarTarjeta: () => void;
   onDictar: () => void;
@@ -163,6 +166,27 @@ export function Inicio({
             </button>
           ))}
         </section>
+
+        {/* Tarjeta de la PAC: solo desde 60 días antes de abrirse el plazo hasta que se cierra. */}
+        {avisoPac && (
+          <button
+            type="button"
+            onClick={() => onMenu('PAC')}
+            className="flex items-center gap-4 rounded-2xl border-2 border-amarillo bg-amarillo/15 p-4 text-left shadow-sm active:bg-amarillo/30"
+          >
+            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amarillo text-marca">
+              <Icono nombre="ayudas" className="h-9 w-9" />
+            </span>
+            <span className="flex flex-1 flex-col leading-tight">
+              <span className="text-sm font-bold tracking-wide text-gris uppercase">PAC {avisoPac.campana}</span>
+              <span className="text-xl font-extrabold text-tinta">{avisoPac.abierto ? 'Plazo abierto' : 'Prepara tu solicitud'}</span>
+              <span className="text-base font-semibold text-ia">
+                {avisoPac.abierto ? `Quedan ${avisoPac.dias} días` : `El plazo se abre en ${avisoPac.dias} días`}
+              </span>
+            </span>
+            <Icono nombre="atras" className="h-6 w-6 rotate-180 text-gris" />
+          </button>
+        )}
 
         {/* Visión general de los trámites en curso: bajas a matadero y ventas, por estado. */}
         <section className="flex flex-col gap-4">

@@ -14,6 +14,8 @@ import { Cuaderno } from './pantallas/Cuaderno';
 import { ApoyarProyecto, BienvenidaDemo, BotonApoyarFlotante } from './pantallas/Apoyo';
 import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
 import { Mensajes } from './pantallas/Mensajes';
+import { Pac } from './pantallas/Pac';
+import { avisoPlazo, cargarEstadoPac, guardarEstadoPac } from './pac';
 import { cargarEstadoMensajes, guardarEstadoMensajes, mensajesEjemplo, noLeidos, type DestinoMensaje } from './mensajes';
 import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
@@ -78,6 +80,7 @@ type Vista =
   | { tipo: 'ARCHIVOS' }
   | { tipo: 'APOYO' }
   | { tipo: 'MENSAJES' }
+  | { tipo: 'PAC' }
   | { tipo: 'LEER_TARJETA' }
   | { tipo: 'MI_TARJETA' }
   | { tipo: 'IMPORTAR'; fichas: Ficha[] }
@@ -160,6 +163,8 @@ export default function App() {
   const mensajes = useMemo(() => mensajesEjemplo(), []);
   const [estadoMensajes, setEstadoMensajes] = useState(cargarEstadoMensajes);
   useEffect(() => guardarEstadoMensajes(estadoMensajes), [estadoMensajes]);
+  const [estadoPac, setEstadoPac] = useState(cargarEstadoPac);
+  useEffect(() => guardarEstadoPac(estadoPac), [estadoPac]);
   const irDesdeMensaje = (d: DestinoMensaje) => {
     if (d === 'ALTAS' || d === 'BAJAS') setVista({ tipo: 'MENU', grupo: d });
     else if (d === 'MOVIMIENTOS') setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() });
@@ -351,6 +356,19 @@ export default function App() {
         );
       case 'APOYO':
         return <ApoyarProyecto onVolver={irInicio} onVerDemo={irInicio} />;
+      case 'PAC':
+        return (
+          <Pac
+            animales={censo?.animales ?? []}
+            parcelas={cuaderno.parcelas}
+            registros={registros}
+            ajustes={ajustes}
+            estado={estadoPac}
+            onCambiarEstado={setEstadoPac}
+            onVerCuaderno={() => setVista({ tipo: 'LIBRO' })}
+            onVolver={irInicio}
+          />
+        );
       case 'MENSAJES':
         return (
           <Mensajes
@@ -519,6 +537,7 @@ export default function App() {
             onMenu={(m) => setVista({ tipo: m })}
             onLeerTarjeta={() => setVista({ tipo: 'LEER_TARJETA' })}
             mensajesSinLeer={noLeidos(mensajes, estadoMensajes)}
+            avisoPac={avisoPlazo()}
             onMensajes={() => setVista({ tipo: 'MENSAJES' })}
             onMostrarTarjeta={() => setVista({ tipo: 'MI_TARJETA' })}
             onDictar={() => setDictando(true)}
