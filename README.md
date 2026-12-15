@@ -56,7 +56,7 @@ Se habla con normalidad y la app abre el formulario que toca **ya relleno**; sol
 - «Sincroniza con RemoWeb»
 
 Entiende el trámite, los crotales (también dictados cifra a cifra), la madre, el sexo, la raza, hoy/ayer/mañana,
-mercado o particular, Asturias o fuera, el concejo, el lugar y la denuncia. La interpretación se hace en el propio
+mercado o particular, Asturias o fuera, el concejo, el lugar, la denuncia y, en ventas y matadero, el transportista de tu agenda y la matrícula («con Transportes Ramón, matrícula 1234 ABC»: vienen ya elegidos). La interpretación se hace en el propio
 móvil (`src/voz.ts`). El reconocimiento de voz es el del navegador: funciona en Chrome, Edge y Safari; si no está
 disponible, se puede escribir la frase.
 
@@ -73,7 +73,7 @@ RemoWeb no admite conexión directa de otras aplicaciones (se entra con Cl@ve o 
 
 ## Demo y apoyo al proyecto
 
-Cada vez que se entra sale una ventana con el **reel de presentación** (`public/reel-demo.mp4`, empieza solo y con sonido si el navegador lo permite; si no, el primer toque lo activa; los botones salen al tocar el vídeo): es una **DEMO** para enseñar a ganaderos, transportistas, mataderos, mercados y
+Cada vez que se entra sale una ventana con el **reel de presentación** (`public/reel-demo.mp4`, ~85 s: RemoWeb hoy, nacimiento y baja dictados, guía, agenda, ternero de leche, cuaderno, entidad colaboradora, avisos y petición de apoyo; empieza solo y con sonido si el navegador lo permite; si no, el primer toque lo activa; los botones salen al tocar el vídeo): es una **DEMO** para enseñar a ganaderos, transportistas, mataderos, mercados y
 Administración el alcance de la aplicación; si se financia a través de «IA en el Territorio» de la Cátedra Caja Rural,
 un grupo de investigación de la Universidad de Oviedo la hará realidad, y para eso importa el apoyo de sus futuros
 usuarios. Botones **Apoyar el proyecto** y **Ver la demo**. Dentro de la app, un botón flotante **«Apoyar»** (y la
@@ -188,6 +188,23 @@ o ciudad, botón **Mapa** y **+ Añadir** (nombre, localidad, provincia, CEA, ub
 De base viene la **lista oficial de mataderos autorizados para vacuno en España** (182, de ellos 8 en Asturias),
 sacada del buscador de establecimientos UE de la AESAN (sección I, categoría «Matadero - SH», especie B). Bajo cada uno
 se ve su número sanitario (RGSEAA), que no es el CEA. Su posición en el mapa es la del municipio (OpenStreetMap), aproximada.
+
+## Tipo de ganadería: leche, carne o mixta
+
+Se elige en **Mi ganadería → GPS y datos** (junto al concejo y el inicio de los crotales). La primera vez que se entra en
+«Mi ganadería» se pregunta una sola vez, con tres botones grandes; si no se ha elegido, la app funciona como **Mixta**.
+La lógica está en `src/tipoGanaderia.ts` (funciones puras, con tests):
+
+- **Propuesta de venta del ternero** tras registrar un nacimiento: en **leche** sale siempre; en **carne** no sale y queda
+  el enlace «Tramitar la venta de este ternero» debajo del registro guardado; en **mixta** sale si la madre es de raza de
+  leche (Frisona, Parda, Jersey…) o si el ternero es macho de raza de leche.
+- **Ayudas de la PAC**: en **carne**, primero la vaca nodriza, las razas autóctonas, el ecorrégimen de pastoreo y los
+  pastos comunales; en **leche** se añade la ayuda asociada al vacuno de leche, la nodriza y los comunales van al final como
+  «No aplica» y no se suponen hectáreas de comunales (hay un enlace por si sube ganado); en **mixta** salen todas, primero
+  las que cumple, luego las que hay que revisar y al final las que no aplican.
+- **Ejemplos del dictado**: en leche, un ternero frisón y una venta en el mercado; en carne, una ternera asturiana y una
+  baja a matadero.
+- **Mensajes**: en leche, «Pastos y montes» baja al final (sin quitar ningún mensaje).
 
 ## Mi ganadería y crotales
 

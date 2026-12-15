@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { TIPOS_GANADERIA, type TipoGanaderia } from '../tipoGanaderia';
 import { useCenso, type AnimalCenso } from '../censo';
 import { activos, edadTexto } from '../ganaderia';
 import { Icono } from '../iconos';
@@ -163,12 +164,17 @@ export function MiGanaderia({
   origenCenso,
   onVerRegistro,
   onUbicacion,
+  tipoElegido,
+  onElegirTipo,
   onVolver,
 }: {
   registros: Registro[];
   origenCenso: string;
   onVerRegistro: (id: string) => void;
   onUbicacion: () => void;
+  /** ¿Ya eligió leche, carne o mixta? Si no, se pregunta al entrar. */
+  tipoElegido: boolean;
+  onElegirTipo: (t: TipoGanaderia) => void;
   onVolver: () => void;
 }) {
   const { animales, libres } = useCenso();
@@ -198,6 +204,28 @@ export function MiGanaderia({
           </button>
         }
       />
+      {!tipoElegido && (
+        <div className="fixed inset-0 z-40 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-tipo">
+          <div className="flex w-full max-w-lg flex-col gap-4 rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl">
+            <h2 id="titulo-tipo" className="text-2xl font-extrabold">¿Qué tipo de ganadería tienes?</h2>
+            <p className="text-base text-gris">Así la app te propone lo que más te sirve. Puedes cambiarlo en «GPS y datos».</p>
+            {TIPOS_GANADERIA.map((t) => (
+              <button
+                key={t.valor}
+                type="button"
+                onClick={() => onElegirTipo(t.valor)}
+                className="flex min-h-16 items-center gap-4 rounded-2xl bg-marca px-5 py-3 text-left text-amarillo active:bg-marca-oscuro"
+              >
+                <span className="text-3xl" aria-hidden>{t.emoji}</span>
+                <span className="flex flex-col leading-tight">
+                  <span className="text-xl font-extrabold">{t.texto}</span>
+                  <span className="text-sm text-white/80">{t.ayuda}</span>
+                </span>
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
       <Cuerpo>
         <Opciones
           columnas={3}

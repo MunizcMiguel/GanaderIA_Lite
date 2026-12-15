@@ -3,6 +3,7 @@
  * Todo es ORIENTATIVO: los requisitos están simplificados para la demo y la solicitud la presenta la entidad
  * colaboradora (o la oficina comarcal), no la app.
  */
+import type { TipoGanaderia } from './tipoGanaderia';
 import type { AnimalCenso } from './censo';
 import type { Parcela } from './cuaderno';
 import type { Registro } from './storage';
@@ -68,6 +69,8 @@ export interface DatosPac {
   /** De ellas, las que constan con un parto en los últimos 20 meses. */
   nodrizasConParto: AnimalCenso[];
   autoctonas: number;
+  /** Hembras de raza de leche de 2 años o más. */
+  lecheras: number;
   haTotal: number;
   /** Pastos comunales asignados (no están en el cuaderno). */
   comunales: number;
@@ -99,6 +102,7 @@ export function datosPac(animales: AnimalCenso[], parcelas: Parcela[], registros
     nodrizasPosibles,
     nodrizasConParto: nodrizasPosibles.filter((a) => madres.has(a.crotal)),
     autoctonas: activos.filter((a) => AUTOCTONA.test(a.raza ?? '')).length,
+    lecheras: activos.filter((a) => a.sexo === 'Hembra' && mesesDesde(a.nacimiento, hoy) >= 24 && LECHERA.test(a.raza ?? '')).length,
     haTotal: Math.round((parcelas.reduce((s, p) => s + p.hectareas, 0) + comunales) * 100) / 100,
     comunales,
     haForrajera: Math.round(haForrajera * 100) / 100,
@@ -120,9 +124,10 @@ export interface Ayuda {
 }
 
 /** Ayudas a las que podría optar la ganadería, con una comprobación orientativa. */
-export function ayudasPac(d: DatosPac): Ayuda[] {
+export function ayudasPac(d: DatosPac, tipo: TipoGanaderia = 'MIXTA'): Ayuda[] {
   const nod = d.nodrizasPosibles.length;
-  return [
+  const leche = tipo === 'LECHE';
+  const lista: Ayuda[] = [
     {
       id: 'basica',
       nombre: 'Ayuda básica a la renta',
@@ -144,9 +149,10 @@ export function ayudasPac(d: DatosPac): Ayuda[] {
       id: 'nodriza',
       nombre: 'Ayuda asociada a la vaca nodriza',
       que: 'Por cada vaca de aptitud cárnica que haya parido en los últimos 20 meses.',
-      cumple: nod === 0 ? 'NO_APLICA' : 'CUMPLE',
-      motivo:
-        nod === 0
+      cumple: leche || nod === 0 ? 'NO_APLICA' : 'CUMPLE',
+      motivo: leche
+        ? 'En una ganadería de leche no aplica.'
+        : nod === 0
           ? 'No hay hembras de carne de 2 años o más en el censo.'
           : `${nod} posibles nodrizas; ${d.nodrizasConParto.length} con el parto registrado en la app. Comprueba el resto.`,
     },
@@ -171,7 +177,27 @@ export function ayudasPac(d: DatosPac): Ayuda[] {
       cumple: 'REVISA',
       motivo: 'La app no conoce la edad del titular.',
     },
+    {
+      id: 'comunales',
+      nombre: 'Pastos comunales',
+      que: 'Superficie de pastos del concejo o de la parroquia asignada a tu ganado; cuenta para la PAC.',
+      cumple: leche ? 'NO_APLICA' : d.comunales > 0 ? 'CUMPLE' : 'REVISA',
+      motivo: leche
+        ? 'En una ganadería de leche no suele aplicar.'
+        : d.comunales > 0
+          ? `${fmt(d.comunales)} ha asignadas.`
+          : 'Si subes el ganado a pastos comunales, indica las hectáreas asignadas.',
+    },
   ];
+  if (tipo !== 'CARNE')
+    lista.push({
+      id: 'leche',
+      nombre: 'Ayuda asociada al vacuno de leche',
+      que: 'Por cada vaca de leche de la explotación, según la producción comercializada.',
+      cumple: d.lecheras > 0 ? 'CUMPLE' : 'NO_APLICA',
+      motivo: d.lecheras > 0 ? `${d.lecheras} vacas de raza de leche de 2 años o más en el censo.` : 'No hay vacas de raza de leche en el censo.',
+    });
+  return lista;
 }
 
 const fmt = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
@@ -288,8 +314,8 @@ export interface EstadoPac {
   notas: NotaPac[];
   /** El ganadero quitó la tarjeta de la PAC del inicio (se recupera desde Mi entidad colaboradora → PAC). */
   tarjetaOculta: boolean;
-  /** Hectáreas de pastos comunales asignados a la explotación. */
-  comunales: number;
+  /** Hectáreas de pastos comunales asignados (sin valor: 50 en carne y mixta, 0 en leche). */
+  comunales?: number;
   documentos: string[];
   /** Fotos de monitorización subidas: id del aviso → fecha, hora y posición. */
   fotos: Record<string, { fecha: string; hora: string; posicion?: string; archivo: string }>;
@@ -298,7 +324,7 @@ export interface EstadoPac {
 const CLAVE = 'ganaderia-lite:pac';
 
 export function cargarEstadoPac(): EstadoPac {
-  const base: EstadoPac = { estado: 'SIN_EMPEZAR', cita: '', comunales: 50, documentos: [], fotos: {}, envios: [], notas: [], tarjetaOculta: false };
+  const base: EstadoPac = { estado: 'SIN_EMPEZAR', cita: '', documentos: [], fotos: {}, envios: [], notas: [], tarjetaOculta: false };
   try {
     return { ...base, ...JSON.parse(localStorage.getItem(CLAVE) ?? '{}') };
   } catch {

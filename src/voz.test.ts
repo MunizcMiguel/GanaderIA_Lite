@@ -88,3 +88,13 @@ describe('interpretar dictado', () => {
     expect(interpretar('hola qué tal').tipo).toBeNull();
   });
 });
+
+describe('transporte dictado', () => {
+  it('reconoce el transportista y la matrícula sin tomarla por crotal', () => {
+    const r = interpretar('Llevo la 4001 mañana al matadero de Noreña con Transportes Ramón, matrícula 1234 ABC');
+    expect(r.tipo).toBe('MATADERO');
+    expect(r.crotales).toEqual(['4001']);
+    expect(r.transporte).toBe('Transportes Ramón');
+    expect(r.matricula).toBe('1234ABC');
+  });
+});

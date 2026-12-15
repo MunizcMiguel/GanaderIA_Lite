@@ -99,6 +99,7 @@ export function Resumen({
   onRetrocederVenta,
   onArchivarVenta,
   onAnularAnimal,
+  onTramitarVenta,
 }: {
   registro: Registro;
   recienGuardado: boolean;
@@ -110,6 +111,8 @@ export function Resumen({
   onArchivarVenta: () => void;
   /** Anular la guía de una sola vaca en una venta o baja a matadero de varias. */
   onAnularAnimal?: (crotal: string) => void;
+  /** Nacimiento sin la propuesta automática: enlace discreto para tramitar la venta del ternero. */
+  onTramitarVenta?: () => void;
 }) {
   const esVenta = conTramite(registro);
   const [copiado, setCopiado] = useState(false);
@@ -141,6 +144,11 @@ export function Resumen({
             <Icono nombre="ok" className="h-8 w-8 shrink-0 text-marca" />
             <p className="text-xl font-semibold">Registro guardado</p>
           </div>
+        )}
+        {onTramitarVenta && (
+          <button type="button" onClick={onTramitarVenta} className="-mt-2 self-start text-base font-semibold text-ia underline">
+            Tramitar la venta de este ternero
+          </button>
         )}
 
         <dl className="divide-y divide-linea rounded-xl border border-linea bg-white">

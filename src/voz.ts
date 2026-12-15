@@ -37,6 +37,9 @@ export interface Interpretacion {
   lugarTexto?: string;
   denuncia?: 'SI' | 'NO';
   numDenuncia?: string;
+  /** Transporte dictado («con Transportes Ramón») y matrícula («matrícula 1234 ABC»). */
+  transporte?: string;
+  matricula?: string;
 }
 
 export function normalizar(s: string): string {
@@ -132,7 +135,10 @@ function detectarLugarTexto(original: string): string | undefined {
 }
 
 export function interpretar(textoOriginal: string): Interpretacion {
-  const t = prepararNumeros(normalizar(textoOriginal));
+  // La matrícula (1234 ABC) se aparta antes para que sus cifras no se tomen por un crotal.
+  const mat =
+    textoOriginal.match(/matr[ií]cula\s*(\d{4})\s?([a-z]{3})\b/i) ?? textoOriginal.match(/\b(\d{4})\s?([A-Z]{3})\b/);
+  const t = prepararNumeros(normalizar(mat ? textoOriginal.replace(mat[0], ' ') : textoOriginal));
   const r: Interpretacion = { texto: textoOriginal.trim(), tipo: detectarTipo(t), crotales: [] };
 
   if (!r.tipo) {
@@ -141,6 +147,11 @@ export function interpretar(textoOriginal: string): Interpretacion {
   }
 
   r.fecha = detectarFecha(t);
+  if (mat) r.matricula = (mat[1] + mat[2]).toUpperCase();
+  if (r.tipo === 'MATADERO' || r.tipo === 'VENTA') {
+    const tr = textoOriginal.match(/\bcon\s+(?:el\s+|la\s+)?(transportes?\s+[^,.]+?|[A-ZÁÉÍÓÚÑ][^,.]*?)(?=\s*(?:,|\.|\s+y\s|\s+en\s+el\s+cami|\s+matr[ií]cula|$))/);
+    if (tr) r.transporte = tr[1].trim().replace(/^./, (x) => x.toUpperCase());
+  }
 
   // Clasificar cada número según las palabras que lo preceden.
   const sinAsignar: string[] = [];
@@ -229,6 +240,8 @@ export function resumenInterpretacion(r: Interpretacion): { etiqueta: string; va
   add('Concejo', r.concejo);
   add('Lugar', [r.lugarTipo, r.lugarTexto].filter(Boolean).join(' · '));
   add('Denuncia', r.denuncia === 'SI' ? `Sí${r.numDenuncia ? ' (nº ' + r.numDenuncia + ')' : ''}` : r.denuncia === 'NO' ? 'No' : undefined);
+  add('Transporte', r.transporte);
+  add('Matrícula', r.matricula);
   add('Fecha', r.fecha);
   return filas;
 }

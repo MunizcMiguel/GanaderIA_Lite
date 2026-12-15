@@ -144,7 +144,7 @@ function FormularioVenta({
   const nombreMercado = mercado.trim();
 
   // A mercado el transporte es opcional; a particular se pide además el código de movimiento (obligatorio).
-  const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: modo === 'PARTICULAR' });
+  const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: modo === 'PARTICULAR', frase: inicial?.texto });
 
   const falta = !todosValidos
     ? 'crotal'

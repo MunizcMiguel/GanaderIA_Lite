@@ -84,7 +84,7 @@ function FormularioMatadero({
   const fechaOk = dias >= 0 && dias <= maxDias;
 
   // Al matadero se pide el código de movimiento (obligatorio); el transporte es opcional.
-  const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: true });
+  const salida = useTransporte({ guardados: transportes, onCambiarTransportistas, pedirMovimiento: true, frase: inicial?.texto });
 
   const falta = !todosValidos
     ? 'crotal'

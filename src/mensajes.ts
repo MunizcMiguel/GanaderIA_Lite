@@ -3,6 +3,7 @@
  * notificaciones y avisos de trámites pendientes, para que la información no dependa de carteles en las farolas.
  * En la DEMO los mensajes son de ejemplo (inventados) y se fechan respecto a hoy.
  */
+import { priorizarTemas, type TipoGanaderia } from './tipoGanaderia';
 import { hoyIso } from './util';
 
 export type IdTema = 'TRAMITES' | 'SANIDAD' | 'AYUDAS' | 'PASTOS' | 'CONCEJO' | 'FAUNA';
@@ -212,8 +213,8 @@ export function pendientes(ms: Mensaje[], e: EstadoMensajes): Mensaje[] {
 }
 
 /** Resumen de cada canal para la bandeja: último mensaje, sin leer y pendientes. */
-export function resumenTemas(ms: Mensaje[], e: EstadoMensajes) {
-  return TEMAS.map((t) => {
+export function resumenTemas(ms: Mensaje[], e: EstadoMensajes, tipo: TipoGanaderia = 'MIXTA') {
+  const lista = TEMAS.map((t) => {
     const delTema = ordenar(ms.filter((m) => m.tema === t.id));
     return {
       tema: t,
@@ -222,6 +223,7 @@ export function resumenTemas(ms: Mensaje[], e: EstadoMensajes) {
       pendientes: pendientes(delTema, e).length,
     };
   }).sort((a, b) => (b.ultimo ? `${b.ultimo.fecha} ${b.ultimo.hora}` : '').localeCompare(a.ultimo ? `${a.ultimo.fecha} ${a.ultimo.hora}` : ''));
+  return priorizarTemas(lista, (x) => x.tema.id, tipo);
 }
 
 /** «Hoy», «Ayer», «lunes», o la fecha corta. */

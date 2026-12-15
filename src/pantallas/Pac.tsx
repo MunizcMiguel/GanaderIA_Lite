@@ -24,6 +24,7 @@ import {
 import type { Ajustes, Registro } from '../storage';
 import { Cabecera, Campo, Opciones, Pantalla } from '../ui';
 import { OtrosTramites } from './OtrosTramites';
+import { comunalesPorDefecto, ordenarAyudas, type TipoGanaderia } from '../tipoGanaderia';
 import { hoyIso } from '../util';
 
 const fmt = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
@@ -66,6 +67,7 @@ export function Pac({
   onCambiarEstado,
   onVerCuaderno,
   onIr,
+  tipo,
   onVolver,
 }: {
   animales: AnimalCenso[];
@@ -76,6 +78,7 @@ export function Pac({
   onCambiarEstado: (e: EstadoPac) => void;
   onVerCuaderno: () => void;
   onIr: (destino: 'BAJAS' | 'MENSAJES') => void;
+  tipo: TipoGanaderia;
   onVolver: () => void;
 }) {
   const [pestana, setPestana] = useState<'CHAT' | 'PAC' | 'TRAMITES'>('PAC');
@@ -83,8 +86,10 @@ export function Pac({
   const campana = campanaVigente(hoy);
   const plazo = plazoSolicitud(campana);
   const aviso = avisoPlazo(hoy);
-  const d = useMemo(() => datosPac(animales, parcelas, registros, hoy, estado.comunales), [animales, parcelas, registros, hoy, estado.comunales]);
-  const ayudas = useMemo(() => ayudasPac(d), [d]);
+  const comunales = estado.comunales ?? comunalesPorDefecto(tipo);
+  const d = useMemo(() => datosPac(animales, parcelas, registros, hoy, comunales), [animales, parcelas, registros, hoy, comunales]);
+  const ayudas = useMemo(() => ordenarAyudas(ayudasPac(d, tipo), tipo), [d, tipo]);
+  const [pedirComunales, setPedirComunales] = useState(false);
   const monit = useMemo(() => avisosMonitorizacion(parcelas), [parcelas]);
   const [verNodrizas, setVerNodrizas] = useState(false);
   const [generando, setGenerando] = useState(false);
@@ -216,17 +221,23 @@ export function Pac({
             <Dato valor={`${fmt(d.haForrajera)} ha`} texto="prados y pastos" />
             <Dato valor={fmt(d.carga)} texto="carga ganadera (UGM/ha)" />
           </div>
+          {tipo === 'LECHE' && !comunales && !pedirComunales ? (
+            <button type="button" onClick={() => setPedirComunales(true)} className="self-start text-base font-semibold text-ia underline">
+              ¿Subes ganado a pastos comunales?
+            </button>
+          ) : (
           <label className="flex items-center justify-between gap-3 rounded-xl border border-linea bg-white px-3 py-2">
             <span className="text-base leading-tight">Pastos comunales asignados (ha)</span>
             <input
               type="number"
               inputMode="decimal"
               min={0}
-              value={estado.comunales}
+              value={comunales}
               onChange={(e) => cambia({ comunales: Math.max(0, Number(e.target.value) || 0) })}
               className="h-12 w-24 rounded-lg border border-linea px-3 text-right text-xl outline-none focus:border-marca"
             />
           </label>
+          )}
           <button type="button" onClick={() => setVerNodrizas((v) => !v)} className="self-start text-base font-bold text-ia underline">
             {verNodrizas ? 'Ocultar' : 'Ver'} las posibles nodrizas
           </button>
@@ -254,7 +265,7 @@ export function Pac({
         </Bloque>
 
         {/* Ayudas */}
-        <Bloque titulo="Ayudas que podrías pedir">
+        <Bloque titulo={`Ayudas que podrías pedir · ganadería de ${tipo === 'LECHE' ? 'leche' : tipo === 'CARNE' ? 'carne' : 'tipo mixto'}`}>
           <ul className="flex flex-col gap-2">
             {ayudas.map((a) => {
               const mc = MARCA_CUMPLE[a.cumple];

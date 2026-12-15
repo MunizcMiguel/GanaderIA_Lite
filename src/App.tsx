@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { ejemplosDictado, proponerVenta, tipoDe } from './tipoGanaderia';
 import { importarFichas, leerEnlace, type Ficha } from './compartir';
 import {
   cargarGuiasEntrada,
@@ -197,7 +198,13 @@ export default function App() {
       ultimaRaza: nuevo.datos.Raza ?? a.ultimaRaza,
       concejo: a.concejo || nuevo.datos.Concejo || '',
     }));
-    setVista({ tipo: 'RESUMEN', id: registro.id, recien: true, preguntarVenta: nuevo.tipo === 'NACIMIENTO' });
+    const razaMadre = (censo?.animales ?? []).find((a) => a.crotal === nuevo.datos.Madre)?.raza;
+    setVista({
+      tipo: 'RESUMEN',
+      id: registro.id,
+      recien: true,
+      preguntarVenta: nuevo.tipo === 'NACIMIENTO' && proponerVenta(tipoDe(ajustes), { sexo: nuevo.datos.Sexo, raza: nuevo.datos.Raza }, razaMadre),
+    });
   };
 
   // Acciones sobre una venta (desde su ficha o tocando la vaca en «Ventas en marcha»).
@@ -316,6 +323,8 @@ export default function App() {
             }
             onVerRegistro={(id) => setVista({ tipo: 'RESUMEN', id, recien: false })}
             onUbicacion={() => setVista({ tipo: 'AJUSTES' })}
+            tipoElegido={!!ajustes.tipoGanaderia}
+            onElegirTipo={(t) => setAjustes((a) => ({ ...a, tipoGanaderia: t }))}
             onVolver={irInicio}
           />
         );
@@ -380,6 +389,7 @@ export default function App() {
             onCambiarEstado={setEstadoPac}
             onVerCuaderno={() => setVista({ tipo: 'LIBRO' })}
             onIr={(d) => (d === 'BAJAS' ? irDesdeMensaje('BAJAS') : setVista({ tipo: 'MENSAJES' }))}
+            tipo={tipoDe(ajustes)}
             onVolver={irInicio}
           />
         );
@@ -390,6 +400,7 @@ export default function App() {
             estado={estadoMensajes}
             onCambiarEstado={setEstadoMensajes}
             onIr={irDesdeMensaje}
+            tipo={tipoDe(ajustes)}
             onVolver={irInicio}
           />
         );
@@ -525,6 +536,7 @@ export default function App() {
             onRetrocederVenta={() => retrocederVentaId(r.id)}
             onArchivarVenta={() => archivarVentas([r.id])}
             onAnularAnimal={(crotal) => anularAnimal(r.id, crotal)}
+            onTramitarVenta={r.tipo === 'NACIMIENTO' && vista.recien && !vista.preguntarVenta && r.crotales[0] ? () => setVista({ ...vista, preguntarVenta: true }) : undefined}
             onMarcarHecho={() =>
               setRegistros((rs) => rs.map((x) => (x.id === r.id ? { ...x, hechoEnRemoWeb: true } : x)))
             }
@@ -592,7 +604,7 @@ export default function App() {
           }
         />
       )}
-      {dictando && <Dictado onCerrar={() => setDictando(false)} onContinuar={actuarSegunVoz} />}
+      {dictando && <Dictado ejemplos={ejemplosDictado(tipoDe(ajustes))} onCerrar={() => setDictando(false)} onContinuar={actuarSegunVoz} />}
     </CensoContext.Provider>
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { priorizarTemas, type TipoGanaderia } from '../tipoGanaderia';
 import { Icono } from '../iconos';
 import {
   cuando,
@@ -28,12 +29,14 @@ export function Mensajes({
   estado,
   onCambiarEstado,
   onIr,
+  tipo,
   onVolver,
 }: {
   mensajes: Mensaje[];
   estado: EstadoMensajes;
   onCambiarEstado: (e: EstadoMensajes) => void;
   onIr: (destino: DestinoMensaje) => void;
+  tipo: TipoGanaderia;
   onVolver: () => void;
 }) {
   const [abierto, setAbierto] = useState<IdTema | null>(null);
@@ -51,8 +54,8 @@ export function Mensajes({
     );
   }
 
-  const porHacer = pendientes(mensajes, estado);
-  const canales = resumenTemas(mensajes, estado);
+  const porHacer = priorizarTemas(pendientes(mensajes, estado), (m) => m.tema, tipo);
+  const canales = resumenTemas(mensajes, estado, tipo);
   return (
     <Pantalla>
       <Cabecera titulo="Mensajes" subtitulo="De la Administración y tu concejo" onVolver={onVolver} />

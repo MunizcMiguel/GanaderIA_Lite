@@ -1,3 +1,4 @@
+import type { TipoGanaderia } from './tipoGanaderia';
 import { mataderoEjemplo, ventasEjemplo } from './ganaderia';
 
 export type TipoRegistro = 'NACIMIENTO' | 'COMPRA' | 'VENTA' | 'MATADERO' | 'DESAPARICION' | 'SACRIFICIO';
@@ -33,6 +34,8 @@ export interface Ajustes {
   nombreGanaderia?: string;
   ceaGanaderia?: string;
   telefonoGanaderia?: string;
+  /** Leche, carne o mixta (sin valor: mixta; se pregunta una vez al entrar en «Mi ganadería»). */
+  tipoGanaderia?: TipoGanaderia;
 }
 
 const CLAVE_REGISTROS = 'ganaderia-lite:registros';

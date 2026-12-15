@@ -3,7 +3,8 @@ import { CONCEJOS_ASTURIAS } from '../datos';
 import type { Ajustes as TAjustes } from '../storage';
 import { Icono } from '../iconos';
 import { cargarUbicacion, guardarUbicacion, pedirUbicacion, type Ubicacion } from '../mataderos';
-import { Cabecera, Campo, Cuerpo, Pantalla, Selector, Texto } from '../ui';
+import { Cabecera, Campo, Cuerpo, Opciones, Pantalla, Selector, Texto } from '../ui';
+import { TIPOS_GANADERIA, tipoDe, type TipoGanaderia } from '../tipoGanaderia';
 
 /** Ubicación (GPS) y datos de la ganadería; se abre con el botón «GPS» de «Mi ganadería». */
 export function Ajustes({
@@ -17,6 +18,7 @@ export function Ajustes({
 }) {
   const [concejo, setConcejo] = useState(ajustes.concejo);
   const [prefijo, setPrefijo] = useState(ajustes.prefijoCrotal);
+  const [tipo, setTipo] = useState<TipoGanaderia>(tipoDe(ajustes));
   const [ubicacion, setUbicacion] = useState<Ubicacion | null>(cargarUbicacion);
   const [avisoUbicacion, setAvisoUbicacion] = useState('');
 
@@ -64,6 +66,15 @@ export function Ajustes({
           {avisoUbicacion && <p className="text-sm text-alerta">{avisoUbicacion}</p>}
         </Campo>
 
+        <Campo titulo="Tipo de ganadería" ayuda="Adapta la propuesta de venta de los terneros, las ayudas de la PAC y los ejemplos del dictado.">
+          <Opciones<TipoGanaderia>
+            valor={tipo}
+            onCambio={setTipo}
+            columnas={3}
+            opciones={TIPOS_GANADERIA.map((t) => ({ valor: t.valor, texto: `${t.emoji} ${t.texto}` }))}
+          />
+        </Campo>
+
         <Campo titulo="Concejo de la ganadería" ayuda="Se pone solo en las desapariciones.">
           <Selector valor={concejo} onCambio={setConcejo} opciones={CONCEJOS_ASTURIAS} vacio="Sin elegir" />
         </Campo>
@@ -77,7 +88,7 @@ export function Ajustes({
 
         <button
           type="button"
-          onClick={() => onGuardar({ ...ajustes, concejo, prefijoCrotal: prefijo })}
+          onClick={() => onGuardar({ ...ajustes, concejo, prefijoCrotal: prefijo, tipoGanaderia: tipo })}
           className="h-14 rounded-2xl bg-marca text-lg font-bold text-amarillo shadow-md active:bg-marca-oscuro"
         >
           Guardar

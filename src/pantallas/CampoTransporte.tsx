@@ -16,6 +16,7 @@ import {
   type TipoCamion,
 } from '../transportes';
 import { Campo, Texto } from '../ui';
+import { normalizar } from '../voz';
 import { LogoCamion } from './LogoCamion';
 import { fichaDeTransportista } from '../compartir';
 import { CompartirFichas } from './Tarjeta';
@@ -454,12 +455,23 @@ export function useTransporte({
   guardados,
   onCambiarTransportistas,
   pedirMovimiento,
+  frase,
 }: {
   guardados: Transportista[];
   onCambiarTransportistas?: (l: Transportista[]) => void;
   pedirMovimiento: boolean;
+  /** Frase dictada: si nombra a un transportista de la agenda (y la matrícula de su camión), viene ya elegido. */
+  frase?: string;
 }) {
-  const [elegido, setElegido] = useState<{ tId: string; cId: string | null } | null>(null);
+  const [elegido, setElegido] = useState<{ tId: string; cId: string | null } | null>(() => {
+    if (!frase) return null;
+    const n = normalizar(frase);
+    const sinEsp = frase.toUpperCase().replace(/\s+/g, '');
+    const tr = guardados.find((x) => normalizar(x.nombre).length >= 4 && n.includes(normalizar(x.nombre)));
+    if (!tr) return null;
+    const cam = tr.camiones.find((k) => k.matricula && sinEsp.includes(k.matricula.toUpperCase().replace(/\s+/g, ''))) ?? (tr.camiones.length === 1 ? tr.camiones[0] : null);
+    return { tId: tr.id, cId: cam?.id ?? null };
+  });
   const [abierto, setAbierto] = useState(false);
   const [movimiento, setMovimiento] = useState('');
 

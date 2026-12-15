@@ -48,7 +48,9 @@ const MENSAJES_ERROR: Record<string, string> = {
 export function Dictado({
   onCerrar,
   onContinuar,
+  ejemplos = EJEMPLOS,
 }: {
+  ejemplos?: string[];
   onCerrar: () => void;
   onContinuar: (r: Interpretacion) => void;
 }) {
@@ -203,7 +205,7 @@ export function Dictado({
             <section className="flex flex-col gap-2">
               <h3 className="text-sm font-semibold tracking-wide text-gris uppercase">Puedes decir, por ejemplo</h3>
               <ul className="flex flex-col gap-1 text-base text-gris">
-                {EJEMPLOS.map((e) => (
+                {ejemplos.map((e) => (
                   <li key={e}>«{e}»</li>
                 ))}
               </ul>
