@@ -13,6 +13,8 @@ import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './c
 import { Cuaderno } from './pantallas/Cuaderno';
 import { ApoyarProyecto, BienvenidaDemo, BotonApoyarFlotante } from './pantallas/Apoyo';
 import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
+import { Mensajes } from './pantallas/Mensajes';
+import { cargarEstadoMensajes, guardarEstadoMensajes, mensajesEjemplo, noLeidos, type DestinoMensaje } from './mensajes';
 import { ImportarFichas, LeerTarjeta, MostrarMiTarjeta } from './pantallas/Tarjeta';
 import { cargarAgenda, guardarAgenda, guardarContacto, type Contacto } from './agenda';
 import { cargarTransportistas, guardarTransportistas, type Transportista } from './transportes';
@@ -75,6 +77,7 @@ type Vista =
   | { tipo: 'CONTACTO' }
   | { tipo: 'ARCHIVOS' }
   | { tipo: 'APOYO' }
+  | { tipo: 'MENSAJES' }
   | { tipo: 'LEER_TARJETA' }
   | { tipo: 'MI_TARJETA' }
   | { tipo: 'IMPORTAR'; fichas: Ficha[] }
@@ -153,6 +156,15 @@ export default function App() {
   // Estable para que la cámara no se reinicie en cada pintado.
   const leidoTarjeta = useCallback((fichas: Ficha[]) => setVista({ tipo: 'IMPORTAR', fichas }), []);
   const avisos = useMemo(() => calcularAvisos(registros, gestion, libres.length), [registros, gestion, libres]);
+  // Mensajes de la Administración (sobre de la cabecera)
+  const mensajes = useMemo(() => mensajesEjemplo(), []);
+  const [estadoMensajes, setEstadoMensajes] = useState(cargarEstadoMensajes);
+  useEffect(() => guardarEstadoMensajes(estadoMensajes), [estadoMensajes]);
+  const irDesdeMensaje = (d: DestinoMensaje) => {
+    if (d === 'ALTAS' || d === 'BAJAS') setVista({ tipo: 'MENU', grupo: d });
+    else if (d === 'MOVIMIENTOS') setVista({ tipo: 'FLUJO', flujo: 'VENTA', clave: Date.now() });
+    else setVista({ tipo: d });
+  };
 
   const guardar = (nuevo: NuevoRegistro) => {
     const registro: Registro = {
@@ -339,6 +351,16 @@ export default function App() {
         );
       case 'APOYO':
         return <ApoyarProyecto onVolver={irInicio} onVerDemo={irInicio} />;
+      case 'MENSAJES':
+        return (
+          <Mensajes
+            mensajes={mensajes}
+            estado={estadoMensajes}
+            onCambiarEstado={setEstadoMensajes}
+            onIr={irDesdeMensaje}
+            onVolver={irInicio}
+          />
+        );
       case 'ARCHIVOS':
         return (
           <ArchivosRemoweb
@@ -496,6 +518,8 @@ export default function App() {
             onAjustes={() => setVista({ tipo: 'AJUSTES' })}
             onMenu={(m) => setVista({ tipo: m })}
             onLeerTarjeta={() => setVista({ tipo: 'LEER_TARJETA' })}
+            mensajesSinLeer={noLeidos(mensajes, estadoMensajes)}
+            onMensajes={() => setVista({ tipo: 'MENSAJES' })}
             onMostrarTarjeta={() => setVista({ tipo: 'MI_TARJETA' })}
             onDictar={() => setDictando(true)}
             onSincronizar={() => setVista({ tipo: 'SINCRONIZAR' })}

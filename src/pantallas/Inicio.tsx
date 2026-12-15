@@ -31,6 +31,8 @@ export function Inicio({
   onMenu,
   onAjustes,
   onLeerTarjeta,
+  mensajesSinLeer,
+  onMensajes,
   onMostrarTarjeta,
   onDictar,
   onSincronizar,
@@ -41,6 +43,8 @@ export function Inicio({
   onMenu: (m: MenuSuperior) => void;
   onAjustes: () => void;
   onLeerTarjeta: () => void;
+  mensajesSinLeer: number;
+  onMensajes: () => void;
   onMostrarTarjeta: () => void;
   onDictar: () => void;
   onSincronizar: () => void;
@@ -51,11 +55,11 @@ export function Inicio({
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-fondo">
-      <header className="sticky top-0 z-10 flex items-center justify-between border-b border-linea bg-white py-3 pr-2 pl-4">
-        <div className="flex items-center gap-3">
+      <header className="sticky top-0 z-10 flex items-center justify-between gap-1 border-b border-linea bg-white py-3 pr-2 pl-3">
+        <div className="flex min-w-0 items-center gap-2">
           <Logo />
           <div className="flex flex-col leading-none">
-            <Marca />
+            <Marca className="text-xl" />
             <span className="mt-1 text-xs font-bold tracking-[0.2em] text-gris uppercase">Lite</span>
           </div>
           {/* Tarjeta: leer el QR de otro o mostrar el de mi ganadería. */}
@@ -63,9 +67,23 @@ export function Inicio({
             type="button"
             onClick={() => setTarjeta(true)}
             aria-label="Tarjeta: leer o mostrar QR"
-            className="ml-1 flex h-12 w-12 items-center justify-center rounded-xl border border-amarillo bg-amarillo text-marca shadow-sm active:opacity-80"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-amarillo bg-amarillo text-marca shadow-sm active:opacity-80"
           >
-            <Icono nombre="tarjeta" className="h-8 w-8" />
+            <Icono nombre="tarjeta" className="h-7 w-7" />
+          </button>
+          {/* Mensajes y avisos de la Administración, por temáticas. */}
+          <button
+            type="button"
+            onClick={onMensajes}
+            aria-label={mensajesSinLeer ? `Mensajes: ${mensajesSinLeer} sin leer` : 'Mensajes'}
+            className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-marca text-amarillo shadow-sm active:bg-marca-oscuro"
+          >
+            <Icono nombre="sobre" className="h-7 w-7" />
+            {mensajesSinLeer > 0 && (
+              <span className="absolute -top-1.5 -right-1.5 flex h-6 min-w-6 items-center justify-center rounded-full border-2 border-white bg-red-600 px-1 text-xs font-bold text-white">
+                {mensajesSinLeer > 9 ? '9+' : mensajesSinLeer}
+              </span>
+            )}
           </button>
 
         </div>
@@ -74,7 +92,7 @@ export function Inicio({
           onClick={() => setMenuAbierto((v) => !v)}
           aria-label="Menú"
           aria-expanded={menuAbierto}
-          className={`flex h-12 w-12 items-center justify-center rounded-xl border ${
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border ${
             menuAbierto ? 'border-marca bg-marca text-amarillo' : 'border-linea text-marca active:bg-marca-claro'
           }`}
         >

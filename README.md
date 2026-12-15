@@ -224,3 +224,12 @@ RemoWeb en «Sincronizar».
 Cada registro queda en **"Por pasar a RemoWeb"** en la pantalla de inicio, con los días que quedan.
 Desde ahí se pueden copiar los datos y marcarlo como *"Ya lo he pasado a RemoWeb"*.
 Los datos se guardan solo en el navegador del dispositivo.
+
+## Mensajes de la Administración (sobre de la cabecera)
+
+El sobre verde junto a la tarjeta abre una bandeja con un **chat por temática** (Trámites y RemoWeb, Sanidad animal,
+Ayudas y PAC, Pastos y montes, Daños por fauna, Tu concejo), para que los avisos no dependan de carteles en las farolas.
+El contador rojo indica los mensajes sin leer. Arriba se agrupa **«Te piden hacer algo»**: trámites que faltan (un
+nacimiento sin comunicar, una baja sin cerrar…), con un botón que lleva directamente a la pantalla del trámite, y
+avisos con respuestas rápidas (confirmar la fecha del saneamiento, inscribirse para subir a puertos…). Los mensajes de
+la demo son inventados (`src/mensajes.ts`) y se fechan respecto a hoy; lo leído y contestado se guarda en el móvil.

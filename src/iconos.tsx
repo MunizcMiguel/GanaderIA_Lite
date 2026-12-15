@@ -98,6 +98,7 @@ const TRAZOS = {
   abono: <path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11zM9.5 14.5a2.5 2.5 0 0 0 2.5 2.5" />,
   fito: <path d="M8 21h6M11 21V11M7 11h8l-1-4H8zM10 7V4h2M15 9h2M17 6.5l2-1M17 11.5l2 1M19 9h2" />,
   descargar: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  sobre: <path d="M3 6h18v12H3zM3 6l9 7 9-7" />,
     carpeta: <path d="M3 6a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM3 10h18" />,
   buscar: <path d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4" />,
   qr: <path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2M14 18h2M18 18h2v2M16 16h2v2" />,
