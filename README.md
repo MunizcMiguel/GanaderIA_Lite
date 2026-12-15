@@ -79,8 +79,8 @@ un grupo de investigación de la Universidad de Oviedo la hará realidad, y para
 usuarios. Botones **Apoyar el proyecto** y **Ver la demo**. Dentro de la app, un botón flotante **«Apoyar»** (y la
 opción del menú ☰) lleva siempre al formulario.
 
-**Formulario de apoyo**: nombre, NIF (se comprueba la letra), quién es (Ganadería por defecto, Administración,
-Transportista, Matadero, Mercado u Otro) y CEA (ganadería) o empresa/entidad; un texto corto de apoyo; casilla de
+**Formulario de apoyo**: nombre, quién es (Ganadería por defecto, Administración,
+Transportista, Matadero, Mercado u Otro) nombre de la ganadería o empresa/entidad y concejo (opcionales, sin DNI ni CEA); un texto corto de apoyo; casilla de
 consentimiento con la cláusula de protección de datos; **Firmar** abre un recuadro para firmar con el dedo y, al aceptar,
 se descarga un **PDF** con el texto, los datos, la firma y una referencia con fecha y hora UTC.
 

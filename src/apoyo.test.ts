@@ -1,24 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { enCalidadDe, nifValido, textoApoyo, type DatosApoyo } from './apoyo';
+import { clausulaDatos, enCalidadDe, textoApoyo, type DatosApoyo } from './apoyo';
 
-const base: DatosApoyo = { nombre: 'Ana Ejemplo', nif: '12345678Z', tipo: 'GANADERIA', cea: 'ES330440001234', entidad: '' };
+const base: DatosApoyo = { nombre: 'Ana Ejemplo', tipo: 'GANADERIA', ganaderia: 'Casa Pepe', entidad: '', concejo: 'Siero' };
 
 describe('apoyo al proyecto', () => {
-  it('comprueba la letra del DNI y del NIE, y el formato del CIF', () => {
-    expect(nifValido('12345678Z')).toBe(true);
-    expect(nifValido('12345678A')).toBe(false);
-    expect(nifValido('x1234567l')).toBe(true);
-    expect(nifValido('B12345678')).toBe(true);
-    expect(nifValido('hola')).toBe(false);
-  });
-
   it('el texto dice quién firma según sea ganadería, transportista u otra entidad', () => {
-    expect(enCalidadDe(base)).toBe('titular de la explotación ganadera ES330440001234');
+    expect(enCalidadDe(base)).toBe('titular de la ganadería Casa Pepe');
+    expect(enCalidadDe({ ...base, ganaderia: '' })).toBe('ganadero/a');
     expect(enCalidadDe({ ...base, tipo: 'TRANSPORTISTA', entidad: 'Transportes Ramón' })).toBe('en nombre de la empresa de transporte Transportes Ramón');
     expect(enCalidadDe({ ...base, tipo: 'MATADERO', entidad: '' })).toBe('en representación del sector: matadero');
+    expect(textoApoyo(base)[0]).toBe('Ana Ejemplo, titular de la ganadería Casa Pepe, en el concejo de Siero,');
+    expect(textoApoyo({ ...base, concejo: '' })[0]).toBe('Ana Ejemplo, titular de la ganadería Casa Pepe,');
     const t = textoApoyo(base).join(' ');
     expect(t).toContain('Cátedra Caja Rural');
     expect(t).toContain('Universidad de Oviedo');
     expect(t).toContain('ningún compromiso económico');
+    expect(t).not.toMatch(/NIF|CEA/);
+  });
+
+  it('la cláusula indica plazo de conservación y correo para ejercer los derechos', () => {
+    const c = clausulaDatos().join(' ');
+    expect(c).toContain('hasta que se resuelva la convocatoria');
+    expect(c).toContain('munizcmiguel@uniovi.es');
+    expect(c).toContain('No pedimos DNI');
   });
 });

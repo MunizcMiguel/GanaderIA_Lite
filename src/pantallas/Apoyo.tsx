@@ -1,16 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  clausulaDatos,
   enviarApoyo,
   NOMBRE_ENTIDAD,
-  nifValido,
   pdfApoyo,
   referenciaApoyo,
-  RESPONSABLE_DATOS,
   textoApoyo,
   type DatosApoyo,
   type TipoEntidad,
 } from '../apoyo';
-import { ceaValido, normalizarCea } from '../agenda';
 import { Icono, Logo, Marca } from '../iconos';
 import { Aviso, Cabecera, Campo, Cuerpo, Opciones, Pantalla, Texto } from '../ui';
 
@@ -199,17 +197,14 @@ function PadFirma({ onAceptar, onCancelar }: { onAceptar: (png: string) => void;
 
 /** Formulario de apoyo: datos mínimos, texto corto, firma y PDF. */
 export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; onVerDemo: () => void }) {
-  const [d, setD] = useState<DatosApoyo>({ nombre: '', nif: '', tipo: 'GANADERIA', cea: '', entidad: '' });
+  const [d, setD] = useState<DatosApoyo>({ nombre: '', tipo: 'GANADERIA', ganaderia: '', entidad: '', concejo: '' });
   const [acepto, setAcepto] = useState(false);
   const [firmando, setFirmando] = useState(false);
   const [resultado, setResultado] = useState<{ ref: string; envio: 'ENVIADO' | 'SIN_ENVIO' | 'ERROR'; descargar: () => void } | null>(null);
   const [error, setError] = useState('');
   const cambio = (k: keyof DatosApoyo) => (v: string) => setD((x) => ({ ...x, [k]: v }));
 
-  const nifMal = d.nif.trim() !== '' && !nifValido(d.nif);
-  const ceaMal = d.tipo === 'GANADERIA' && d.cea.trim() !== '' && !ceaValido(normalizarCea(d.cea));
-  const falta =
-    !d.nombre.trim() ? 'tu nombre' : !nifValido(d.nif) ? 'un NIF válido' : ceaMal ? 'un CEA válido (o déjalo vacío)' : !acepto ? 'marcar la casilla' : '';
+  const falta = !d.nombre.trim() ? 'tu nombre' : !acepto ? 'marcar la casilla' : '';
 
   const firmar = async (png: string) => {
     setFirmando(false);
@@ -263,10 +258,6 @@ export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; 
         <Campo titulo="Nombre y apellidos">
           <Texto valor={d.nombre} onCambio={cambio('nombre')} placeholder="Nombre y apellidos" />
         </Campo>
-        <Campo titulo="NIF">
-          <Texto valor={d.nif} onCambio={(v) => setD((x) => ({ ...x, nif: v.toUpperCase() }))} placeholder="12345678Z" />
-          {nifMal && <p className="text-sm text-alerta">Revisa el NIF: 8 cifras y letra (o NIE / CIF).</p>}
-        </Campo>
         <Campo titulo="¿Quién eres?">
           <Opciones
             columnas={3}
@@ -276,9 +267,8 @@ export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; 
           />
         </Campo>
         {d.tipo === 'GANADERIA' ? (
-          <Campo titulo="CEA de la explotación (si aplica)">
-            <Texto valor={d.cea} onCambio={(v) => setD((x) => ({ ...x, cea: v.toUpperCase() }))} placeholder="ES33..." />
-            {ceaMal && <p className="text-sm text-alerta">El CEA es «ES» seguido de 12 cifras.</p>}
+          <Campo titulo="Nombre de la ganadería (opcional)">
+            <Texto valor={d.ganaderia} onCambio={cambio('ganaderia')} placeholder="Ej.: Casa Pepe" />
           </Campo>
         ) : (
           <Campo titulo={d.tipo === 'TRANSPORTISTA' ? 'Empresa' : 'Entidad (opcional)'}>
@@ -289,6 +279,10 @@ export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; 
             />
           </Campo>
         )}
+
+        <Campo titulo="Concejo (opcional)">
+          <Texto valor={d.concejo} onCambio={cambio('concejo')} placeholder="Ej.: Siero" />
+        </Campo>
 
         <section className="flex flex-col gap-2 rounded-2xl border border-linea bg-fondo p-4 text-base leading-relaxed">
           {textoApoyo(d).map((p) => (
@@ -302,13 +296,11 @@ export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; 
         </label>
         <details className="text-xs text-gris">
           <summary className="cursor-pointer font-semibold">Protección de datos</summary>
-          <p className="mt-2 leading-relaxed">
-            Responsable: {RESPONSABLE_DATOS}. Finalidad: acreditar el apoyo de futuros usuarios en la solicitud de financiación de
-            GanaderIA. Base jurídica: tu consentimiento, que puedes retirar en cualquier momento. Conservación: mientras dure la
-            solicitud y su justificación. No se ceden a terceros salvo a la Cátedra Caja Rural como parte de la solicitud. Puedes
-            ejercer tus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad ante el responsable y
-            reclamar ante la Agencia Española de Protección de Datos.
-          </p>
+          <div className="mt-2 flex flex-col gap-1.5 leading-relaxed">
+            {clausulaDatos().map((p) => (
+              <p key={p.slice(0, 16)}>{p}</p>
+            ))}
+          </div>
         </details>
 
         {error && <Aviso tipo="error">{error}</Aviso>}

@@ -12,7 +12,8 @@
 const CARPETA = 'GanaderIA_Apoyos';
 const HOJA = 'Registro de apoyos';
 const MAX_CARACTERES = 2500000; // un PDF con firma ocupa ~100-300 kB
-const CAMPOS = ['nombre', 'nif', 'tipo', 'referencia', 'fechaUtc', 'pdfBase64'];
+const CAMPOS = ['nombre', 'tipo', 'referencia', 'fechaUtc', 'pdfBase64'];
+const CABECERA = ['Fecha (UTC)', 'Referencia', 'Nombre', 'Tipo', 'Ganadería / entidad', 'Concejo', 'PDF'];
 const NOMBRE_TIPO = {
   GANADERIA: 'Ganadería',
   ADMINISTRACION: 'Administración',
@@ -55,10 +56,9 @@ function doPost(e) {
         d.fechaUtc,
         d.referencia,
         limpiar(d.nombre),
-        limpiar(d.nif),
         NOMBRE_TIPO[d.tipo] || limpiar(d.tipo),
-        limpiar(d.cea || ''),
-        limpiar(d.entidad || ''),
+        limpiar(d.ganaderia || d.entidad || ''),
+        limpiar(d.concejo || ''),
         pdf.getUrl(),
       ]);
     } finally {
@@ -107,7 +107,13 @@ function hojaRegistro(raiz) {
   const id = props.getProperty('HOJA_ID');
   if (id) {
     try {
-      return SpreadsheetApp.openById(id).getSheets()[0];
+      const hoja = SpreadsheetApp.openById(id).getSheets()[0];
+      // Si la hoja se creó con la versión anterior (con NIF y CEA), se pone la cabecera nueva.
+      if (hoja.getRange(1, 4).getValue() !== 'Tipo') {
+        hoja.getRange(1, 1, 1, 8).clearContent();
+        hoja.getRange(1, 1, 1, CABECERA.length).setValues([CABECERA]).setFontWeight('bold');
+      }
+      return hoja;
     } catch (e) {
       // la hoja se borró: se crea otra
     }
@@ -115,9 +121,9 @@ function hojaRegistro(raiz) {
   const libro = SpreadsheetApp.create(HOJA);
   DriveApp.getFileById(libro.getId()).moveTo(raiz);
   const hoja = libro.getSheets()[0];
-  hoja.appendRow(['Fecha (UTC)', 'Referencia', 'Nombre', 'NIF', 'Tipo', 'CEA', 'Empresa / entidad', 'PDF']);
+  hoja.appendRow(CABECERA);
   hoja.setFrozenRows(1);
-  hoja.getRange(1, 1, 1, 8).setFontWeight('bold');
+  hoja.getRange(1, 1, 1, CABECERA.length).setFontWeight('bold');
   props.setProperty('HOJA_ID', libro.getId());
   return hoja;
 }

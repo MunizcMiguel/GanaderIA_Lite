@@ -9,6 +9,22 @@ export const ENVIO_APOYO_URL = 'https://script.google.com/macros/s/AKfycbw-z68pr
 /** Responsable del tratamiento de los datos: lo debe confirmar el delegado de protección de datos. */
 export const RESPONSABLE_DATOS = 'Grupo DyMaSt de la Universidad de Oviedo';
 
+/** Correo para pedir acceso, rectificación o borrado de los datos, o retirar el apoyo. */
+export const CONTACTO_DATOS = 'munizcmiguel@uniovi.es';
+
+/** Cláusula de protección de datos (la misma en el formulario y, resumida, en el PDF). */
+export function clausulaDatos(): string[] {
+  return [
+    `Responsable: ${RESPONSABLE_DATOS}.`,
+    'Finalidad: acreditar el apoyo de futuros usuarios en la solicitud de GanaderIA a la convocatoria «IA en el Territorio» de la Cátedra Caja Rural.',
+    'Datos: nombre y apellidos, tipo de usuario, nombre de la ganadería o entidad, concejo y firma. No pedimos DNI ni otros números de identificación.',
+    'Base jurídica: tu consentimiento, que puedes retirar en cualquier momento.',
+    'Conservación: hasta que se resuelva la convocatoria y termine su justificación; después se borran.',
+    'Destinatarios: solo la Cátedra Caja Rural, como parte de la solicitud. Las copias se guardan en Google Drive.',
+    `Derechos: para pedir acceso, rectificación o borrado de tus datos, o retirar tu apoyo, escribe a ${CONTACTO_DATOS} indicando la referencia de tu declaración. También puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).`,
+  ];
+}
+
 export type TipoEntidad = 'GANADERIA' | 'ADMINISTRACION' | 'TRANSPORTISTA' | 'MATADERO' | 'MERCADO' | 'OTRO';
 
 export const NOMBRE_ENTIDAD: Record<TipoEntidad, string> = {
@@ -20,36 +36,24 @@ export const NOMBRE_ENTIDAD: Record<TipoEntidad, string> = {
   OTRO: 'Otro',
 };
 
+/** Datos mínimos: sin DNI ni CEA (la convocatoria no exige cartas de apoyo). */
 export interface DatosApoyo {
   nombre: string;
-  nif: string;
   tipo: TipoEntidad;
-  /** CEA de la explotación (ganadería). */
-  cea: string;
-  /** Empresa o entidad (transportista y demás). */
+  /** Nombre de la ganadería (opcional). */
+  ganaderia: string;
+  /** Empresa o entidad (transportista y demás, opcional). */
   entidad: string;
+  /** Concejo (opcional). */
+  concejo: string;
 }
 
-const LETRAS_DNI = 'TRWAGMYFPDXBNJZSQVHLCKE';
-
-/** DNI, NIE (con su letra de control) o CIF (formato). */
-export function nifValido(v: string): boolean {
-  const n = v.toUpperCase().replace(/[\s-]/g, '');
-  const dni = n.match(/^(\d{8})([A-Z])$/);
-  if (dni) return LETRAS_DNI[Number(dni[1]) % 23] === dni[2];
-  const nie = n.match(/^([XYZ])(\d{7})([A-Z])$/);
-  if (nie) return LETRAS_DNI[Number('XYZ'.indexOf(nie[1]) + nie[2]) % 23] === nie[3];
-  return /^[ABCDEFGHJNPQRSUVW]\d{7}[0-9A-J]$/.test(n);
-}
-
-export const normalizarNif = (v: string) => v.toUpperCase().replace(/[\s-]/g, '');
-
-/** Cómo se presenta quien firma: «titular de la ganadería ES33…», «en nombre de Transportes X»… */
+/** Cómo se presenta quien firma: «titular de la ganadería Casa Pepe», «en nombre de Transportes X»… */
 export function enCalidadDe(d: DatosApoyo): string {
   const entidad = d.entidad.trim();
   switch (d.tipo) {
     case 'GANADERIA':
-      return d.cea.trim() ? `titular de la explotación ganadera ${d.cea.trim().toUpperCase()}` : 'ganadero/a';
+      return d.ganaderia.trim() ? `titular de la ganadería ${d.ganaderia.trim()}` : 'ganadero/a';
     case 'TRANSPORTISTA':
       return entidad ? `en nombre de la empresa de transporte ${entidad}` : 'transportista de ganado';
     default:
@@ -62,9 +66,9 @@ export function enCalidadDe(d: DatosApoyo): string {
 /** El texto que se firma (el mismo en pantalla y en el PDF). */
 export function textoApoyo(d: DatosApoyo): string[] {
   const nombre = d.nombre.trim() || '[nombre y apellidos]';
-  const nif = normalizarNif(d.nif) || '[NIF]';
+  const concejo = d.concejo.trim();
   return [
-    `${nombre}, con NIF ${nif}, ${enCalidadDe(d)},`,
+    `${nombre}, ${enCalidadDe(d)}${concejo ? `, en el concejo de ${concejo}` : ''},`,
     'APOYA la iniciativa GanaderIA, una aplicación para simplificar los trámites y el papeleo de las explotaciones ganaderas, y le gustaría que la Cátedra Caja Rural la financiase para que un grupo de investigación de la Universidad de Oviedo pueda hacerla realidad.',
     'Este apoyo no supone ningún compromiso económico.',
   ];
@@ -117,10 +121,10 @@ export async function pdfApoyo(d: DatosApoyo, firmaPng: string, ref: string, fec
   doc.setFontSize(10.5);
   const datos: [string, string][] = [
     ['Nombre', d.nombre.trim()],
-    ['NIF', normalizarNif(d.nif)],
     ['Tipo', NOMBRE_ENTIDAD[d.tipo]],
-    ...(d.tipo === 'GANADERIA' && d.cea.trim() ? ([['CEA', d.cea.trim().toUpperCase()]] as [string, string][]) : []),
+    ...(d.tipo === 'GANADERIA' && d.ganaderia.trim() ? ([['Ganadería', d.ganaderia.trim()]] as [string, string][]) : []),
     ...(d.tipo !== 'GANADERIA' && d.entidad.trim() ? ([[d.tipo === 'TRANSPORTISTA' ? 'Empresa' : 'Entidad', d.entidad.trim()]] as [string, string][]) : []),
+    ...(d.concejo.trim() ? ([['Concejo', d.concejo.trim()]] as [string, string][]) : []),
   ];
   for (const [k, v] of datos) {
     doc.setTextColor(91, 107, 100);
@@ -147,6 +151,7 @@ export async function pdfApoyo(d: DatosApoyo, firmaPng: string, ref: string, fec
       `Firmado en la demo de GanaderIA Lite (firma manuscrita digitalizada). Referencia: ${ref}`,
       `Fecha y hora (UTC): ${fechaUtc}`,
       'Documento de apoyo sin compromiso económico.',
+      `Datos tratados por ${RESPONSABLE_DATOS}. Acceso, rectificación o borrado: ${CONTACTO_DATOS}`,
     ],
     margen,
     pie,
@@ -163,7 +168,7 @@ export async function enviarApoyo(d: DatosApoyo, ref: string, fechaUtc: string, 
       method: 'POST',
       // text/plain evita la comprobación previa del navegador (vale para Apps Script y para el Worker).
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...d, nif: normalizarNif(d.nif), referencia: ref, fechaUtc, pdfBase64 }),
+      body: JSON.stringify({ ...d, referencia: ref, fechaUtc, pdfBase64 }),
     });
     if (!r.ok) return 'ERROR';
     // Apps Script responde 200 también cuando rechaza el envío: se mira el campo «ok» de su respuesta.

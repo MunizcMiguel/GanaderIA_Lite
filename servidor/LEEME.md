@@ -74,7 +74,7 @@ Demo (navegador) ──POST──▶ Worker (con la clave secreta) ──API Git
 Mientras `ENVIO_APOYO_URL` esté vacía, la app solo descarga el PDF al firmante y le avisa de que la copia no se ha
 enviado.
 
-**Protección de datos**: se guardan nombre, NIF, firma y entidad. Antes de difundir la demo, el delegado de
+**Protección de datos**: se guardan nombre, tipo, ganadería o entidad, concejo y firma (sin DNI ni CEA). Antes de difundir la demo, el delegado de
 protección de datos debe revisar dos cosas:
 - quién figura como responsable (`RESPONSABLE_DATOS` en `src/apoyo.ts`);
 - la cláusula del formulario.
