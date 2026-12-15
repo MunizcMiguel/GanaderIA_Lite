@@ -238,14 +238,18 @@ la demo son inventados (`src/mensajes.ts`) y se fechan respecto a hoy; lo leído
 
 Menú ☰ → **PAC y ayudas** (también desde el mensaje del plazo en el chat «Ayudas y PAC» y desde una tarjeta en el
 inicio que solo aparece desde 60 días antes de abrirse el plazo, el 1 de febrero, hasta que se cierra, el 30 de abril).
-La app **prepara** la Solicitud Única con lo que ya sabe; la presenta la entidad colaboradora. Todo es **orientativo**
+La app **prepara** la Solicitud Única con lo que ya sabe; la tramita **Caja Rural de Asturias**, entidad colaboradora autorizada. Todo es **orientativo**
 y sin importes (`src/pac.ts`):
 
-- **Mi solicitud**: estado (sin empezar, preparada, presentada, cobrada), días de plazo, entidad colaboradora y cita.
+- **Mi solicitud**: estado (sin empezar, preparada, presentada, cobrada) y días de plazo.
+- **Canal con los técnicos PAC de Caja Rural de Asturias**: sus mensajes (de ejemplo), la cita que proponen (confirmar o pedir otra fecha), mensajes escritos por el ganadero y documentos adjuntos.
 - **Lo que la app ya sabe**: animales, UGM, posibles vacas nodrizas (hembras de carne de 2 años o más; con parto
   registrado en los últimos 20 meses), parcelas del cuaderno + pastos comunales asignados y carga ganadera.
 - **Ayudas que podrías pedir**: básica, ecorrégimen de pastoreo, vaca nodriza, razas autóctonas, agroambientales y
   jóvenes, cada una con «Cumples», «Revisa» o «No aplica».
 - **Avisos de monitorización** por satélite con botón para hacer la foto (guarda fecha, hora y posición GPS).
-- **Lo que llevar a la cita** (lista para marcar), **calendario** de la campaña y **resumen en PDF** para la entidad
-  («Enviar a mi entidad» solo explica que en la versión real se enviará).
+- **Documentación para Caja Rural de Asturias**: cada documento con «Adjuntar» (foto o PDF) y su fecha de envío; el
+  resumen de GanaderIA en PDF se envía con un botón o se descarga. En la demo los archivos no salen del móvil.
+- **Calendario** de la campaña.
+- La tarjeta del inicio tiene una **papelera**: avisa de que se quita y de cómo recuperarla (menú ☰ → PAC y ayudas →
+  «Mostrar el aviso de la PAC en el inicio»).

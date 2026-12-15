@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { AnimalCenso } from './censo';
 import type { Parcela } from './cuaderno';
-import { avisoPlazo, ayudasPac, campanaVigente, datosPac, ugm } from './pac';
+import { avisoPlazo, ayudasPac, campanaVigente, datosPac, ENTIDAD_PAC, mensajesTecnico, ugm } from './pac';
 import type { Registro } from './storage';
 
 const hoy = '2027-03-01';
@@ -41,5 +41,13 @@ describe('PAC y ayudas', () => {
     expect(d.autoctonas).toBe(2);
     const ayudas = Object.fromEntries(ayudasPac(d).map((a) => [a.id, a.cumple]));
     expect(ayudas).toMatchObject({ basica: 'CUMPLE', 'eco-pastoreo': 'CUMPLE', nodriza: 'CUMPLE', autoctonas: 'CUMPLE', jovenes: 'REVISA' });
+  });
+
+  it('los técnicos de Caja Rural de Asturias saludan y proponen cita dentro de la campaña', () => {
+    expect(ENTIDAD_PAC).toBe('Caja Rural de Asturias');
+    const [saludo, cita] = mensajesTecnico('2026-12-15');
+    expect(saludo.texto).toContain('Caja Rural de Asturias');
+    expect(cita.cita).toBe('2027-02-08');
+    expect(mensajesTecnico('2027-03-01')[1].cita! > '2027-03-01').toBe(true);
   });
 });

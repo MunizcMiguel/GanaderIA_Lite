@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useMemo, useRef, useState, type ReactNode } from 'react';
 import type { AnimalCenso } from '../censo';
 import type { Parcela } from '../cuaderno';
 import { Icono } from '../iconos';
@@ -10,16 +10,19 @@ import {
   campanaVigente,
   datosPac,
   DOCUMENTOS_CITA,
+  ENTIDAD_PAC,
+  mensajesTecnico,
   NOMBRE_ESTADO,
   pdfPac,
   plazoSolicitud,
   type AvisoMonitorizacion,
   type Cumple,
   type EstadoPac,
+  type EnvioPac,
   type EstadoSolicitud,
 } from '../pac';
 import type { Ajustes, Registro } from '../storage';
-import { Cabecera, Campo, Opciones, Pantalla, Texto } from '../ui';
+import { Cabecera, Campo, Opciones, Pantalla } from '../ui';
 import { hoyIso } from '../util';
 
 const fmt = (n: number) => n.toLocaleString('es-ES', { maximumFractionDigits: 2 });
@@ -52,7 +55,7 @@ function Dato({ valor, texto }: { valor: string; texto: string }) {
   );
 }
 
-/** PAC y ayudas: la app prepara la Solicitud Única con lo que ya sabe; la presenta la entidad colaboradora. */
+/** PAC y ayudas: la app prepara la Solicitud Única con lo que ya sabe; la tramita Caja Rural de Asturias. */
 export function Pac({
   animales,
   parcelas,
@@ -80,7 +83,6 @@ export function Pac({
   const ayudas = useMemo(() => ayudasPac(d), [d]);
   const monit = useMemo(() => avisosMonitorizacion(parcelas), [parcelas]);
   const [verNodrizas, setVerNodrizas] = useState(false);
-  const [envio, setEnvio] = useState(false);
   const [generando, setGenerando] = useState(false);
   const cambia = (c: Partial<EstadoPac>) => onCambiarEstado({ ...estado, ...c });
 
@@ -89,11 +91,26 @@ export function Pac({
     try {
       const doc = await pdfPac(d, ayudas, estado, campana, { titular: ajustes.nombreGanaderia, cea: ajustes.ceaGanaderia });
       doc.save(`PAC-${campana}-resumen-GanaderIA.pdf`);
-      if (!estado.documentos.includes('Resumen de GanaderIA (PDF)'))
-        cambia({ documentos: [...estado.documentos, 'Resumen de GanaderIA (PDF)'] });
     } finally {
       setGenerando(false);
     }
+  };
+
+  const enviarResumen = async () => {
+    setGenerando(true);
+    try {
+      await pdfPac(d, ayudas, estado, campana, { titular: ajustes.nombreGanaderia, cea: ajustes.ceaGanaderia });
+      enviar('Resumen de GanaderIA (PDF)', `PAC-${campana}-resumen-GanaderIA.pdf`);
+    } finally {
+      setGenerando(false);
+    }
+  };
+  const enviar = (documento: string, archivo: string) => {
+    const e: EnvioPac = { id: Date.now().toString(36), documento, archivo, fecha: hoyIso(), hora: new Date().toTimeString().slice(0, 5) };
+    cambia({
+      envios: [...estado.envios, e],
+      documentos: documento !== 'Otro documento' && !estado.documentos.includes(documento) ? [...estado.documentos, documento] : estado.documentos,
+    });
   };
 
   return (
@@ -128,8 +145,8 @@ export function Pac({
             </span>
           </div>
           <p className="text-sm text-white/85">
-            Plazo: del {fechaLarga(plazo.inicio)} al {fechaLarga(plazo.fin)}. La presenta tu entidad colaboradora o la oficina
-            comarcal; aquí la preparas.
+            Plazo: del {fechaLarga(plazo.inicio)} al {fechaLarga(plazo.fin)}. La tramita <b>{ENTIDAD_PAC}</b>, entidad
+            colaboradora autorizada: aquí la preparas y envías la documentación a sus técnicos.
           </p>
         </section>
 
@@ -140,17 +157,7 @@ export function Pac({
             opciones={(Object.keys(NOMBRE_ESTADO) as EstadoSolicitud[]).map((v) => ({ valor: v, texto: NOMBRE_ESTADO[v] }))}
           />
         </Campo>
-        <Campo titulo="Entidad colaboradora">
-          <Texto valor={estado.entidad} onCambio={(v) => cambia({ entidad: v })} placeholder="Ej.: Cooperativa, OCA de tu comarca…" />
-        </Campo>
-        <Campo titulo="Fecha de la cita">
-          <input
-            type="date"
-            value={estado.cita}
-            onChange={(e) => cambia({ cita: e.target.value })}
-            className="h-14 w-full rounded-lg border border-linea bg-white px-4 text-xl outline-none focus:border-marca focus:ring-2 focus:ring-marca/25"
-          />
-        </Campo>
+        <CanalCajaRural estado={estado} onCambiar={cambia} onAdjuntar={enviar} />
 
         {/* Lo que la app ya sabe */}
         <Bloque titulo="Lo que la app ya sabe">
@@ -234,28 +241,55 @@ export function Pac({
           ))}
         </Bloque>
 
-        {/* Documentos para la cita */}
-        <Bloque titulo="Lo que llevar a la cita" extra={<span className="text-sm font-bold text-ia">{estado.documentos.length}/{DOCUMENTOS_CITA.length}</span>}>
+        {/* Documentación para los técnicos */}
+        <Bloque
+          titulo={`Documentación para ${ENTIDAD_PAC}`}
+          extra={<span className="text-sm font-bold text-ia">{estado.documentos.length}/{DOCUMENTOS_CITA.length}</span>}
+        >
           <ul className="flex flex-col divide-y divide-linea rounded-xl border border-linea bg-white">
             {DOCUMENTOS_CITA.map((doc) => {
-              const ok = estado.documentos.includes(doc);
+              const enviado = [...estado.envios].reverse().find((e) => e.documento === doc);
+              const esResumen = doc === 'Resumen de GanaderIA (PDF)';
               return (
-                <li key={doc}>
-                  <label className="flex min-h-13 items-center gap-3 px-3 py-2">
-                    <input
-                      type="checkbox"
-                      checked={ok}
-                      onChange={() =>
-                        cambia({ documentos: ok ? estado.documentos.filter((x) => x !== doc) : [...estado.documentos, doc] })
-                      }
-                      className="h-6 w-6 shrink-0 accent-[#0f3d2e]"
-                    />
-                    <span className={`text-base ${ok ? 'text-gris line-through' : ''}`}>{doc}</span>
-                  </label>
+                <li key={doc} className="flex min-h-14 items-center gap-3 px-3 py-2">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-sm font-bold ${enviado ? 'bg-emerald-600 text-white' : 'border-2 border-linea text-transparent'}`}>
+                    ✓
+                  </span>
+                  <span className="flex flex-1 flex-col leading-tight">
+                    <span className="text-base font-semibold">{doc}</span>
+                    {enviado && (
+                      <span className="text-xs text-gris">
+                        Enviado {cuandoCorto(enviado.fecha)} · {enviado.archivo}
+                      </span>
+                    )}
+                  </span>
+                  {esResumen ? (
+                    <button
+                      type="button"
+                      onClick={enviarResumen}
+                      disabled={generando}
+                      className="min-h-11 shrink-0 rounded-xl bg-marca px-3 text-sm font-bold text-amarillo active:bg-marca-oscuro"
+                    >
+                      {generando ? '…' : enviado ? 'Reenviar' : 'Enviar'}
+                    </button>
+                  ) : (
+                    <BotonAdjuntar texto={enviado ? 'Otro' : 'Adjuntar'} onArchivo={(a) => enviar(doc, a.name)} />
+                  )}
                 </li>
               );
             })}
           </ul>
+          <button
+            type="button"
+            onClick={descargarPdf}
+            disabled={generando}
+            className="flex min-h-12 items-center justify-center gap-2 rounded-xl border border-linea bg-white px-4 font-semibold active:bg-fondo"
+          >
+            <Icono nombre="descargar" /> Descargar el resumen en este móvil
+          </button>
+          <p className="text-sm text-gris">
+            Demo: los archivos no salen de este móvil. En la versión real llegarán directamente a los técnicos de {ENTIDAD_PAC}.
+          </p>
         </Bloque>
 
         {/* Calendario */}
@@ -275,43 +309,172 @@ export function Pac({
           <p className="text-sm text-gris">Te avisaremos de cada fecha en el chat «Ayudas y PAC» del sobre.</p>
         </Bloque>
 
-        {/* Resumen */}
-        <Bloque titulo="Resumen para tu entidad">
-          <button
-            type="button"
-            onClick={descargarPdf}
-            disabled={generando}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-marca px-4 text-lg font-bold text-amarillo shadow-md active:bg-marca-oscuro"
-          >
-            <Icono nombre="descargar" /> {generando ? 'Preparando…' : 'Descargar resumen (PDF)'}
-          </button>
-          <button
-            type="button"
-            onClick={() => setEnvio(true)}
-            className="flex min-h-14 items-center justify-center gap-2 rounded-2xl border border-linea bg-white px-4 text-lg font-semibold active:bg-fondo"
-          >
-            Enviar a mi entidad colaboradora
-          </button>
-        </Bloque>
+        <label className="flex items-center gap-3 rounded-xl border border-linea bg-white px-3 py-3">
+          <input
+            type="checkbox"
+            checked={!estado.tarjetaOculta}
+            onChange={(e) => cambia({ tarjetaOculta: !e.target.checked })}
+            className="h-6 w-6 shrink-0 accent-[#0f3d2e]"
+          />
+          <span className="flex flex-col leading-tight">
+            <span className="text-base font-semibold">Mostrar el aviso de la PAC en el inicio</span>
+            <span className="text-sm text-gris">Sale desde 60 días antes de abrirse el plazo hasta que se cierra.</span>
+          </span>
+        </label>
       </main>
-
-      {envio && (
-        <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true">
-          <div className="flex w-full max-w-lg flex-col gap-4 rounded-t-3xl bg-white p-6 shadow-2xl sm:rounded-3xl">
-            <h2 className="text-xl font-extrabold">Envío a la entidad colaboradora</h2>
-            <p className="text-base leading-relaxed">
-              Aquí se enviará el resumen directamente a tu entidad colaboradora para que prepare la Solicitud Única. En esta demo
-              no se envía nada: descarga el PDF y llévalo a la cita.
-            </p>
-            <button type="button" onClick={() => setEnvio(false)} className="min-h-14 rounded-2xl bg-marca text-lg font-bold text-amarillo">
-              Entendido
-            </button>
-          </div>
-        </div>
-      )}
     </Pantalla>
   );
 }
+
+const cuandoCorto = (f: string) => (f === hoyIso() ? 'hoy' : f === hoyIso(-1) ? 'ayer' : `el ${fechaLarga(f)}`);
+
+function BotonAdjuntar({ texto, onArchivo }: { texto: string; onArchivo: (f: File) => void }) {
+  return (
+    <label className="flex min-h-11 shrink-0 cursor-pointer items-center gap-1 rounded-xl border border-marca px-3 text-sm font-bold text-marca active:bg-marca-claro">
+      📎 {texto}
+      <input
+        type="file"
+        accept="image/*,application/pdf"
+        className="hidden"
+        onChange={(e) => {
+          const f = e.target.files?.[0];
+          if (f) onArchivo(f);
+          e.target.value = '';
+        }}
+      />
+    </label>
+  );
+}
+
+/** Canal con los técnicos PAC de Caja Rural de Asturias: sus mensajes, la cita y lo que el ganadero envía. */
+function CanalCajaRural({
+  estado,
+  onCambiar,
+  onAdjuntar,
+}: {
+  estado: EstadoPac;
+  onCambiar: (c: Partial<EstadoPac>) => void;
+  onAdjuntar: (documento: string, archivo: string) => void;
+}) {
+  const [texto, setTexto] = useState('');
+  const caja = useRef<HTMLDivElement>(null);
+  const tecnicos = mensajesTecnico();
+  type Burbuja = { clave: string; fecha: string; hora: string; mio: boolean; contenido: ReactNode };
+  const burbujas: Burbuja[] = [
+    ...tecnicos.map((t) => ({
+      clave: t.id,
+      fecha: t.fecha,
+      hora: t.hora,
+      mio: false,
+      contenido: (
+        <>
+          <p>{t.texto}</p>
+          {t.cita && (
+            <div className="mt-2 flex flex-col gap-2 rounded-lg bg-marca-claro p-2">
+              <span className="font-bold text-marca">📅 {fechaLarga(t.cita)} a las 10:00 · oficina de {ENTIDAD_PAC}</span>
+              {estado.cita === t.cita ? (
+                <span className="text-sm font-bold text-emerald-700">✓ Cita confirmada</span>
+              ) : (
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onCambiar({ cita: t.cita!, notas: [...estado.notas, nota('Confirmo la cita, gracias.')] })}
+                    className="min-h-11 rounded-full bg-marca px-3 text-sm font-bold text-amarillo"
+                  >
+                    Confirmar la cita
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onCambiar({ notas: [...estado.notas, nota('¿Podemos buscar otra fecha?')] })}
+                    className="min-h-11 rounded-full border border-marca px-3 text-sm font-bold text-marca"
+                  >
+                    Pedir otra fecha
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
+        </>
+      ),
+    })),
+    ...estado.envios.map((e) => ({
+      clave: e.id,
+      fecha: e.fecha,
+      hora: e.hora,
+      mio: true,
+      contenido: (
+        <p>
+          📎 <b>{e.documento}</b>
+          <br />
+          <span className="text-sm text-gris">{e.archivo}</span>
+        </p>
+      ),
+    })),
+    ...estado.notas.map((n, i) => ({ clave: `n${i}`, fecha: n.fecha, hora: n.hora, mio: true, contenido: <p>{n.texto}</p> })),
+  ].sort((a, b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`));
+
+  const mandar = () => {
+    const t = texto.trim();
+    if (!t) return;
+    onCambiar({ notas: [...estado.notas, nota(t)] });
+    setTexto('');
+    setTimeout(() => caja.current?.scrollTo({ top: caja.current.scrollHeight, behavior: 'smooth' }), 50);
+  };
+
+  return (
+    <section className="flex flex-col overflow-hidden rounded-2xl border border-linea">
+      <div className="flex items-center gap-3 bg-marca px-3 py-2.5 text-white">
+        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amarillo text-xl" aria-hidden>
+          🏦
+        </span>
+        <span className="flex flex-col leading-tight">
+          <span className="font-extrabold">{ENTIDAD_PAC}</span>
+          <span className="text-sm text-white/80">Técnicos PAC · entidad colaboradora autorizada</span>
+        </span>
+      </div>
+      <div ref={caja} className="flex max-h-[26rem] flex-col gap-2 overflow-y-auto bg-[#efeae2] p-3">
+        {burbujas.map((b) => (
+          <div
+            key={b.clave}
+            className={`flex max-w-[88%] flex-col gap-1 rounded-2xl p-3 text-base shadow-sm ${
+              b.mio ? 'self-end rounded-tr-sm bg-[#d9fdd3]' : 'self-start rounded-tl-sm bg-white'
+            }`}
+          >
+            {b.contenido}
+            <span className="self-end text-xs text-gris">
+              {cuandoCorto(b.fecha)} · {b.hora}
+              {b.mio ? ' ✓' : ''}
+            </span>
+          </div>
+        ))}
+      </div>
+      <div className="flex items-center gap-2 border-t border-linea bg-white p-2">
+        <BotonAdjuntar texto="" onArchivo={(f) => onAdjuntar('Otro documento', f.name)} />
+        <input
+          value={texto}
+          onChange={(e) => setTexto(e.target.value)}
+          onKeyDown={(e) => e.key === 'Enter' && mandar()}
+          placeholder="Escribe a los técnicos…"
+          className="h-11 min-w-0 flex-1 rounded-full border border-linea px-4 text-base outline-none focus:border-marca"
+        />
+        <button
+          type="button"
+          onClick={mandar}
+          disabled={!texto.trim()}
+          aria-label="Enviar mensaje"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-marca text-amarillo disabled:bg-linea disabled:text-gris"
+        >
+          ➤
+        </button>
+      </div>
+      {estado.cita && (
+        <p className="bg-marca-claro px-3 py-2 text-sm font-semibold text-marca">📅 Cita: {fechaLarga(estado.cita)} a las 10:00</p>
+      )}
+    </section>
+  );
+}
+
+const nota = (texto: string) => ({ texto, fecha: hoyIso(), hora: new Date().toTimeString().slice(0, 5) });
 
 function AvisoFoto({
   aviso,

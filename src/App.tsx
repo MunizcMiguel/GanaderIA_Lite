@@ -537,7 +537,8 @@ export default function App() {
             onMenu={(m) => setVista({ tipo: m })}
             onLeerTarjeta={() => setVista({ tipo: 'LEER_TARJETA' })}
             mensajesSinLeer={noLeidos(mensajes, estadoMensajes)}
-            avisoPac={avisoPlazo()}
+            avisoPac={estadoPac.tarjetaOculta ? null : avisoPlazo()}
+            onOcultarPac={() => setEstadoPac((e) => ({ ...e, tarjetaOculta: true }))}
             onMensajes={() => setVista({ tipo: 'MENSAJES' })}
             onMostrarTarjeta={() => setVista({ tipo: 'MI_TARJETA' })}
             onDictar={() => setDictando(true)}

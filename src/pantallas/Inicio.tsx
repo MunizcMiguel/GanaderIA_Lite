@@ -34,6 +34,7 @@ export function Inicio({
   onLeerTarjeta,
   mensajesSinLeer,
   avisoPac,
+  onOcultarPac,
   onMensajes,
   onMostrarTarjeta,
   onDictar,
@@ -47,6 +48,7 @@ export function Inicio({
   onLeerTarjeta: () => void;
   mensajesSinLeer: number;
   avisoPac: { abierto: boolean; dias: number; campana: number } | null;
+  onOcultarPac: () => void;
   onMensajes: () => void;
   onMostrarTarjeta: () => void;
   onDictar: () => void;
@@ -55,6 +57,7 @@ export function Inicio({
 }) {
   const [menuAbierto, setMenuAbierto] = useState(false);
   const [tarjeta, setTarjeta] = useState(false);
+  const [quitarPac, setQuitarPac] = useState(false);
 
   return (
     <div className="mx-auto flex min-h-dvh max-w-xl flex-col bg-fondo">
@@ -169,23 +172,62 @@ export function Inicio({
 
         {/* Tarjeta de la PAC: solo desde 60 días antes de abrirse el plazo hasta que se cierra. */}
         {avisoPac && (
-          <button
-            type="button"
-            onClick={() => onMenu('PAC')}
-            className="flex items-center gap-4 rounded-2xl border-2 border-amarillo bg-amarillo/15 p-4 text-left shadow-sm active:bg-amarillo/30"
-          >
-            <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amarillo text-marca">
-              <Icono nombre="ayudas" className="h-9 w-9" />
-            </span>
-            <span className="flex flex-1 flex-col leading-tight">
-              <span className="text-sm font-bold tracking-wide text-gris uppercase">PAC {avisoPac.campana}</span>
-              <span className="text-xl font-extrabold text-tinta">{avisoPac.abierto ? 'Plazo abierto' : 'Prepara tu solicitud'}</span>
-              <span className="text-base font-semibold text-ia">
-                {avisoPac.abierto ? `Quedan ${avisoPac.dias} días` : `El plazo se abre en ${avisoPac.dias} días`}
+          <div className="flex items-stretch overflow-hidden rounded-2xl border-2 border-amarillo bg-amarillo/15 shadow-sm">
+            <button type="button" onClick={() => onMenu('PAC')} className="flex flex-1 items-center gap-4 p-4 text-left active:bg-amarillo/30">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-amarillo text-marca">
+                <Icono nombre="ayudas" className="h-9 w-9" />
               </span>
-            </span>
-            <Icono nombre="atras" className="h-6 w-6 rotate-180 text-gris" />
-          </button>
+              <span className="flex flex-1 flex-col leading-tight">
+                <span className="text-sm font-bold tracking-wide text-gris uppercase">PAC {avisoPac.campana}</span>
+                <span className="text-xl font-extrabold text-tinta">{avisoPac.abierto ? 'Plazo abierto' : 'Prepara tu solicitud'}</span>
+                <span className="text-base font-semibold text-ia">
+                  {avisoPac.abierto ? `Quedan ${avisoPac.dias} días` : `El plazo se abre en ${avisoPac.dias} días`}
+                </span>
+              </span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setQuitarPac(true)}
+              aria-label="Quitar el aviso de la PAC del inicio"
+              className="flex w-14 shrink-0 items-center justify-center border-l border-amarillo/60 text-gris active:bg-amarillo/30"
+            >
+              <Icono nombre="papelera" className="h-6 w-6" />
+            </button>
+          </div>
+        )}
+        {quitarPac && (
+          <div className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="titulo-quitar-pac">
+            <div className="flex w-full max-w-lg flex-col gap-4 rounded-t-3xl bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl sm:rounded-3xl">
+              <h2 id="titulo-quitar-pac" className="flex items-center gap-2 text-xl font-extrabold">
+                <Icono nombre="papelera" className="h-6 w-6 text-alerta" /> Quitar el aviso de la PAC
+              </h2>
+              <p className="text-base leading-relaxed">
+                Si este año no vas a solicitar la PAC, el aviso dejará de salir en la pantalla de inicio. No se borra nada de lo que
+                hayas preparado.
+              </p>
+              <p className="rounded-xl bg-marca-claro px-4 py-3 text-base leading-relaxed text-marca-oscuro">
+                <b>Para volver a verlo aquí:</b> menú <b>☰</b> → <b>PAC y ayudas</b> → marca <b>«Mostrar el aviso de la PAC en el
+                inicio»</b> (al final de la pantalla).
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setQuitarPac(false);
+                  onOcultarPac();
+                }}
+                className="flex min-h-14 items-center justify-center gap-2 rounded-2xl bg-alerta px-4 text-lg font-bold text-white active:opacity-85"
+              >
+                <Icono nombre="papelera" className="h-6 w-6" /> Quitar del inicio
+              </button>
+              <button
+                type="button"
+                onClick={() => setQuitarPac(false)}
+                className="flex min-h-14 items-center justify-center rounded-2xl border border-linea bg-white px-4 text-lg font-semibold active:bg-fondo"
+              >
+                Cancelar
+              </button>
+            </div>
+          </div>
         )}
 
         {/* Visión general de los trámites en curso: bajas a matadero y ventas, por estado. */}

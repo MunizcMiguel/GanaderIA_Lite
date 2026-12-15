@@ -221,6 +221,36 @@ export const NOMBRE_ESTADO: Record<EstadoSolicitud, string> = {
   PAGADA: 'Cobrada',
 };
 
+/** Entidad colaboradora autorizada que tramita la Solicitud Única. */
+export const ENTIDAD_PAC = 'Caja Rural de Asturias';
+
+/** Mensajes de ejemplo de los técnicos PAC de la entidad: saludo y cita propuesta. */
+export function mensajesTecnico(hoy = hoyIso()): { id: string; fecha: string; hora: string; texto: string; cita?: string }[] {
+  const campana = campanaVigente(hoy);
+  const mas = (dias: number) => {
+    const d = new Date(`${hoy}T12:00:00`);
+    d.setDate(d.getDate() + dias);
+    return d.toISOString().slice(0, 10);
+  };
+  const propuesta = `${campana}-02-08` > hoy ? `${campana}-02-08` : mas(5);
+  return [
+    {
+      id: 't-1',
+      fecha: mas(-3),
+      hora: '09:15',
+      texto: `Hola, somos el equipo técnico de la PAC de ${ENTIDAD_PAC} en tu oficina. Vamos a preparar tu Solicitud Única ${campana}. Envíanos por aquí la documentación de la lista y, si algo cambió desde el año pasado (parcelas, arrendamientos, animales), cuéntanoslo.`,
+    },
+    {
+      id: 't-2',
+      fecha: mas(-1),
+      hora: '12:30',
+      texto: 'Te proponemos cita para revisar y firmar la solicitud:',
+      cita: propuesta,
+    },
+  ];
+}
+
+/** Lo que piden los técnicos de la entidad para preparar la solicitud. */
 export const DOCUMENTOS_CITA = [
   'DNI o NIF del titular',
   'Número de cuenta (IBAN) para el pago',
@@ -230,10 +260,32 @@ export const DOCUMENTOS_CITA = [
   'Resumen de GanaderIA (PDF)',
 ];
 
+export interface EnvioPac {
+  id: string;
+  /** Documento de la lista al que corresponde (o «Otro documento»). */
+  documento: string;
+  archivo: string;
+  fecha: string;
+  hora: string;
+}
+
+export interface NotaPac {
+  texto: string;
+  fecha: string;
+  hora: string;
+}
+
 export interface EstadoPac {
   estado: EstadoSolicitud;
-  entidad: string;
+  /** (Versión anterior: entidad escrita a mano; ahora es siempre Caja Rural de Asturias.) */
+  entidad?: string;
+  /** Fecha de la cita confirmada con los técnicos. */
   cita: string;
+  /** Documentos enviados a los técnicos y mensajes escritos por el ganadero (en la demo no salen del móvil). */
+  envios: EnvioPac[];
+  notas: NotaPac[];
+  /** El ganadero quitó la tarjeta de la PAC del inicio (se recupera desde PAC y ayudas). */
+  tarjetaOculta: boolean;
   /** Hectáreas de pastos comunales asignados a la explotación. */
   comunales: number;
   documentos: string[];
@@ -244,7 +296,7 @@ export interface EstadoPac {
 const CLAVE = 'ganaderia-lite:pac';
 
 export function cargarEstadoPac(): EstadoPac {
-  const base: EstadoPac = { estado: 'SIN_EMPEZAR', entidad: '', cita: '', comunales: 50, documentos: [], fotos: {} };
+  const base: EstadoPac = { estado: 'SIN_EMPEZAR', cita: '', comunales: 50, documentos: [], fotos: {}, envios: [], notas: [], tarjetaOculta: false };
   try {
     return { ...base, ...JSON.parse(localStorage.getItem(CLAVE) ?? '{}') };
   } catch {
@@ -300,7 +352,7 @@ export async function pdfPac(d: DatosPac, ayudas: Ayuda[], e: EstadoPac, campana
   titulo('Explotación');
   if (ganaderia.titular) linea('Titular', ganaderia.titular);
   if (ganaderia.cea) linea('CEA', ganaderia.cea);
-  linea('Entidad colaboradora', e.entidad || '—');
+  linea('Entidad colaboradora', ENTIDAD_PAC);
   linea('Cita', e.cita || '—');
 
   titulo('Ganado');
