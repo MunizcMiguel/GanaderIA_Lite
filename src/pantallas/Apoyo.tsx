@@ -1,9 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import {
+  apuntarPendiente,
   clausulaDatos,
   enviarApoyo,
+  firmaLigera,
   NOMBRE_ENTIDAD,
   pdfApoyo,
+  quitarPendiente,
   referenciaApoyo,
   textoApoyo,
   type DatosApoyo,
@@ -259,7 +262,7 @@ function PadFirma({ onAceptar, onCancelar }: { onAceptar: (png: string) => void;
           <button type="button" onClick={borrar} className={BOTON_SEC}>
             Borrar
           </button>
-          <button type="button" disabled={vacio} onClick={() => lienzo.current && onAceptar(lienzo.current.toDataURL('image/png'))} className={BOTON}>
+          <button type="button" disabled={vacio} onClick={() => lienzo.current && onAceptar(firmaLigera(lienzo.current))} className={BOTON}>
             <Icono nombre="ok" /> Aceptar
           </button>
         </div>
@@ -279,21 +282,51 @@ export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; 
 
   const falta = !d.nombre.trim() ? 'tu nombre' : !acepto ? 'marcar la casilla' : '';
 
+  const [enviando, setEnviando] = useState(false);
   const firmar = async (png: string) => {
     setFirmando(false);
     setError('');
+    let doc: Awaited<ReturnType<typeof pdfApoyo>>;
+    let ref: string;
+    let fechaUtc: string;
     try {
-      const ref = referenciaApoyo();
-      const fechaUtc = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
-      const doc = await pdfApoyo(d, png, ref, fechaUtc);
-      const nombre = `apoyo-GanaderIA-${ref}.pdf`;
-      doc.save(nombre);
-      const envio = await enviarApoyo(d, ref, fechaUtc, doc.output('datauristring').split(',')[1]);
-      setResultado({ ref, envio, descargar: () => doc.save(nombre) });
+      ref = referenciaApoyo();
+      fechaUtc = new Date().toISOString().replace('T', ' ').slice(0, 19) + ' UTC';
+      doc = await pdfApoyo(d, png, ref, fechaUtc);
     } catch {
       setError('No se pudo crear el PDF. Inténtalo otra vez.');
+      return;
     }
+    const nombre = `apoyo-GanaderIA-${ref}.pdf`;
+    const pdfBase64 = doc.output('datauristring').split(',')[1];
+    // Primero se apunta en el dispositivo: si el envío no llega, se reintenta solo al volver a abrir la app.
+    apuntarPendiente(d, ref, fechaUtc, pdfBase64);
+    setEnviando(true);
+    const envio = await enviarApoyo(d, ref, fechaUtc, pdfBase64);
+    if (envio !== 'ERROR') quitarPendiente(ref);
+    setEnviando(false);
+    try {
+      doc.save(nombre);
+    } catch {
+      // la descarga no es imprescindible: el apoyo ya está enviado o pendiente
+    }
+    setResultado({ ref, envio, descargar: () => doc.save(nombre) });
   };
+
+  if (enviando) {
+    return (
+      <Pantalla>
+        <Cabecera titulo="Enviando tu apoyo…" onVolver={onVolver} />
+        <Cuerpo>
+          <div className="flex flex-col items-center gap-4 rounded-2xl bg-marca-claro p-6 text-center" role="status" aria-live="polite">
+            <span className="h-12 w-12 animate-spin rounded-full border-4 border-marca border-t-transparent" />
+            <p className="text-xl font-bold">Enviando tu firma</p>
+            <p className="text-base">Tarda unos segundos. No cierres esta pantalla.</p>
+          </div>
+        </Cuerpo>
+      </Pantalla>
+    );
+  }
 
   if (resultado) {
     return (
@@ -312,7 +345,7 @@ export function ApoyarProyecto({ onVolver, onVerDemo }: { onVolver: () => void; 
           {resultado.envio === 'SIN_ENVIO' && (
             <Aviso>De momento la copia no se envía automáticamente: si quieres, guarda el PDF y compártelo con el equipo.</Aviso>
           )}
-          {resultado.envio === 'ERROR' && <Aviso tipo="error">No se ha podido enviar la copia. Guarda el PDF y vuelve a intentarlo más tarde.</Aviso>}
+          {resultado.envio === 'ERROR' && <Aviso tipo="error">Ahora no hay conexión y no ha llegado la copia. Queda guardada en este móvil y se enviará sola la próxima vez que abras GanaderIA Lite con cobertura.</Aviso>}
           <button type="button" onClick={resultado.descargar} className={BOTON_SEC}>
             Descargar otra vez el PDF
           </button>

@@ -82,7 +82,7 @@ export function referenciaApoyo(fecha = new Date()): string {
 /** PDF con el texto, los datos, la firma y el pie de auditoría. */
 export async function pdfApoyo(d: DatosApoyo, firmaPng: string, ref: string, fechaUtc: string) {
   const { jsPDF } = await import('jspdf');
-  const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', compress: true });
   const ancho = 210;
   const margen = 22;
   const util = ancho - margen * 2;
@@ -138,7 +138,7 @@ export async function pdfApoyo(d: DatosApoyo, firmaPng: string, ref: string, fec
   y += 4;
   doc.setTextColor(91, 107, 100);
   doc.text('Firma:', margen, y);
-  doc.addImage(firmaPng, 'PNG', margen, y + 2, 80, 32);
+  doc.addImage(firmaPng, firmaPng.startsWith('data:image/jpeg') ? 'JPEG' : 'PNG', margen, y + 2, 80, 32);
   doc.setDrawColor(217, 226, 221);
   doc.line(margen, y + 35, margen + 80, y + 35);
 
@@ -163,12 +163,16 @@ export async function pdfApoyo(d: DatosApoyo, firmaPng: string, ref: string, fec
 /** Envía la copia al almacén privado. Devuelve si se guardó (sin dirección configurada, no se envía nada). */
 export async function enviarApoyo(d: DatosApoyo, ref: string, fechaUtc: string, pdfBase64: string): Promise<'ENVIADO' | 'SIN_ENVIO' | 'ERROR'> {
   if (!ENVIO_APOYO_URL) return 'SIN_ENVIO';
+  return enviarCuerpo(JSON.stringify({ ...d, referencia: ref, fechaUtc, pdfBase64 }));
+}
+
+async function enviarCuerpo(cuerpo: string): Promise<'ENVIADO' | 'ERROR'> {
   try {
     const r = await fetch(ENVIO_APOYO_URL, {
       method: 'POST',
       // text/plain evita la comprobación previa del navegador (vale para Apps Script y para el Worker).
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ ...d, referencia: ref, fechaUtc, pdfBase64 }),
+      body: cuerpo,
     });
     if (!r.ok) return 'ERROR';
     // Apps Script responde 200 también cuando rechaza el envío: se mira el campo «ok» de su respuesta.
@@ -177,4 +181,72 @@ export async function enviarApoyo(d: DatosApoyo, ref: string, fechaUtc: string, 
   } catch {
     return 'ERROR';
   }
+}
+
+/*
+ * Apoyos pendientes: si el envío falla (sin cobertura, se cerró la app a medias…), la copia se guarda en el
+ * dispositivo y se reintenta sola cada vez que se abre la app, hasta que llegue. Así no se pierde ningún apoyo.
+ */
+const CLAVE_PENDIENTES = 'ganaderia-lite-apoyos-pendientes';
+
+export function apoyosPendientes(): { ref: string; cuerpo: string }[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CLAVE_PENDIENTES) || '[]');
+    return Array.isArray(v) ? v : [];
+  } catch {
+    return [];
+  }
+}
+
+function guardarPendientes(lista: { ref: string; cuerpo: string }[]) {
+  try {
+    if (lista.length) localStorage.setItem(CLAVE_PENDIENTES, JSON.stringify(lista));
+    else localStorage.removeItem(CLAVE_PENDIENTES);
+  } catch {
+    // almacenamiento lleno o bloqueado: no se puede guardar para reintentar
+  }
+}
+
+/** Apunta el apoyo como pendiente ANTES de enviarlo; si llega, se quita. */
+export function apuntarPendiente(d: DatosApoyo, ref: string, fechaUtc: string, pdfBase64: string) {
+  const cuerpo = JSON.stringify({ ...d, referencia: ref, fechaUtc, pdfBase64 });
+  guardarPendientes([...apoyosPendientes().filter((p) => p.ref !== ref), { ref, cuerpo }]);
+}
+
+export function quitarPendiente(ref: string) {
+  guardarPendientes(apoyosPendientes().filter((p) => p.ref !== ref));
+}
+
+let reintentando = false;
+/** Reintenta los apoyos que no llegaron. Devuelve cuántos se han enviado ahora. */
+export async function reintentarPendientes(): Promise<number> {
+  if (!ENVIO_APOYO_URL || reintentando) return 0;
+  reintentando = true;
+  let enviados = 0;
+  try {
+    for (const p of apoyosPendientes()) {
+      if ((await enviarCuerpo(p.cuerpo)) === 'ENVIADO') {
+        quitarPendiente(p.ref);
+        enviados++;
+      }
+    }
+  } finally {
+    reintentando = false;
+  }
+  return enviados;
+}
+
+/**
+ * La firma, reducida al tamaño con el que va en el PDF (80 × 32 mm) y en JPEG: pasa de ~2 MB a unos pocos kB,
+ * para que el envío sea rápido incluso con poca cobertura y nunca supere el límite del servidor.
+ */
+export function firmaLigera(lienzo: HTMLCanvasElement): string {
+  const c = document.createElement('canvas');
+  c.width = 640;
+  c.height = 256;
+  const ctx = c.getContext('2d')!;
+  ctx.fillStyle = '#fff';
+  ctx.fillRect(0, 0, c.width, c.height);
+  ctx.drawImage(lienzo, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.85);
 }

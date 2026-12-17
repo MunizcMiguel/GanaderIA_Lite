@@ -13,6 +13,7 @@ import {
 import { cargarCuaderno, guardarCuaderno, type Cuaderno as TCuaderno } from './cuaderno';
 import { Cuaderno } from './pantallas/Cuaderno';
 import { ApoyarProyecto, BienvenidaDemo, BotonApoyarFlotante } from './pantallas/Apoyo';
+import { reintentarPendientes } from './apoyo';
 import { ArchivosRemoweb } from './pantallas/ArchivosRemoweb';
 import { Mensajes } from './pantallas/Mensajes';
 import { Pac } from './pantallas/Pac';
@@ -107,6 +108,13 @@ export default function App() {
     setBienvenida(false);
     if (apoyar) setVista({ tipo: 'APOYO' });
   };
+  // Apoyos firmados que no llegaron (sin cobertura, app cerrada a medias…): se reenvían solos al abrir y al recuperar la conexión.
+  useEffect(() => {
+    void reintentarPendientes();
+    const alVolver = () => void reintentarPendientes();
+    window.addEventListener('online', alVolver);
+    return () => window.removeEventListener('online', alVolver);
+  }, []);
   const [guiasEntrada, setGuiasEntrada] = useState<GuiaEntrada[]>(cargarGuiasEntrada);
   useEffect(() => guardarGuiasEntrada(guiasEntrada), [guiasEntrada]);
   useEffect(() => guardarCuaderno(cuaderno), [cuaderno]);
